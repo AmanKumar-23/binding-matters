@@ -1,0 +1,38 @@
+# AI-BEGIN A-001
+# macOS
+.DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# Regenerable from data/raw
+data/processed/*
+!data/processed/.gitkeep
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.toc
+paper/**/*.log
+paper/**/*.out
+report/**/*.log
+report/**/*.out
+
+# Paper PDFs live in Zotero, not git
+lit/**/*.pdf
+
+# Office lock files
+~$*
+# AI-END A-001
