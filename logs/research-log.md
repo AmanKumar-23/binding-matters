@@ -23,3 +23,10 @@ Never edit an old entry; add a dated correction instead.
 - AI: A-001 (setup done by Claude on this Mac, with my approval)
 - Blockers: Zotero's Save dialog kept saving to the default folder; the export was registered instead with BBT's JSON-RPC `autoexport.add` (path `lit/references.bib`)
 - Next: Step 1 meeting: get the AI limit in writing → `logs/agreements/`, then update the Agreement section of `ai-use.md`
+
+## 2026-11-03 (Tue) · __:__–__:__ · __ h · Steps 6–7
+- Done: Step 6: 89 records found by other methods (roadmap list 38, web search 31, Semantic Scholar cited-by 4, reference lists 16); 4 not retrieved (E6), 12 excluded (E1 ×2, E7 ×1, E8 ×8, E9 ×1), 73 included (46 primary, 10 landmark, 9 standard, 5 review, 3 policy). Added E8, E9 to `lit/search-protocol.md` §4. Step 7: `lit/matrix.xlsx`, one row per included source (73); `lit/screening-log.csv` is a text copy of the Screening log.
+- Evidence: commit `step-06/07` · `lit/matrix.xlsx` PRISMA sheet (Step 6 check: PASS) and Balance sheet
+- AI: A-005, A-006
+- Blockers: database branch (Scopus, WoS, IEEE, ACM, arXiv, ePrint) not run yet, needs library login; "Gansel et al." and "Spooren et al." not found; Zotero import of the new items pending
+- Next: import into Zotero (`references.bib` should reach 73 entries); run the database searches and fill PRISMA section A; fill the 39 TO FILL cells while reading; ask supervisor for the Gansel and Spooren references

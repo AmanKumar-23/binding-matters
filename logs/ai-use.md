@@ -58,3 +58,21 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: `lit/search-protocol.md` (written by Claude; I run the searches and fill the counts)
 - Where: `lit/search-protocol.md` (marked AI-BEGIN/END A-004) · commit `step-05`
 - Counted: pending the supervisor's written agreement (method record, not report text)
+
+### A-005 · 2026-11-03 · Step 6 · Claude Opus 5.5 (claude.ai)
+- Type: research (source collection and screening)
+- Prompt: roadmap Step 6 prompt + context block ("Complete step 6 and after that complete steps 7 as well")
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: 89 candidates by other methods (roadmap list, web search, Semantic Scholar cited-by, reference lists); 73 included, 12 excluded, 4 not retrieved; PRISMA counts; Zotero import files; exclusion codes E8, E9
+- Kept: `lit/matrix.xlsx` sheets Screening log, PRISMA, Balance; `lit/screening-log.csv`; rows E8, E9 in `lit/search-protocol.md` §4
+- Where: those files · commit `step-06/07`
+- Counted: pending the supervisor's written agreement (screening record, not report text)
+
+### A-006 · 2026-11-03 · Step 7 · Claude Opus 5.5 (claude.ai)
+- Type: text (literature matrix)
+- Prompt: same as A-005
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: one Matrix row per included source (73) with the 15 roadmap columns plus link, evidence basis, metadata check; 39 cells marked "TO FILL after reading"; 31 rows with metadata from memory
+- Kept: `lit/matrix.xlsx` sheet Matrix (row P03 from my own reading notes)
+- Where: `lit/matrix.xlsx` · commit `step-06/07`
+- Counted: yes for any matrix wording I copy into the report

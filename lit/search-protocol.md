@@ -95,6 +95,8 @@ Filter: Publication Date 2016–2026. After running, open "View Query Syntax" an
 | E5 | Duplicate version of the same work | Keep the published version; note the preprint |
 | E6 | Full text unavailable after library access and an author request | Cannot be assessed |
 | E7 | Editorials, abstract-only items, posters, slides | Too little content |
+| E8 | Non-archival or withdrawn: code repository, blog, vendor documentation, withdrawn preprint | Not citable as evidence; mention as grey literature at most |
+| E9 | Meets none of I1-I3 (same tools or words, but no key exchange or key delivery) | Out of scope |
 
 Landmarks before 2016 (BB84, Wegman–Carter, Dolev–Yao, Bellare–Rogaway, Canetti–Krawczyk, Tamarin 2013), standards (FIPS 203/204, ETSI GS QKD 014/004, TS 104 146, RFC 8784/9370/9867) and policy (NSA, NCSC 2025, ANSSI–BSI–NLNCSA–Swedish NCSA 2024) are added by hand as "other sources" and are not screened through the databases.
 
