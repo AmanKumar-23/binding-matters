@@ -49,3 +49,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: `design/01-problem.ai-draft.md` as a reference only; my own version goes in `design/01-problem.md`
 - Where: `design/01-problem.ai-draft.md` (marked AI-BEGIN/END A-003) · commit `step-04`
 - Counted: yes for any wording I keep in the report (report text)
+
+### A-004 · 2026-11-03 · Step 5 · Claude Opus 5.5 (claude.ai)
+- Type: text (search protocol)
+- Prompt: roadmap Step 5 prompt + context block (keyword groups taken from the roadmap)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: Boolean strings for Scopus, WoS, IEEE Xplore, ACM DL, arXiv and ePrint; synonyms; eligibility criteria; PRISMA count template
+- Kept: `lit/search-protocol.md` (written by Claude; I run the searches and fill the counts)
+- Where: `lit/search-protocol.md` (marked AI-BEGIN/END A-004) · commit `step-05`
+- Counted: pending the supervisor's written agreement (method record, not report text)
