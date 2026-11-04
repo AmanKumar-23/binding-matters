@@ -112,3 +112,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: `design/03-statement-scope.ai-draft.md` as written
 - Where: `design/03-statement-scope.ai-draft.md` (marked AI-BEGIN/END A-010), `logs/prompt-pack-v2.md`, `design/02-literature.ai-draft.md` · commit `step-09`
 - Counted: yes, as report text (problem statement and scope, about 700 words)
+
+### A-011 · 2026-11-04 · Step 10 · Claude Opus 5.5 (claude.ai)
+- Type: text (aim, objectives, research questions, alignment matrix) + review
+- Prompt: prompt pack Step 10 sent with empty inputs, on top of my earlier instruction that Claude fills everything
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: aim; terms P1–P6, oracle settings, assumptions A1–A5, candidate field set C; objectives O1–O5 with deadlines; RQ1–RQ5 (RQ4a/b); working H1–H5; alignment matrix; examiner review (coherence 17/20, research questions 16/20, 10 fixes); context block v2.2; Muckle# chosen over VMuckle for the unbound slot
+- Kept: `design/04-objectives-rqs.ai-draft.md` as written; `logs/context-block-v2.2.txt`
+- Where: `design/04-objectives-rqs.ai-draft.md` (marked AI-BEGIN/END A-011), `logs/prompt-pack-v2.md`, `logs/context-block-v2.2.txt`, `design/03-statement-scope.ai-draft.md` (protocol choice synced) · commit `step-10`
+- Counted: yes, as report text (about 1,400 words including the review)

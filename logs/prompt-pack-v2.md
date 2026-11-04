@@ -1,7 +1,7 @@
 <!-- AI-BEGIN A-009 -->
 # Binding Matters: Prompt Pack v2 (Steps 9–38)
 
-Version 2.1, 4 November 2026. Built from the project roadmap (2 November 2026), the Step 8 gap table (G1–G6), and the Step 9 problem statement and scope (`design/03-statement-scope.ai-draft.md`). Every placeholder that can be filled today is filled. The `[BRACKETS]` that remain stand for files that do not exist yet, such as code or results; when you reach a step, ask Claude in a chat linked to your Mac to fill them from the repo.
+Version 2.2, 4 November 2026. Built from the project roadmap (2 November 2026), the Step 8 gap table (G1–G6), and the Step 9 problem statement and scope (`design/03-statement-scope.ai-draft.md`). Every placeholder that can be filled today is filled. The `[BRACKETS]` that remain stand for files that do not exist yet, such as code or results; when you reach a step, ask Claude in a chat linked to your Mac to fill them from the repo.
 
 ## How to use
 
@@ -41,7 +41,7 @@ Version 2.1, 4 November 2026. Built from the project roadmap (2 November 2026), 
 ## Part B — Context Block v2 (Full)
 
 ```text
-PROJECT CONTEXT (v2.1, 4 Nov 2026)
+PROJECT CONTEXT (v2.2, 4 Nov 2026)
 I am Aman, a final-year B.Tech CSE student (University of Delhi, UGCF 2022, Academic Project, Semesters VII–VIII), working alone.
 Title: Binding Matters: Symbolic Verification and Reproducible Benchmarking of Key-Identifier Handling in Hybrid QKD–PQC Key Exchange.
 Targets: IEEE Access submission by about 20 May 2027 plus an open-source artifact. Sem VIII runs 22 Feb–May 2027, after GATE (6–21 Feb 2027).
@@ -49,27 +49,31 @@ Targets: IEEE Access submission by about 20 May 2027 plus an open-source artifac
 PROBLEM STATEMENT (Step 9)
 Hybrid key exchanges that mix quantum key distribution (QKD) with classical and post-quantum cryptography usually get their QKD key from a key server through ETSI GS QKD 014. The initiator receives a key and its key ID, and the responder can fetch the same key only if that ID reaches it during the handshake, a step the standard leaves to the protocol (Hövelmanns et al. 2025). Published designs take this step in different ways: Muckle# and VMuckle keep no key ID in their transcript (Battarbee et al. 2025; Buruaga et al. 2025), Hövelmanns et al. protect the session with two one-time MACs, Clermont and Henrich feed the QKD key into a multi-input key derivation (2026), HDKEM binds the ID into authentication and key derivation (Shakib et al. 2026), and ETSI TS 104 146 forbids using a key ID twice. The choice is not cosmetic. Hövelmanns et al. show that when IDs travel unbound and the keys are XOR-ed, an adversary who swaps two IDs can work out a session key from three other revealed keys, yet their own protocol still XORs the key material behind its MACs. Each design is proved in its own model, and my novelty check of 2 November 2026, with the source search after it, found no work that checks them in an automated tool against one adversary who can leak, override and reuse keys; a 2026 survey also lists this kind of verification as open (Alotaibi et al. 2026). Measurements have the same hole. Papers report throughput for one design (Garms et al. 2024), CPU cycles and bandwidth for one protocol at a time (Battarbee et al. 2025; Buruaga et al. 2025), or mixes of key sources (Buruaga et al. 2026), and the nearest study of key scarcity tests a key-server outage rather than a pool that slowly runs dry (Hernandez-Hernandez et al. 2026). Nobody has compared the designs under the same conditions or counted the QKD key each session uses. This project checks which key-ID handling keeps the hybrid guarantee, looks for the smallest binding rule that is enough, and measures what that protection costs.
 
-RESEARCH QUESTIONS (working; final wording in Step 10)
-RQ1 Under a Dolev–Yao adversary who can also leak, override and reuse ETSI GS QKD 014 keys and key IDs, which of the four handshakes keep secrecy, injective agreement and forward secrecy; which admit key-ID confusion, dependent-key or downgrade attacks; and what is the weakest attacker capability each attack needs?
-RQ2 Hövelmanns et al. warn against plain XOR but still XOR the key material behind two one-time MACs. Does that combination stay free of dependent-key attacks in the honest, leak, override and reuse oracle settings?
-RQ3 What is the smallest key-ID binding rule (which fields, bound by MAC or by KDF, and whether key confirmation is required) under which every RQ1 property holds for these four protocols and this oracle?
-RQ4 What does each handshake cost in latency, bytes on the wire and QKD key per session compared with X25519MLKEM768, and how much of that cost does binding itself add?
-RQ5 As the QKD key pool drains, how do the handshakes differ in success rate, QKD key wasted per failed handshake, recovery time and fallback behaviour?
+RESEARCH QUESTIONS (Step 10)
+Properties: P1 secrecy; P2 injective agreement on session key, key ID and identities; P3 forward secrecy; P4 key-ID consistency (same session key ⇔ same key ID across honest sessions); P5 no dependent keys (a session key stays secret when non-partner session keys are revealed); P6 no silent downgrade (optional, Step 28).
+Oracle settings: honest; leak (attacker learns a chosen key); override (attacker chooses the key delivered for an ID); reuse (the same key goes to two sessions).
+Assumptions A1–A5: perfect cryptography (Dolev–Yao); KDF, MAC, KEM and signatures as function symbols, XOR with Tamarin's built-in theory; one key server with an authentic and confidential SAE–server channel; the four oracle settings; unbounded sessions, with bounded results labelled.
+Candidate binding fields C: key_ID, both SAE IDs, multicast set, mode or fallback flag, protocol identifier, transcript hash. "Minimal" means dropping any one field breaks a property, relative to C, these four protocols and this oracle.
+RQ1 Which of P1–P6 hold for each of the four handshakes in each oracle setting?
+RQ2 Under A1–A5, does the XOR combination in Hövelmanns et al.'s full protocol, protected by its two one-time MACs, satisfy P5 in each oracle setting?
+RQ3 Which minimal set of fields from C, bound by MAC or by KDF, and with or without key confirmation, makes P1–P6 hold in all four handshakes under this oracle?
+RQ4 What does protecting the key ID cost? (a) Per session, latency, bytes on the wire and QKD key bits of each handshake compared with X25519MLKEM768 (descriptive). (b) How much handshake latency binding the key ID adds.
+RQ5 As the QKD key pool drains, how do the four handshakes differ in success rate, wasted key, recovery time and fallback?
 
 HYPOTHESES (working; final wording in Step 11)
-H1 (RQ1) Unbound and index-only designs admit key-ID confusion or dependent-key attacks under at least one oracle power; MAC-bound and KDF-bound designs admit none. Outcome per lemma: verified, falsified (with trace), or inconclusive (non-terminating or bounded).
-H2 (RQ2) The full Hövelmanns protocol admits a dependent-key attack only in settings that break its own oracle assumptions (override or reuse), not in the honest or leak setting. H0: the dependent-key lemma is verified in all four settings.
-H3 (RQ3) Binding the key ID in the KDF alone does not give injective agreement; key confirmation is also required (preliminary toy-model result). H0: a KDF-bound variant without key confirmation verifies agreement.
-H4 (RQ4) Binding changes median handshake latency by less than a margin Δ fixed before data collection. Test: TOST on the Hodges–Lehmann shift with a bootstrap CI, plus Mann–Whitney U and Cliff's delta, α = 0.05.
-H5 (RQ5) At constrained refill rates, success rate and recovery time differ across protocols. H0: no difference. Tests: chi-square or Fisher for success; Kruskal–Wallis with Holm-corrected pairwise Mann–Whitney for recovery time.
-Bytes on the wire and QKD bits per successful session are fixed by each design, so I report exact values without a test.
+H1 (RQ1) Designs that leave the key ID unbound or use it only as an index violate P4 or P5 in at least one oracle setting; MAC-bound and KDF-bound designs satisfy P1–P5 in all four. Outcome per lemma: verified, falsified (with trace), or inconclusive.
+H2 (RQ2) P5 holds in the honest and leak settings and fails only under override or reuse. H0: P5 holds in all four settings.
+H3 (RQ3) No rule without key confirmation gives P2 in all four handshakes (preliminary toy-model result). H0: some rule without key confirmation gives P2 in all four.
+H4 (RQ4b) Binding changes median handshake latency by less than Δ = 2% of the unbound variant's median in the same cell, fixed before data collection and confirmed by an M2 pilot. Test: TOST on the Hodges–Lehmann shift with a bootstrap CI, plus Mann–Whitney U and Cliff's delta, α = 0.05.
+H5 (RQ5) At refill rates of 10 and 1 kbit/s, success rate and recovery time differ across the four handshakes. H0: no difference. Tests: chi-square or Fisher for success; Kruskal–Wallis with Holm-corrected pairwise Mann–Whitney for recovery time.
+Bytes on the wire and QKD bits per successful session are fixed by each design, so I report exact values without a test. One fallback policy applies to every design in the harness.
 
 SCOPE
 In: four published handshakes plus the X25519MLKEM768 baseline (one design per binding position, so the comparison is controlled); the ETSI GS QKD 014 key-delivery interface (the interface ETSI TS 104 146 uses, and where key IDs exist); symbolic Dolev–Yao security in Tamarin with leak, override and reuse powers (key-ID confusion is a which-session property that symbolic tools capture well); a software benchmark on one MacBook Air M2 with an emulated key server (pool, refill, latency and failures can be varied, which real hardware does not allow).
 Out: QKD physics, hardware and side channels (the project studies the interface above the QKD link, and I have no QKD hardware); information-theoretic, finite-key and computational combiner proofs (outside the symbolic method; I cite the original proofs); ETSI GS QKD 004 (session-stream IDs behave differently); several key servers or trusted-node relays (one key server keeps the oracle tractable); network loss and jitter on the handshake channel (not needed for H4; listed as a limitation); IoT, biomedical or other deployment domains (decision of 4 Nov 2026; an edge-gateway benchmark is a stretch goal only after the four models verify).
 
 DESIGN SUMMARY
-Protocols and binding position: VMuckle or Muckle# (no key ID in the transcript, so unbound; checked 4 Nov; Muckle#'s Section 4 says the ID goes in the first message while its Fig. 1 omits it); Muckle++-style adapted to ETSI 014, an adaptation and not Toshiba's hardware system (index only); Hövelmanns et al., ePrint 2025/1671 (two one-time MACs over the transcript, session key = XOR of the remaining key material); Clermont & Henrich, ePrint 2026/1231, AfricaCrypt 2026 (multi-input KDF; how the key ID is carried still to confirm from the full text). Baseline: X25519MLKEM768 (ML-KEM secret first, then X25519; HKDF).
+Protocols and binding position: Muckle# (chosen over VMuckle in Step 10; its Section 4 sends the key ID in the first message, but Fig. 1 keeps it out of the transcript, so unbound; ETSI TS 104 146, the VMuckle-based standard with a single-use rule, is a stretch model after Step 27); Muckle++-style adapted to ETSI 014, an adaptation and not Toshiba's hardware system (index only); Hövelmanns et al., ePrint 2025/1671 (two one-time MACs over the transcript, session key = XOR of the remaining key material); Clermont & Henrich, ePrint 2026/1231, AfricaCrypt 2026 (multi-input KDF; how the key ID is carried still to confirm from the full text). Baseline: X25519MLKEM768 (ML-KEM secret first, then X25519; HKDF).
 Oracle: ETSI 014 Get key and Get key with key IDs (only the named slave may fetch), one-time delivery through linear facts; attacker powers leak, override and reuse; multi-tenant key server; multicast through additional_slave_SAE_IDs.
 Lemmas: executability, secrecy, injective agreement, forward secrecy, key-ID confusion, dependent-key, downgrade; post-compromise security for Muckle++.
 Candidate binding fields: key_ID, both SAE IDs, multicast set, mode or fallback flag, protocol identifier, transcript hash; bound by MAC or by KDF; key confirmation on or off.
@@ -78,7 +82,7 @@ Tools: Tamarin 1.12 with Maude 3.5; Python 3.12, liboqs 0.16 through liboqs-pyth
 About me: new to Tamarin and formal methods; comfortable with Python and ML.
 
 STATUS
-Done (Steps 1–9): repo with research and AI-use logs; Zotero with Better BibTeX (73 references); search protocol; 73 screened sources with a literature matrix; drafts of the problem section, the literature review with gap table G1–G6, and the problem statement and scope.
+Done (Steps 1–10): repo with research and AI-use logs; Zotero with Better BibTeX (73 references); search protocol; 73 screened sources with a literature matrix; drafts of the problem section, the literature review with gap table G1–G6, the problem statement and scope, and the aim, objectives O1–O5, research questions and alignment matrix.
 Open: database searches not yet run; Gansel et al. and Spooren et al. unresolved; the prototype in my Sem VII review slides (key-server emulator, baseline, four hybrid variants, harness, toy Tamarin model, 20 tests) is not yet in the repo.
 
 HOW TO HELP ME
@@ -115,7 +119,7 @@ Step 9: Review my problem statement and scope as the examiner who awards 10 mark
 </problem_statement>
 <scope>
 IN SCOPE
-1. Four published handshakes: VMuckle or Muckle#, a Muckle++-style handshake adapted to ETSI GS QKD 014, Hövelmanns et al., Clermont and Henrich. Reason: they handle the key ID in four different ways (outside the transcript, as an index, behind MACs, through a multi-input KDF), so differences in results can be traced to that choice.
+1. Four published handshakes: Muckle#, a Muckle++-style handshake adapted to ETSI GS QKD 014, Hövelmanns et al., Clermont and Henrich. Reason: they handle the key ID in four different ways (outside the transcript, as an index, behind MACs, through a multi-input KDF), so differences in results can be traced to that choice.
 2. X25519 + ML-KEM-768 baseline. Reason: it is the hybrid already deployed without QKD, so it shows what adding QKD costs.
 3. ETSI GS QKD 014 key delivery (Get key, Get key with key IDs). Reason: it is the interface that hands out key IDs, and ETSI TS 104 146 builds on it.
 4. Symbolic (Dolev–Yao) analysis in Tamarin, with a key server that can leak, override and reuse keys. Reason: key-ID confusion is about which session a key belongs to, which symbolic tools check well; Tamarin has been used on comparable protocols (Gazdag et al. 2021; Malik et al. 2026).
@@ -151,7 +155,7 @@ Output: the two scores, then numbered fixes marked major or minor. Do not rewrit
 Done when: every boundary has a reason, and every sentence of the statement maps to a gap.
 
 ### Step 10 · Aim, objectives, research questions and alignment matrix
-Marks 40 (coherence 20, research questions 20) · When 23–29 Nov · Write in `design/04-objectives-rqs.md` · Context: Full
+Marks 40 (coherence 20, research questions 20) · When 23–29 Nov · Draft and examiner review in `design/04-objectives-rqs.ai-draft.md` (A-011, 4 Nov) · Context: Full
 
 ```text
 [Paste Context Block v2 — Full]

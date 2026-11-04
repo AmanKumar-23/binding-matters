@@ -45,3 +45,11 @@ Never edit an old entry; add a dated correction instead.
 - AI: A-008, A-009, A-010
 - Blockers: database searches need a library login; prototype from the Sem VII slides not yet in the repo; Clermont & Henrich full text not yet read
 - Next: Step 10 (aim, objectives, research questions, alignment matrix)
+
+## 2026-11-04 (Wed) · Claude session · Step 10
+- Done: aim, objectives O1–O5, RQ1–RQ5, working hypotheses and alignment matrix drafted and reviewed against the Step 10 rubric (A-011); context block updated to v2.2
+- Decision: Muckle# fills the unbound slot instead of VMuckle; ETSI TS 104 146 is a stretch model after Step 27
+- Evidence: commit `step-10` · `design/04-objectives-rqs.ai-draft.md`
+- AI: A-011
+- Blockers: AI-drafted report text is now about 5,900 words (Steps 4, 8, 9, 10), close to the 20% limit for a report of about 25,000 words
+- Next: Step 11 (hypotheses, variables, operational definitions); fixes 1–3 of the Step 10 review

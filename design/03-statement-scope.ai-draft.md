@@ -33,7 +33,7 @@ Hybrid key exchanges that mix quantum key distribution (QKD) with classical and 
 
 | Item | Why it is in |
 |---|---|
-| Four published handshakes: VMuckle or Muckle#, a Muckle++-style handshake adapted to ETSI GS QKD 014, Hövelmanns et al., Clermont and Henrich | They handle the key ID in four different ways (outside the transcript, as an index, behind MACs, through a multi-input KDF), so differences in the results can be traced back to that choice |
+| Four published handshakes: Muckle# (chosen over VMuckle in Step 10), a Muckle++-style handshake adapted to ETSI GS QKD 014, Hövelmanns et al., Clermont and Henrich | They handle the key ID in four different ways (outside the transcript, as an index, behind MACs, through a multi-input KDF), so differences in the results can be traced back to that choice |
 | X25519 + ML-KEM-768 baseline | It is the hybrid already deployed without QKD, so it shows what adding QKD costs |
 | ETSI GS QKD 014 key delivery (Get key, Get key with key IDs) | This is the interface that hands out key IDs, and the one ETSI TS 104 146 builds on [@etsi2026cybera] |
 | Symbolic (Dolev–Yao) analysis in Tamarin, with a key server that can leak, override and reuse keys | Key-ID confusion is a question of which session a key belongs to, which symbolic tools check well. Tamarin has already been used on comparable protocols [@gazdag2021formal; @malik2026quantum] |
@@ -60,7 +60,7 @@ I work alone, GATE takes 6–21 February, and Semester VIII runs from 22 Februar
 |---|---|---|---|---|
 | Key-server emulator, baseline, naive hybrid, first plots | 14–17 | Nov–Dec 2026 | Low | — |
 | Tamarin oracle and replay of the known attack | 23–24 | 22 Feb–7 Mar | Medium | Never cut |
-| Four protocol models | 25 | 8 Mar–18 Apr | High: I am new to Tamarin, and XOR slows proofs | Drop the VMuckle or Muckle# model first and use the Step 24 model as the unbound example |
+| Four protocol models | 25 | 8 Mar–18 Apr | High: I am new to Tamarin, and XOR slows proofs | Drop the Muckle# model first and use the Step 24 model as the unbound example |
 | XOR test and binding rule | 26–27 | 12–25 Apr | Medium | Never cut |
 | Remaining implementations, experiment matrix, analysis | 29–31 | 1 Mar–25 Apr | Medium | Drop the draining-pool runs; keep latency, bytes and QKD key use |
 | Downgrade lemma | 28 | 26 Apr–2 May | High | First thing to cut |
