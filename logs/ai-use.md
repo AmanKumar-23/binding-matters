@@ -85,3 +85,21 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: `design/02-literature.ai-draft.md` as a reference only; my own version goes in `design/02-literature.md`
 - Where: `design/02-literature.ai-draft.md` (marked AI-BEGIN/END A-007) · commit `step-08`
 - Counted: yes for any wording I keep in the report (report text)
+
+### A-008 · 2026-11-04 · Step 9 (input) · Claude Opus 5.5 (claude.ai)
+- Type: text (problem statement, RQs, hypotheses) + advice
+- Prompt: "give me the problem statement which solve all the gap"; follow-ups on the Sem VII review slides and on adding IoT/biomedical work
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: problem statement v2, RQ1–RQ4, H1–H5, gap-to-RQ map; comparison with the review slides; advice to keep the core scope (no IoT/biomedical implementation)
+- Kept: working problem statement and scope decision; my own wording goes in design/03-statement-scope.md (Step 9)
+- Where: chat only; refined version in logs/prompt-pack-v2.md (A-009)
+- Counted: yes for any wording I keep in the report
+
+### A-009 · 2026-11-04 · Steps 9–38 (prompts) · Claude Opus 5.5 (claude.ai)
+- Type: text (prompt pack) + review of the roadmap
+- Prompt: analyse the roadmap PDF and rewrite the prompts for Steps 9–38 using my Step 9 problem statement and scope
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: roadmap analysis (10 findings), Context Block v2 (Full and Lite) with RQ1–RQ5 and H1–H5, prompts for Steps 9–38, utility prompts U1–U4
+- Kept: `logs/prompt-pack-v2.md` (process document, not report text)
+- Where: `logs/prompt-pack-v2.md` (marked AI-BEGIN/END A-009) · commit `prompts-v2`
+- Counted: pending the supervisor's written agreement (process document, not report or paper text)
