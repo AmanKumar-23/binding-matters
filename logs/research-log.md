@@ -37,3 +37,11 @@ Never edit an old entry; add a dated correction instead.
 - AI: A-007
 - Blockers: database searches still not run, so absence-based gaps (G1, G6) rest on non-systematic search; several Table 1 cells "to check"
 - Next: work through the numbered fixes, read P02/P04/P05/P07 full texts, write my own `design/02-literature.md`
+
+## 2026-11-04 (Wed) · Claude session · Step 9
+- Done: problem statement and scope drafted (A-010); prompt pack v2.1 filled; RQ numbering made consistent across the Step 8 and Step 9 drafts
+- Decision: core scope only (RQ1–RQ5, four published designs, laptop + emulated key server); no IoT/biomedical implementation; edge-gateway benchmark only as a stretch goal after the four Tamarin models verify
+- Evidence: commit `step-09` · `design/03-statement-scope.ai-draft.md` · `logs/prompt-pack-v2.md`
+- AI: A-008, A-009, A-010
+- Blockers: database searches need a library login; prototype from the Sem VII slides not yet in the repo; Clermont & Henrich full text not yet read
+- Next: Step 10 (aim, objectives, research questions, alignment matrix)

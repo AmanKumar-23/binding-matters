@@ -103,3 +103,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: `logs/prompt-pack-v2.md` (process document, not report text)
 - Where: `logs/prompt-pack-v2.md` (marked AI-BEGIN/END A-009) · commit `prompts-v2`
 - Counted: pending the supervisor's written agreement (process document, not report or paper text)
+
+### A-010 · 2026-11-04 · Step 9 · Claude Opus 5.5 (claude.ai)
+- Type: text (problem statement and scope) + edits
+- Prompt: "Write the problem statement in your word ... fill all the things by yourself"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: Step 9 draft (terms, one-paragraph problem statement, statement-to-gap table, in/out scope with reasons, feasibility table, open checks); prompt pack v2.1 with placeholders filled and the Step 9 review prompt pre-filled; RQ numbers in the Step 8 draft updated to RQ1–RQ5. Claims about Muckle#, VMuckle and Hövelmanns et al. checked against the papers on 4 Nov; the Clermont & Henrich XOR claim could not be verified (PDF not reachable) and was removed from RQ2.
+- Kept: `design/03-statement-scope.ai-draft.md` as written
+- Where: `design/03-statement-scope.ai-draft.md` (marked AI-BEGIN/END A-010), `logs/prompt-pack-v2.md`, `design/02-literature.ai-draft.md` · commit `step-09`
+- Counted: yes, as report text (problem statement and scope, about 700 words)
