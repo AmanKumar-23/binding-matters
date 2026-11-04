@@ -53,3 +53,10 @@ Never edit an old entry; add a dated correction instead.
 - AI: A-011
 - Blockers: AI-drafted report text is now about 5,900 words (Steps 4, 8, 9, 10), close to the 20% limit for a report of about 25,000 words
 - Next: Step 11 (hypotheses, variables, operational definitions); fixes 1–3 of the Step 10 review
+
+## 2026-11-04 (Wed) · Claude session · Step 11
+- Done: hypotheses with nulls and decision rules, variables with measurement rules, analysis plan (A-012); context block v2.3
+- Evidence: commit `step-11` · `design/05-hypotheses.ai-draft.md`
+- AI: A-012
+- Blockers: AI-drafted report text now about 7,200 words across Steps 4 and 8–11; needs the supervisor's written AI agreement
+- Next: Step 12 (methodology)

@@ -1,7 +1,7 @@
 <!-- AI-BEGIN A-009 -->
 # Binding Matters: Prompt Pack v2 (Steps 9–38)
 
-Version 2.2, 4 November 2026. Built from the project roadmap (2 November 2026), the Step 8 gap table (G1–G6), and the Step 9 problem statement and scope (`design/03-statement-scope.ai-draft.md`). Every placeholder that can be filled today is filled. The `[BRACKETS]` that remain stand for files that do not exist yet, such as code or results; when you reach a step, ask Claude in a chat linked to your Mac to fill them from the repo.
+Version 2.3, 4 November 2026. Built from the project roadmap (2 November 2026), the Step 8 gap table (G1–G6), and the Step 9 problem statement and scope (`design/03-statement-scope.ai-draft.md`). Every placeholder that can be filled today is filled. The `[BRACKETS]` that remain stand for files that do not exist yet, such as code or results; when you reach a step, ask Claude in a chat linked to your Mac to fill them from the repo.
 
 ## How to use
 
@@ -41,7 +41,7 @@ Version 2.2, 4 November 2026. Built from the project roadmap (2 November 2026), 
 ## Part B — Context Block v2 (Full)
 
 ```text
-PROJECT CONTEXT (v2.2, 4 Nov 2026)
+PROJECT CONTEXT (v2.3, 4 Nov 2026)
 I am Aman, a final-year B.Tech CSE student (University of Delhi, UGCF 2022, Academic Project, Semesters VII–VIII), working alone.
 Title: Binding Matters: Symbolic Verification and Reproducible Benchmarking of Key-Identifier Handling in Hybrid QKD–PQC Key Exchange.
 Targets: IEEE Access submission by about 20 May 2027 plus an open-source artifact. Sem VIII runs 22 Feb–May 2027, after GATE (6–21 Feb 2027).
@@ -60,13 +60,13 @@ RQ3 Which minimal set of fields from C, bound by MAC or by KDF, and with or with
 RQ4 What does protecting the key ID cost? (a) Per session, latency, bytes on the wire and QKD key bits of each handshake compared with X25519MLKEM768 (descriptive). (b) How much handshake latency binding the key ID adds.
 RQ5 As the QKD key pool drains, how do the four handshakes differ in success rate, wasted key, recovery time and fallback?
 
-HYPOTHESES (working; final wording in Step 11)
-H1 (RQ1) Designs that leave the key ID unbound or use it only as an index violate P4 or P5 in at least one oracle setting; MAC-bound and KDF-bound designs satisfy P1–P5 in all four. Outcome per lemma: verified, falsified (with trace), or inconclusive.
-H2 (RQ2) P5 holds in the honest and leak settings and fails only under override or reuse. H0: P5 holds in all four settings.
-H3 (RQ3) No rule without key confirmation gives P2 in all four handshakes (preliminary toy-model result). H0: some rule without key confirmation gives P2 in all four.
-H4 (RQ4b) Binding changes median handshake latency by less than Δ = 2% of the unbound variant's median in the same cell, fixed before data collection and confirmed by an M2 pilot. Test: TOST on the Hodges–Lehmann shift with a bootstrap CI, plus Mann–Whitney U and Cliff's delta, α = 0.05.
-H5 (RQ5) At refill rates of 10 and 1 kbit/s, success rate and recovery time differ across the four handshakes. H0: no difference. Tests: chi-square or Fisher for success; Kruskal–Wallis with Holm-corrected pairwise Mann–Whitney for recovery time.
-Bytes on the wire and QKD bits per successful session are fixed by each design, so I report exact values without a test. One fallback policy applies to every design in the harness.
+HYPOTHESES (Step 11; full table in design/05-hypotheses.ai-draft.md)
+H1 (RQ1) Muckle# and the Muckle++-style design each violate P4 or P5 in at least one oracle setting; Hövelmanns et al. and Clermont & Henrich satisfy P1–P5 in all four. H0: bound and unbound designs get the same P4 and P5 verdicts. Deterministic; inconclusive lemmas are counted and reported.
+H2 (RQ2) In Hövelmanns et al.'s protocol, P5 holds in the honest and leak settings and fails in override or reuse. H0: P5 holds in all four. A failure in honest or leak is an attack inside the authors' own model and triggers my disclosure plan.
+H3 (RQ3) No rule without key confirmation gives P2 in all four handshakes. Tested on the largest rule (all of C) by MAC and by KDF, assuming that binding fewer fields never strengthens agreement. H0: some rule without key confirmation gives P2 in all four.
+H4 (RQ4b) At unlimited refill and every key-server latency, binding shifts median latency by less than Δ = 2% of the unbound median, in every cell. TOST on the Hodges–Lehmann shift (90% bootstrap CI, 10,000 resamples), intersection–union across cells; power checked by pilot simulation before the main runs. H0: some cell shifts by Δ or more.
+H5 (RQ5) At 10 and 1 kbit/s, success rate and recovery time differ across the four designs. Unit of analysis: 30 replicates per design × refill rate (fresh emulator, empty pool, 60 s). Kruskal–Wallis, then pairwise Mann–Whitney U with Holm; effect sizes ε² and Cliff's delta. H0: same distributions.
+Fixed by design and reported exactly: bytes on the wire and QKD bits per successful session. Fallback policy for every design: continue without the QKD share and set the mode flag to PQ-only.
 
 SCOPE
 In: four published handshakes plus the X25519MLKEM768 baseline (one design per binding position, so the comparison is controlled); the ETSI GS QKD 014 key-delivery interface (the interface ETSI TS 104 146 uses, and where key IDs exist); symbolic Dolev–Yao security in Tamarin with leak, override and reuse powers (key-ID confusion is a which-session property that symbolic tools capture well); a software benchmark on one MacBook Air M2 with an emulated key server (pool, refill, latency and failures can be varied, which real hardware does not allow).
@@ -82,7 +82,7 @@ Tools: Tamarin 1.12 with Maude 3.5; Python 3.12, liboqs 0.16 through liboqs-pyth
 About me: new to Tamarin and formal methods; comfortable with Python and ML.
 
 STATUS
-Done (Steps 1–10): repo with research and AI-use logs; Zotero with Better BibTeX (73 references); search protocol; 73 screened sources with a literature matrix; drafts of the problem section, the literature review with gap table G1–G6, the problem statement and scope, and the aim, objectives O1–O5, research questions and alignment matrix.
+Done (Steps 1–11): repo with research and AI-use logs; Zotero with Better BibTeX (73 references); search protocol; 73 screened sources with a literature matrix; drafts of the problem section, the literature review with gap table G1–G6, the problem statement and scope, the aim, objectives O1–O5, research questions and alignment matrix, and the hypotheses with variables and analysis plan.
 Open: database searches not yet run; Gansel et al. and Spooren et al. unresolved; the prototype in my Sem VII review slides (key-server emulator, baseline, four hybrid variants, harness, toy Tamarin model, 20 tests) is not yet in the repo.
 
 HOW TO HELP ME
@@ -184,7 +184,7 @@ Output: the scores, then numbered fixes marked major or minor. Do not rewrite.
 Done when: every objective has a research question, and every research question has a method.
 
 ### Step 11 · Hypotheses, variables and operational definitions
-Marks 10 · When 30 Nov–6 Dec · Write in `design/05-hypotheses.md` · Context: Full
+Marks 10 · When 30 Nov–6 Dec · Draft in `design/05-hypotheses.ai-draft.md` (A-012, 4 Nov) · Context: Full
 
 ```text
 [Paste Context Block v2 — Full]

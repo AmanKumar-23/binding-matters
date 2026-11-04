@@ -121,3 +121,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: `design/04-objectives-rqs.ai-draft.md` as written; `logs/context-block-v2.2.txt`
 - Where: `design/04-objectives-rqs.ai-draft.md` (marked AI-BEGIN/END A-011), `logs/prompt-pack-v2.md`, `logs/context-block-v2.2.txt`, `design/03-statement-scope.ai-draft.md` (protocol choice synced) · commit `step-10`
 - Counted: yes, as report text (about 1,400 words including the review)
+
+### A-012 · 2026-11-04 · Step 11 · Claude Opus 5.5 (claude.ai)
+- Type: text (hypotheses, variables, operational definitions, analysis plan) + review
+- Prompt: prompt pack Step 11 sent with empty inputs, on top of my earlier instruction that Claude fills everything
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: H1–H5 with nulls and decision rules; independent, dependent and controlled variables with units and measurement rules; analysis plan (TOST with intersection–union for H4, replicate-level tests for H5, pilot power simulation); review of the six Step 11 questions; context block v2.3
+- Kept: `design/05-hypotheses.ai-draft.md` as written; `logs/context-block-v2.3.txt`
+- Where: `design/05-hypotheses.ai-draft.md` (marked AI-BEGIN/END A-012), `logs/prompt-pack-v2.md`, `logs/context-block-v2.3.txt` · commit `step-11`
+- Counted: yes, as report text (about 1,300 words)
