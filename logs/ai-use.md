@@ -76,3 +76,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: `lit/matrix.xlsx` sheet Matrix (row P03 from my own reading notes)
 - Where: `lit/matrix.xlsx` · commit `step-06/07`
 - Counted: yes for any matrix wording I copy into the report
+
+### A-007 · 2026-11-04 · Step 8 · Claude Opus 5.5 (claude.ai)
+- Type: text (draft) + review
+- Prompt: Step 8 changed from "review my literature review" to "the literature review and gap table will be decided by you", then review it as an examiner against the rubric
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: thematic literature review (6 themes, 71 of 73 matrix sources cited), Table 1 (designs), Table 2 (benchmark metrics), gap table G1–G6; rubric scores and numbered fix list
+- Kept: `design/02-literature.ai-draft.md` as a reference only; my own version goes in `design/02-literature.md`
+- Where: `design/02-literature.ai-draft.md` (marked AI-BEGIN/END A-007) · commit `step-08`
+- Counted: yes for any wording I keep in the report (report text)

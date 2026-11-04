@@ -30,3 +30,10 @@ Never edit an old entry; add a dated correction instead.
 - AI: A-005, A-006
 - Blockers: database branch (Scopus, WoS, IEEE, ACM, arXiv, ePrint) not run yet, needs library login; "Gansel et al." and "Spooren et al." not found; Zotero import of the new items pending
 - Next: import into Zotero (`references.bib` should reach 73 entries); run the database searches and fill PRISMA section A; fill the 39 TO FILL cells while reading; ask supervisor for the Gansel and Spooren references
+
+## 2026-11-04 (Wed) · __:__–__:__ · __ h · Step 8
+- Done: AI draft of the literature review and gap table (A-007) with examiner review against the rubric
+- Evidence: commit `step-08` · `design/02-literature.ai-draft.md`
+- AI: A-007
+- Blockers: database searches still not run, so absence-based gaps (G1, G6) rest on non-systematic search; several Table 1 cells "to check"
+- Next: work through the numbered fixes, read P02/P04/P05/P07 full texts, write my own `design/02-literature.md`
