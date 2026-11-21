@@ -16,7 +16,7 @@ To find out how hybrid QKD–PQC key exchanges must handle ETSI GS QKD 014 key I
 - **Reuse:** the server delivers the same key to two sessions.
 
 **Properties checked:**
-- **P1, secrecy.** The attacker does not learn the session key.
+- **P1, secrecy.** The attacker does not learn the session key while at least one of the session's key sources (QKD key, KEM secret, Diffie–Hellman secret) stays uncompromised. This is the hybrid guarantee.
 - **P2, injective agreement.** Each completed session has exactly one partner that agrees on the session key, the key ID and both identities.
 - **P3, forward secrecy.** Long-term keys revealed after a session ends do not expose its key.
 - **P4, key-ID consistency.** Two honest sessions that finish with the same session key used the same key ID, and the reverse.

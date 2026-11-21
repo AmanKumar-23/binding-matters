@@ -84,3 +84,11 @@ Never edit an old entry; add a dated correction instead.
 - AI: A-014
 - Blockers: AI-drafted report text is now about 10,100 words (Steps 4 and 8–12), about 40% of a 25,000-word report against a 20% limit; the supervisor's written agreement is still missing
 - Next: Step 13 (limitations); major fixes 1–2 need the full texts of Hövelmanns et al. and Clermont & Henrich; fix 3 needs the supervisor
+
+## 2026-11-21 (Sat) · Claude session · Step 13
+- Done: limitations table with 18 rows (9 symbolic, 7 benchmark, 2 process), each with affected RQs, effect, mitigation and what remains (A-015); examiner review of missed limitations and weak mitigations; viva question 1 of 5 asked
+- Finding: the methodology tested the hybrid guarantee only against QKD compromise (leak); P1 now needs reveal rules for the KEM and Diffie–Hellman secrets. Also found: the baseline authenticates nobody, and wasted key can be zero by construction in E2. All three synced into the methodology; P1 synced into the objectives
+- Evidence: commit `step-13` · `design/07-limitations.ai-draft.md`
+- AI: A-015
+- Blockers: AI-drafted report text is now about 11,800 words (Steps 4 and 8–13), close to half of a 25,000-word report against a 20% limit; the supervisor's written agreement is still missing
+- Next: answer viva questions 1–5; Steps 15–16 review of the emulator and harness; Step 19 (November report)

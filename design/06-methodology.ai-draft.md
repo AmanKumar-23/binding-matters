@@ -27,7 +27,7 @@ flowchart LR
 | Muckle++-style | [@garms2024experimental], adapted to ETSI 014 | Index into the QKD key material | Off = index only. On = the key ID and SAE IDs added to the KDF input |
 | Hövelmanns et al. | [@hovelmanns2025qkd] | Two one-time MACs over the transcript; session key = XOR of the remaining material | On = as published. Off = the key ID (and SAE IDs, if present) left out of the MAC input; the MACs stay |
 | Clermont & Henrich | [@clermont2026best] | Multi-input KDF (key-ID handling to confirm from the full text) | On = as published. Off = the key ID (and SAE IDs, if present) left out of the KDF input |
-| Baseline | X25519 + ML-KEM-768, ML-KEM secret first | No QKD | — |
+| Baseline | X25519 + ML-KEM-768, ML-KEM secret first; key agreement only, with no authentication | No QKD | — |
 
 Four generic variants already exist from the Semester VII prototype (A-013): unbound, bound (key ID and SAE IDs in HKDF), bound with key confirmation, and XOR (the Fig. 5 pattern). They serve as validation controls, not as results about published designs.
 
@@ -43,7 +43,7 @@ Four generic variants already exist from the Semester VII prototype (A-013): unb
 - Override: a rule `OracleOverride(keyID)` lets the attacker choose the delivered key.
 - Reuse: a rule `OracleReuse(keyID)` delivers one key to two sessions.
 
-Each power has its own action fact, so a trace shows which power it used.
+Each power has its own action fact, so a trace shows which power it used. Reveal rules for each session's KEM and Diffie–Hellman secrets let P1 test the hybrid guarantee: the session key must stay secret while any one of its key sources is uncompromised.
 
 **Oracle rules:**
 - `Get key` creates a fresh key and key ID for a master–slave pair and delivers it once to the master.
@@ -59,7 +59,7 @@ Each power has its own action fact, so a trace shows which power it used.
 | Property | Lemma idea |
 |---|---|
 | Executability | An exists-trace lemma per role, so no other lemma passes because the model cannot run |
-| P1 secrecy | The attacker never knows a session key, except after revealing it or the session's long-term keys |
+| P1 secrecy (hybrid) | The attacker never knows a session key unless it revealed that key or the session's long-term keys, or compromised every key source of the session: the QKD key (leak), the KEM secret and the Diffie–Hellman secret (reveal rules) |
 | P2 injective agreement | Each accepted session has exactly one partner session agreeing on the session key, the key ID and both identities |
 | P3 forward secrecy | As P1, but long-term keys may be revealed after the session ends |
 | P4 key-ID consistency | No two honest sessions finish with the same key and different key IDs, or the same key ID and different keys |
@@ -100,7 +100,7 @@ Each power has its own action fact, so a trace shows which power it used.
 
 Where the code of a design is available, a fixed-seed test vector must give the same session key in both implementations.
 
-**Measurement.** As defined in Step 11. Latency covers the whole handshake call, from before any key generation to both parties holding the key, using `time.perf_counter_ns()`. Because both parties run one after the other in one process, this is compute plus key-fetch time, not network latency. The number of messages per design is recorded, so readers can add their own round-trip time. Key-fetch time, CPU time, bytes per direction, QKD bits, success and fallback are recorded per run.
+**Measurement.** As defined in Step 11. Latency covers the whole handshake call, from before any key generation to both parties holding the key, using `time.perf_counter_ns()`. Because both parties run one after the other in one process, this is compute plus key-fetch time, not network latency. The number of messages per design is recorded, so readers can add their own round-trip time. Key-fetch time, CPU time, bytes per direction, QKD bits, success and fallback are recorded per run. Per-component timers (key fetch, KEM, Diffie–Hellman, KDF and MAC) are added in Step 29, with a test that the parts add up to the total.
 
 **Experiment E1 (RQ4, H4):**
 - **Design.** 9 cells per latency setting (baseline plus four designs × binding on and off) × nominal key-server latency of 0, 10 and 50 ms, with unlimited refill.
@@ -111,7 +111,7 @@ Where the code of a design is available, a fixed-seed test vector must give the 
 - **Where H4 is informative.** At 10 and 50 ms most of the margin Δ (2% of the median) is injected delay, so the 0 ms cells carry the H4 result. The same TOST, with Δ set to 2% of the unbound median CPU time, is run on CPU time as a secondary analysis.
 - **Sessions.** The full E1 matrix is run in three sessions on different days. Across the four M2 runs so far (three on 3 Nov, one on 21 Nov), the unbound median ranged from 26.0 to 30.0 ms at 10 ms, but only from 1.12 to 1.14 ms at 0 ms. Analysis stays within each session, and the spread between sessions is reported.
 
-**Experiment E2 (RQ5, H5):** refill of 10 and 1 kbit/s × four designs × 30 replicates. Each replicate starts a fresh key server with an empty pool and runs back-to-back handshakes for 60 s at 0 ms injected latency, with one SAE pair. Under the fallback policy almost every handshake completes, so H5's success outcome is a session completed in QKD mode; PQ-only completions are reported as the fallback rate.
+**Experiment E2 (RQ5, H5):** refill of 10 and 1 kbit/s × four designs × 30 replicates. Each replicate starts a fresh key server with an empty pool and runs back-to-back handshakes for 60 s at 0 ms injected latency, with one SAE pair. Under the fallback policy almost every handshake completes, so H5's success outcome is a session completed in QKD mode; PQ-only completions are reported as the fallback rate. Results are also reported against the ratio of refill rate to demand (the bits per second the observed handshake rate would need). One extra cell with a non-zero failure probability, fixed in the pilot, exercises wasted key, which designs that fetch one key per handshake may otherwise never show.
 
 **Pilot P0.** 200 runs per cell on the M2 before E1. It estimates spread, the effect of the busy-wait, the recovery events per E2 replicate (at least 5 needed), and H4's power by the Step 11 simulation. H4 needs every TOST to pass (4 designs × 3 latencies × 3 sessions = 36), so the simulation targets 80% power for the whole set, not for one cell. The pilot results and Δ are committed to git before E1 starts.
 
@@ -146,6 +146,7 @@ Where the code of a design is available, a fixed-seed test vector must give the 
 | Internal | HTTP keep-alive and connection reuse differ by design | One reused client per party for every design; key-fetch time recorded separately |
 | External | Emulated key server, no mutual TLS, loopback only, both parties in one process | Report key-fetch time and message counts separately so readers can add their own server and network delays; state the limitation |
 | External | One laptop, Python rather than C or Go | Report ratios as well as absolute times; cross-check one design against Clermont & Henrich's implementation if it is available |
+| Construct | The baseline agrees a key but authenticates nobody, so cost over it includes authentication | Baseline named as key agreement only; per-component timers (Step 29) |
 | Construct | Models may not match each paper or ETSI 014 | Modelling-choices table per design; oracle mismatch table against ETSI 014 and Hövelmanns et al.'s oracle; Fig. 5 replay |
 | Construct | Abstractions (free-function KDF and MAC, XOR theory, KEM equation) can hide or invent attacks | Each falsified trace is checked by hand against the paper; attacks are confirmed in code where the generic variants allow |
 | Construct | A lemma may not say what its name claims | Executability lemmas; mutation tests; lemma text reviewed against the paper's definitions (Step 25) |
@@ -229,4 +230,7 @@ This removes the April overload found in the Step 10 review.
 14. Homebrew installs of Tamarin and Python move between versions. Record the exact versions and give a pinned fallback install in the setup notes.
 15. ETSI's preferred channel for reporting a flaw in a published TS is unverified. Check it before relying on the TC CYBER secretariat.
 16. Fix the exact field order and encoding of Muckle#+B and of each binding-off variant in Step 29, so the on/off contrast can be reproduced.
+
+### Changes after the review
+- 21 Nov 2026, during Step 13: P1 now tests the hybrid guarantee, with reveal rules for the KEM and Diffie–Hellman secrets (missed in the review above). The baseline is named as key agreement only, with per-component timers. E2 adds the refill-to-demand ratio and a fault-injection cell.
 <!-- AI-END A-014 -->

@@ -149,3 +149,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: `design/06-methodology.ai-draft.md` as written; `logs/context-block-v2.5.txt`
 - Where: `design/06-methodology.ai-draft.md` (marked AI-BEGIN/END A-014), `logs/prompt-pack-v2.md`, `logs/context-block-v2.5.txt` · commit `step-12`
 - Counted: yes, as report text (about 2,900 words for the methodology; the review at the end of the file is not report text)
+
+### A-015 · 2026-11-21 · Step 13 · Claude Opus 5.5 (claude.ai)
+- Type: text (limitations table) + examiner review + viva questions
+- Prompt: prompt pack Step 13 sent with an empty table (old context block attached), on top of my earlier instruction that Claude fills everything
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: 18 limitations with affected RQs, effects, mitigations and what remains; review of missed limitations and weak mitigations, with checkable versions; viva question 1 of 5; methodology and objectives synced (P1 as hybrid secrecy with reveal rules for KEM and Diffie–Hellman secrets, baseline named as key agreement only with per-component timers, E2 demand ratio and fault-injection cell); context block v2.6
+- Kept: `design/07-limitations.ai-draft.md` as written; `logs/context-block-v2.6.txt`
+- Where: `design/07-limitations.ai-draft.md` (marked AI-BEGIN/END A-015), `design/06-methodology.ai-draft.md` and `design/04-objectives-rqs.ai-draft.md` (synced lines inside their A-014 and A-011 blocks), `logs/prompt-pack-v2.md`, `logs/context-block-v2.6.txt` · commit `step-13`
+- Counted: yes, as report text (about 1,700 words)
