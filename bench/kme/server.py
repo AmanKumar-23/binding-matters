@@ -32,6 +32,7 @@ import uuid
 from dataclasses import dataclass, field
 
 from fastapi import Body, FastAPI, Header, Query, Request
+from fastapi.exceptions import RequestValidationError  # A-017
 from fastapi.responses import JSONResponse
 
 API = "/api/v1/keys"
@@ -52,7 +53,7 @@ class KMEConfig:
     fail_prob: float = 0.0              # chance of an injected 503
     delete_after_delivery: bool = True  # False = key-reuse fault mode
     kme_id: str = "KME_EMU"
-    seed: int | None = None
+    seed: int | None = 2026            # A-017: never unseeded by default
 
 
 class KMEError(Exception):
@@ -85,18 +86,22 @@ class KeyStore:
         self.pools: dict[tuple[str, str], _Pool] = {}
         self.pending: dict[str, _Pending] = {}
         self.lock = threading.Lock()
-        self.stats = {"enc_calls": 0, "dec_calls": 0, "bits_delivered": 0, "refused": 0}
+        # AI-BEGIN A-017
+        self.stats = {"enc_calls": 0, "dec_calls": 0, "bits_delivered": 0, "refused": 0,
+                      "sleeps": 0, "sleep_ns": 0}   # measured injected delay, for calibration
+        self._now = time.monotonic                 # injectable clock, for refill tests
+        # AI-END A-017
 
     # -- pool accounting -------------------------------------------------
     def _pool(self, master: str, slave: str) -> _Pool:
         p = self.pools.get((master, slave))
         if p is None:
-            p = _Pool(bits=float(self.cfg.initial_bits), t_last=time.monotonic())
+            p = _Pool(bits=float(self.cfg.initial_bits), t_last=self._now())  # A-017
             self.pools[(master, slave)] = p
         return p
 
     def _refill(self, p: _Pool) -> None:
-        now = time.monotonic()
+        now = self._now()  # A-017
         p.bits = min(self.cfg.capacity_bits, p.bits + (now - p.t_last) * self.cfg.refill_bps)
         p.t_last = now
 
@@ -114,8 +119,12 @@ class KeyStore:
         cfg = self.cfg
         if not 1 <= number <= cfg.max_key_per_request:
             raise KMEError(400, f"number must be 1..{cfg.max_key_per_request}")
-        if size % 8 or not cfg.min_key_size <= size <= cfg.max_key_size:
-            raise KMEError(400, f"size must be a multiple of 8 in {cfg.min_key_size}..{cfg.max_key_size}")
+        # AI-BEGIN A-017
+        if size % 8:
+            raise KMEError(400, "size shall be a multiple of 8")   # ETSI GS QKD 014, 6.2
+        if not cfg.min_key_size <= size <= cfg.max_key_size:
+            raise KMEError(400, f"size must be in {cfg.min_key_size}..{cfg.max_key_size}")
+        # AI-END A-017
         if len(extra_slaves) > cfg.max_SAE_ID_count:
             raise KMEError(400, f"at most {cfg.max_SAE_ID_count} additional_slave_SAE_IDs")
         need = number * size
@@ -130,6 +139,8 @@ class KeyStore:
             out = []
             for _ in range(number):
                 kid = str(uuid.uuid4())
+                while kid in self.pending:          # A-017: never reuse a live key_ID
+                    kid = str(uuid.uuid4())
                 key = secrets.token_bytes(size // 8)
                 self.pending[kid] = _Pending(master, {slave, *extra_slaves}, key)
                 out.append((kid, key))
@@ -141,12 +152,16 @@ class KeyStore:
     def get_keys_with_ids(self, master: str, caller: str, key_ids: list[str]) -> list[tuple[str, bytes]]:
         if not key_ids:
             raise KMEError(400, "no key_IDs given")
+        # AI-BEGIN A-017
+        if len(set(key_ids)) != len(key_ids):
+            raise KMEError(400, "duplicate key_ID in request")
         with self.lock:
             out = []
             for kid in key_ids:
                 rec = self.pending.get(kid)
-                if rec is None:
-                    raise KMEError(400, f"unknown or already delivered key_ID {kid}")
+                if rec is None or (self.cfg.delete_after_delivery and caller in rec.delivered_to):
+                    raise KMEError(400, "one or more keys specified are not found on KME")  # 6.4
+                # AI-END A-017
                 if rec.master != master or caller not in rec.slaves:
                     raise KMEError(401, f"SAE {caller} is not a slave for key_ID {kid}")
                 out.append((kid, rec.key))
@@ -167,6 +182,10 @@ def _err(e: KMEError) -> JSONResponse:
     return JSONResponse(status_code=e.status, content={"message": e.message})
 
 
+def _is_int(v) -> bool:  # A-017: JSON integers only, not bool, float or string
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
 def create_app(cfg: KMEConfig | None = None) -> FastAPI:
     cfg = cfg or KMEConfig()
     store = KeyStore(cfg)
@@ -175,9 +194,20 @@ def create_app(cfg: KMEConfig | None = None) -> FastAPI:
     app.state.store = store
     app.state.cfg = cfg
 
+    # AI-BEGIN A-017
+    @app.exception_handler(RequestValidationError)
+    async def _bad_format(request: Request, exc: RequestValidationError) -> JSONResponse:
+        return JSONResponse(status_code=400, content={"message": "bad request format"})  # 400, not 422
+    # AI-END A-017
+
     async def _pre(caller: str | None) -> str:
         if cfg.latency_ms:
+            # AI-BEGIN A-017
+            t0 = time.perf_counter_ns()
             await asyncio.sleep(cfg.latency_ms / 1000)
+            store.stats["sleeps"] += 1
+            store.stats["sleep_ns"] += time.perf_counter_ns() - t0   # actual delay, for calibration
+            # AI-END A-017
         if not caller:
             raise KMEError(401, "missing X-SAE-ID header (stands in for the mTLS client certificate)")
         if cfg.fail_prob and rng.random() < cfg.fail_prob:
@@ -214,8 +244,9 @@ def create_app(cfg: KMEConfig | None = None) -> FastAPI:
 
     def _enc(master, slave, number, size, extra, ext_mandatory):
         if ext_mandatory:
-            raise KMEError(400, "extension_mandatory is not supported by this KME")
-        return _container(store.get_keys(master, slave, number, size or cfg.key_size, extra or []))
+            raise KMEError(400, "not all extension_mandatory parameters are supported")  # 6.2, A-017
+        size = cfg.key_size if size is None else size        # A-017: size 0 is an error, not "default"
+        return _container(store.get_keys(master, slave, number, size, extra or []))
 
     @app.get(API + "/{slave_SAE_ID}/enc_keys")
     async def enc_keys_get(slave_SAE_ID: str, number: int = Query(1), size: int | None = Query(None),
@@ -231,8 +262,14 @@ def create_app(cfg: KMEConfig | None = None) -> FastAPI:
                             x_sae_id: str | None = Header(None)):
         try:
             master = await _pre(x_sae_id)
-            return _enc(master, slave_SAE_ID, int(body.get("number", 1)), body.get("size"),
-                        body.get("additional_slave_SAE_IDs"), body.get("extension_mandatory"))
+            # AI-BEGIN A-017
+            number, size = body.get("number", 1), body.get("size")
+            extra = body.get("additional_slave_SAE_IDs") or []
+            if not _is_int(number) or (size is not None and not _is_int(size)) \
+                    or not isinstance(extra, list) or not all(isinstance(x, str) for x in extra):
+                raise KMEError(400, "number and size must be integers; additional_slave_SAE_IDs a list of SAE IDs")
+            return _enc(master, slave_SAE_ID, number, size, extra, body.get("extension_mandatory"))
+            # AI-END A-017
         except (KMEError, ValueError, TypeError) as e:
             return _err(e if isinstance(e, KMEError) else KMEError(400, str(e)))
 
@@ -272,7 +309,7 @@ def main() -> None:
     ap.add_argument("--initial-bits", type=int, default=None)
     ap.add_argument("--key-size", type=int, default=256)
     ap.add_argument("--reuse-bug", action="store_true", help="never delete delivered keys")
-    ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--seed", type=int, default=2026)  # A-017
     a = ap.parse_args()
     cfg = KMEConfig(
         key_size=a.key_size, latency_ms=a.latency_ms, fail_prob=a.fail_prob,

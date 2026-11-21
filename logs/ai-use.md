@@ -167,3 +167,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: script as written
 - Where: `scripts/check_mlkem.py` (marked AI-BEGIN/END A-016) · commit `step-14-check`
 - Counted: yes, as code (22 lines)
+
+### A-017 · 2026-11-21 · Step 15 (key-server review) · Claude Opus 5.5 (claude.ai)
+- Type: code review + code (fixes and tests)
+- Prompt: Step 15 prompt sent with empty code and test blocks
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: conformance table against ETSI GS QKD 014 V1.1.1 (clauses 4, 5.1–5.4, 6.1–6.5); fixes in `bench/kme/server.py` for 5 bugs (a multicast slave could fetch a key twice; duplicate key_IDs in one request destroyed the key; size 0 became the default size; POST types unchecked; 422 instead of 400) and 4 controls (default seed 2026, measured injected delay in /stats, key_ID collision check, injectable clock); 16 new tests (24 cases) in `tests/test_kme.py`
+- Kept: all fixes and tests as written
+- Where: `bench/kme/server.py` and `tests/test_kme.py` (marked AI-BEGIN/END A-017 or `# A-017`) · commit `step-15`
+- Counted: yes, as code (about 50 changed lines in the server and 176 lines of tests)

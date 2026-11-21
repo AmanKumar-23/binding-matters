@@ -98,3 +98,11 @@ Never edit an old entry; add a dated correction instead.
 - Evidence: commit `step-14-check` · `data/raw/bench_20261121-200032_env.json`
 - AI: A-016
 - Next: run the one-line environment check on the Mac; its output goes to `logs/env-check-20261121.txt`
+
+## 2026-11-21 (Sat) · Claude session · Step 15
+- Done: reviewed the key-server emulator against ETSI GS QKD 014 V1.1.1; fixed 5 bugs and 4 experiment controls; added 16 tests (24 cases). Before the fixes 12 of the new cases failed. After them all 32 key-server tests pass (Linux VM, Python 3.10), and the full suite passes in a cloud Linux check (44 tests, liboqs 0.16.0, Python 3.13); the attack demo output is unchanged; a 20-run harness smoke test completed 160 of 160 handshakes
+- Finding: on that Linux machine a nominal 10 ms gave 11.6 ms per key-server call (1.0 ms at 0 ms), against about 14 ms on the M2, so most of the M2's extra delay comes from macOS timing, not from the emulator code
+- Note: the 21 Nov data came from the server before these fixes; do not mix runs from before and after commit `step-15` in one analysis
+- Evidence: commit `step-15`
+- AI: A-017
+- Next: run the full test suite on the Mac (`logs/mac-check-20261121.txt`); Step 16 (harness: a seed per E2 replicate, pool-event timestamps, wasted-key accounting, a `taskpolicy` test of the timing overshoot)
