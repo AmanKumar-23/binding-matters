@@ -1,0 +1,13 @@
+liboqs-python faulthandler is disabled
+Dependent-key attack (Hovelmanns et al., ePrint 2025/1671, Fig. 5)
+Mallory swaps the key_IDs of two sessions, reveals 3 non-matching session keys,
+and tries to compute the 4th: kA1 = kA2 XOR kB1 XOR kB2
+
+protocol   completed  keys silently differ  target key recovered  aborted
+xor_fig5   True       True                  True                  no
+unbound    True       True                  False                 no
+bound      True       True                  False                 no
+bound_kc   False      False                 False                 yes
+
+xor_fig5 target key  : d4020d07fa9a4dafcf79ade0fa5165578b0f5816cfc9b9331f488078aae2c2fc
+xor_fig5 attacker key: d4020d07fa9a4dafcf79ade0fa5165578b0f5816cfc9b9331f488078aae2c2fc

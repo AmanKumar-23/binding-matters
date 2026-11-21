@@ -1,7 +1,7 @@
 <!-- AI-BEGIN A-009 -->
 # Binding Matters: Prompt Pack v2 (Steps 9–38)
 
-Version 2.3, 4 November 2026. Built from the project roadmap (2 November 2026), the Step 8 gap table (G1–G6), and the Step 9 problem statement and scope (`design/03-statement-scope.ai-draft.md`). Every placeholder that can be filled today is filled. The `[BRACKETS]` that remain stand for files that do not exist yet, such as code or results; when you reach a step, ask Claude in a chat linked to your Mac to fill them from the repo.
+Version 2.4, 21 November 2026. Built from the project roadmap (2 November 2026), the Step 8 gap table (G1–G6), and the Step 9 problem statement and scope (`design/03-statement-scope.ai-draft.md`). Every placeholder that can be filled today is filled. The `[BRACKETS]` that remain stand for files that do not exist yet, such as code or results; when you reach a step, ask Claude in a chat linked to your Mac to fill them from the repo.
 
 ## How to use
 
@@ -41,7 +41,7 @@ Version 2.3, 4 November 2026. Built from the project roadmap (2 November 2026), 
 ## Part B — Context Block v2 (Full)
 
 ```text
-PROJECT CONTEXT (v2.3, 4 Nov 2026)
+PROJECT CONTEXT (v2.4, 21 Nov 2026)
 I am Aman, a final-year B.Tech CSE student (University of Delhi, UGCF 2022, Academic Project, Semesters VII–VIII), working alone.
 Title: Binding Matters: Symbolic Verification and Reproducible Benchmarking of Key-Identifier Handling in Hybrid QKD–PQC Key Exchange.
 Targets: IEEE Access submission by about 20 May 2027 plus an open-source artifact. Sem VIII runs 22 Feb–May 2027, after GATE (6–21 Feb 2027).
@@ -78,12 +78,13 @@ Oracle: ETSI 014 Get key and Get key with key IDs (only the named slave may fetc
 Lemmas: executability, secrecy, injective agreement, forward secrecy, key-ID confusion, dependent-key, downgrade; post-compromise security for Muckle++.
 Candidate binding fields: key_ID, both SAE IDs, multicast set, mode or fallback flag, protocol identifier, transcript hash; bound by MAC or by KDF; key confirmation on or off.
 Benchmark: emulated key server (FastAPI on 127.0.0.1) with pool size, refill rate, injected latency and failure probability. Factors: protocol (5, including the baseline) × binding on or off × key-server latency 0, 10 or 50 ms × refill unlimited, 10 kbit/s or 1 kbit/s. 50 warm-up plus 1,000 runs per cell, in random order. Metrics: handshake latency (time.perf_counter_ns, from the initiator's first send to both parties holding the session key), application-layer bytes per direction, QKD bits per session and QKD bits wasted per failure, success, recovery time. Statistics: median, p95, p99, IQR, bootstrap 95% CI, Mann–Whitney U with Cliff's delta, TOST, Kruskal–Wallis with Holm, chi-square or Fisher. Outliers are flagged by the 1.5×IQR rule and never deleted.
-Tools: Tamarin 1.12 with Maude 3.5; Python 3.12, liboqs 0.16 through liboqs-python, cryptography (X25519, HKDF-SHA256, HMAC), FastAPI, Uvicorn, httpx, NumPy, pandas, SciPy, Matplotlib, pytest (versions from my Sem VII review slides). Machine: MacBook Air M2 (fanless, Apple Silicon) with Homebrew. Give me macOS arm64 commands only.
+Tools: Tamarin 1.12.0 with Maude 3.5.1 (toy model); Python 3.12.16, liboqs 0.16.0 through liboqs-python 0.16.0.2, cryptography 50.0.2, FastAPI 0.162.0, Uvicorn 0.54.0, httpx 0.28.1, NumPy 2.5.4, pandas 3.1.0, SciPy 1.18.1, Matplotlib 3.11.2, pytest 9.2.0 (pinned in requirements.txt). Machine: MacBook Air M2 (Mac14,2, 8 GB RAM, fanless), macOS 27.0.1, Homebrew. Give me macOS arm64 commands only.
 About me: new to Tamarin and formal methods; comfortable with Python and ML.
 
 STATUS
 Done (Steps 1–11): repo with research and AI-use logs; Zotero with Better BibTeX (73 references); search protocol; 73 screened sources with a literature matrix; drafts of the problem section, the literature review with gap table G1–G6, the problem statement and scope, the aim, objectives O1–O5, research questions and alignment matrix, and the hypotheses with variables and analysis plan.
-Open: database searches not yet run; Gansel et al. and Spooren et al. unresolved; the prototype in my Sem VII review slides (key-server emulator, baseline, four hybrid variants, harness, toy Tamarin model, 20 tests) is not yet in the repo.
+Prototype (imported 21 Nov 2026, AI-written, A-013): ETSI 014 key-server emulator with pool, refill, latency, failure and reuse controls; X25519 + ML-KEM-768 baseline; hybrid variants unbound, bound (key_ID and SAE IDs in HKDF), bound + key confirmation, and XOR (Fig. 5 pattern); benchmark harness; analysis script; dependent-key attack demo; toy Tamarin model (four variants, three lemmas); 20 tests; M2 run of 3 Nov 2026 in data/raw. These are generic variants, not yet the four published protocols.
+Open: database searches not yet run; Gansel et al. and Spooren et al. unresolved; RESULTS.md still shows the cloud run, so the M2 numbers must be regenerated from the repo; the supervisor's written AI agreement is still missing.
 
 HOW TO HELP ME
 1. Teach, review and quiz me. Do not write my report, paper or slide text. If I ask for code, give the smallest snippet and wrap it in comment markers AI-BEGIN A-[ID] / AI-END A-[ID] so I can log it. My AI limit is 20% until my supervisor agrees otherwise in writing.

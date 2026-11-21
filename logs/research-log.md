@@ -60,3 +60,11 @@ Never edit an old entry; add a dated correction instead.
 - AI: A-012
 - Blockers: AI-drafted report text now about 7,200 words across Steps 4 and 8–11; needs the supervisor's written AI agreement
 - Next: Step 12 (methodology)
+
+## 2026-11-21 (Sat) · Claude session · Steps 14–18 (prototype)
+- Done: found the Sem VII prototype in Downloads and imported it into the repo with AI markers (A-013); context block v2.4 with real tool versions
+- Finding: Steps 14–17 (environment, key-server emulator, baseline, first hybrid and plots) and the optional Step 18 (toy Tamarin model) already exist as AI-written code; the M2 run of 3 Nov is in data/raw; RESULTS.md and the review slides show the cloud run, not the M2 run
+- Evidence: commit `import-prototype`
+- AI: A-013
+- Blockers: supervisor's written AI agreement still missing; AI share is now about 7,200 words of text plus about 1,480 lines of code
+- Next: run ./setup_mac.sh and ./run_all.sh inside the repo; review the emulator and harness (Steps 15–16 prompts); Steps 12–13

@@ -1,0 +1,161 @@
+/* AI-BEGIN A-013 */
+theory Fig5_KeyID
+begin
+
+/*
+  Key-ID handling in a hybrid KEM + QKD key exchange.
+  Validation model for "Binding Matters": reproduces the dependent-key attack
+  of Hovelmanns, Planken, Schaffner, Verschoor (ePrint 2025/1671, Sec. 3.3,
+  Fig. 5) and checks the three fixes implemented in bench/protocols/hybrid.py.
+
+  Variants (pick one with -D=...):
+    XOR       session key = h(KEM secret, transcript) XOR QKD key; key_ID unbound
+    UNBOUND   session key = h(KEM secret, QKD key, transcript); key_ID unbound
+    BOUND     as UNBOUND, plus key_ID and both SAE IDs in the hash
+    BOUND_KC  as BOUND, plus a key-confirmation tag from the responder
+
+  Run:  tamarin-prover --prove -D=XOR tamarin/fig5_keyid.spthy
+
+  Abstractions:
+    * The KEM is modelled as public-key encryption of a fresh secret:
+      c = aenc(k, pk(ekI)), as is usual in symbolic models.
+    * The classical X25519 share is left out: it does not affect key-ID handling.
+    * The QKD key q is a fresh secret known only to the KME and the two SAEs.
+      The key server is honest here: no leak, override or reuse rules yet.
+    * The key_ID travels in clear, as in ETSI GS QKD 014, where the SAEs
+      exchange key IDs themselves.
+*/
+
+builtins: asymmetric-encryption, hashing, xor
+
+/* ETSI GS QKD 014 "Get key": master SAE A gets (kid, q) for slave SAE B.
+   The KME keeps (kid, q) pending until the named slave fetches it once. */
+rule I_Start:
+  [ Fr(~tid), Fr(~ekI), Fr(~kid), Fr(~q) ]
+--[ QKDKey(~kid, $A, $B, ~q) ]->
+  [ IWait(~tid, $A, $B, ~ekI, ~kid, ~q)
+  , QKDPending($A, $B, ~kid, ~q)
+  , Out(<pk(~ekI), ~kid>) ]
+
+#ifdef XOR
+/* Responder B: "Get key with key IDs" for the key_ID it received, then
+   encapsulate. Consuming the linear QKDPending fact makes delivery one-time. */
+rule R_Respond:
+  let c = aenc(~k, pkI)
+      kS = h(<'kdf', ~k, pkI, c>) XOR q
+  in
+  [ In(<pkI, kid>), QKDPending(A, B, kid, q), Fr(~k), Fr(~tid) ]
+--[ R_Accept(~tid, B, A, pkI, kid, c, kS) ]->
+  [ !RSess(~tid, kS), Out(c) ]
+
+/* Initiator A completes. */
+rule I_Finish:
+  let pkI = pk(~ekI)
+      c = aenc(k, pkI)
+      kS = h(<'kdf', k, pkI, c>) XOR q
+  in
+  [ IWait(tid, A, B, ~ekI, kid, q), In(c) ]
+--[ I_Accept(tid, A, B, pkI, kid, c, kS) ]->
+  [ !ISess(tid, kS) ]
+#endif
+
+#ifdef UNBOUND
+/* Responder B: "Get key with key IDs" for the key_ID it received, then
+   encapsulate. Consuming the linear QKDPending fact makes delivery one-time. */
+rule R_Respond:
+  let c = aenc(~k, pkI)
+      kS = h(<'kdf', ~k, q, pkI, c>)
+  in
+  [ In(<pkI, kid>), QKDPending(A, B, kid, q), Fr(~k), Fr(~tid) ]
+--[ R_Accept(~tid, B, A, pkI, kid, c, kS) ]->
+  [ !RSess(~tid, kS), Out(c) ]
+
+/* Initiator A completes. */
+rule I_Finish:
+  let pkI = pk(~ekI)
+      c = aenc(k, pkI)
+      kS = h(<'kdf', k, q, pkI, c>)
+  in
+  [ IWait(tid, A, B, ~ekI, kid, q), In(c) ]
+--[ I_Accept(tid, A, B, pkI, kid, c, kS) ]->
+  [ !ISess(tid, kS) ]
+#endif
+
+#ifdef BOUND
+/* Responder B: "Get key with key IDs" for the key_ID it received, then
+   encapsulate. Consuming the linear QKDPending fact makes delivery one-time. */
+rule R_Respond:
+  let c = aenc(~k, pkI)
+      kS = h(<'kdf', ~k, q, pkI, c, kid, A, B>)
+  in
+  [ In(<pkI, kid>), QKDPending(A, B, kid, q), Fr(~k), Fr(~tid) ]
+--[ R_Accept(~tid, B, A, pkI, kid, c, kS) ]->
+  [ !RSess(~tid, kS), Out(c) ]
+
+/* Initiator A completes. */
+rule I_Finish:
+  let pkI = pk(~ekI)
+      c = aenc(k, pkI)
+      kS = h(<'kdf', k, q, pkI, c, kid, A, B>)
+  in
+  [ IWait(tid, A, B, ~ekI, kid, q), In(c) ]
+--[ I_Accept(tid, A, B, pkI, kid, c, kS) ]->
+  [ !ISess(tid, kS) ]
+#endif
+
+#ifdef BOUND_KC
+/* Responder B: "Get key with key IDs" for the key_ID it received, then
+   encapsulate. Consuming the linear QKDPending fact makes delivery one-time. */
+rule R_Respond:
+  let c = aenc(~k, pkI)
+      kS = h(<'kdf', ~k, q, pkI, c, kid, A, B>)
+  in
+  [ In(<pkI, kid>), QKDPending(A, B, kid, q), Fr(~k), Fr(~tid) ]
+--[ R_Accept(~tid, B, A, pkI, kid, c, kS) ]->
+  [ !RSess(~tid, kS), Out(<c, h(<'tagR', kS, pkI, kid, c>)>) ]
+
+/* Initiator A completes. */
+rule I_Finish:
+  let pkI = pk(~ekI)
+      c = aenc(k, pkI)
+      kS = h(<'kdf', k, q, pkI, c, kid, A, B>)
+  in
+  [ IWait(tid, A, B, ~ekI, kid, q), In(<c, h(<'tagR', kS, pkI, kid, c>)>) ]
+--[ I_Accept(tid, A, B, pkI, kid, c, kS) ]->
+  [ !ISess(tid, kS) ]
+#endif
+
+/* The adversary may reveal any session key (session-state reveal of the output). */
+rule Reveal_I:
+  [ !ISess(tid, k) ] --[ RevealI(tid) ]-> [ Out(k) ]
+
+rule Reveal_R:
+  [ !RSess(tid, k) ] --[ RevealR(tid) ]-> [ Out(k) ]
+
+/* Sanity: an honest run completes with both sides holding the same key. */
+lemma executable:
+  exists-trace
+  "Ex tid tid2 A B pkI kid c k #i #j.
+     I_Accept(tid, A, B, pkI, kid, c, k) @ #i &
+     R_Accept(tid2, B, A, pkI, kid, c, k) @ #j"
+
+/* Key indistinguishability, symbolic version: the initiator's key stays secret
+   unless that session, or a responder session with the same transcript
+   (its matching partner), was revealed. Revealing non-matching sessions is
+   allowed, which is exactly what the dependent-key attack exploits. */
+lemma key_secrecy:
+  "All tid A B pkI kid c k #i #j.
+     I_Accept(tid, A, B, pkI, kid, c, k) @ #i & K(k) @ #j
+   ==> (Ex #r. RevealI(tid) @ #r)
+     | (Ex tid2 k2 #a #r. R_Accept(tid2, B, A, pkI, kid, c, k2) @ #a & RevealR(tid2) @ #r)"
+
+/* Agreement: when the initiator accepts, some responder session holds the same
+   transcript (including the key_ID) and the same key. Fails when a key_ID
+   swap leaves the two sides with different keys and nobody notices. */
+lemma agreement:
+  "All tid A B pkI kid c k #i.
+     I_Accept(tid, A, B, pkI, kid, c, k) @ #i
+   ==> Ex tid2 #j. R_Accept(tid2, B, A, pkI, kid, c, k) @ #j"
+
+end
+/* AI-END A-013 */

@@ -130,3 +130,13 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: `design/05-hypotheses.ai-draft.md` as written; `logs/context-block-v2.3.txt`
 - Where: `design/05-hypotheses.ai-draft.md` (marked AI-BEGIN/END A-012), `logs/prompt-pack-v2.md`, `logs/context-block-v2.3.txt` · commit `step-11`
 - Counted: yes, as report text (about 1,300 words)
+
+### A-013 · 2026-11-21 · Steps 14–18 (prototype import) · Claude (earlier chat, 2 Nov 2026); import by Claude Opus 5.5 (claude.ai)
+- Type: code + text (prototype)
+- Prompt: not recorded. The prototype was built in an earlier Claude chat and found on 21 Nov 2026 at ~/Downloads/All_DU_Project/sec_semester_7/binding-matters
+- Chat: earlier chat not identified; import done in https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: ETSI GS QKD 014 key-server emulator and client; X25519 + ML-KEM-768 baseline and four hybrid variants (unbound, bound, bound + key confirmation, XOR); benchmark harness; analysis script; dependent-key attack demo; toy Tamarin model (four variants, three lemmas); 20 tests; setup and run scripts; about 1,480 lines in total
+- Evidence of origin: README.md and RESULTS.md describe a first run "on a cloud Linux machine (x86_64, 2 vCPUs, Python 3.13)", and that run's environment file shows kernel 6.18.44-fc-v185, the kernel of the cloud machine Claude used in this project's sessions. No author marker or human edit is visible. Three runs on my MacBook Air M2 followed on 3 Nov 2026 (01:06–01:18 IST). Treated as AI-written unless I state otherwise.
+- Kept: all files, unchanged apart from AI-BEGIN/END A-013 markers and a note at the top of RESULTS.md
+- Where: bench/, tests/, attacks/, analysis/analyze.py, tamarin/fig5_keyid.spthy and outputs, results/, data/raw/, run_all.sh, setup_mac.sh, requirements.txt, RESULTS.md, bench/README.md · commit `import-prototype`
+- Counted: yes, as code (every line marked), and as text wherever README or RESULTS wording is reused

@@ -1,0 +1,295 @@
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory Fig5_KeyID] Theory loaded
+[Theory Fig5_KeyID] Theory translated
+[Theory Fig5_KeyID] Derivation checks started
+[Theory Fig5_KeyID] Derivation checks ended
+[Theory Fig5_KeyID] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory Fig5_KeyID
+
+begin
+
+// Function signature and definition of the equational theory E
+
+builtins: xor
+functions: adec/2, aenc/2, fst/1, h/1, pair/2, pk/1, snd/1
+equations:
+    adec(aenc(x.1, pk(x.2)), x.2) = x.1,
+    fst(<x.1, x.2>) = x.1,
+    snd(<x.1, x.2>) = x.2
+
+rule (modulo E) I_Start:
+   [ Fr( ~tid ), Fr( ~ekI ), Fr( ~kid ), Fr( ~q ) ]
+  --[ QKDKey( ~kid, $A, $B, ~q ) ]->
+   [
+   IWait( ~tid, $A, $B, ~ekI, ~kid, ~q ), QKDPending( $A, $B, ~kid, ~q ),
+   Out( <pk(~ekI), ~kid> )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) R_Respond:
+   [ In( <pkI, kid> ), QKDPending( A, B, kid, q ), Fr( ~k ), Fr( ~tid ) ]
+  --[
+  R_Accept( ~tid, B, A, pkI, kid, aenc(~k, pkI),
+            h(<'kdf', ~k, q, pkI, aenc(~k, pkI), kid, A, B>)
+  )
+  ]->
+   [
+   !RSess( ~tid, h(<'kdf', ~k, q, pkI, aenc(~k, pkI), kid, A, B>) ),
+   Out( <aenc(~k, pkI), 
+         h(<'tagR', h(<'kdf', ~k, q, pkI, aenc(~k, pkI), kid, A, B>), pkI, kid, 
+            aenc(~k, pkI)>)
+        >
+   )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) I_Finish:
+   [
+   IWait( tid, A, B, ~ekI, kid, q ),
+   In( <aenc(k, pk(~ekI)), 
+        h(<'tagR', h(<'kdf', k, q, pk(~ekI), aenc(k, pk(~ekI)), kid, A, B>), 
+           pk(~ekI), kid, aenc(k, pk(~ekI))>)
+       >
+   )
+   ]
+  --[
+  I_Accept( tid, A, B, pk(~ekI), kid, aenc(k, pk(~ekI)),
+            h(<'kdf', k, q, pk(~ekI), aenc(k, pk(~ekI)), kid, A, B>)
+  )
+  ]->
+   [ !ISess( tid, h(<'kdf', k, q, pk(~ekI), aenc(k, pk(~ekI)), kid, A, B>) )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_I:
+   [ !ISess( tid, k ) ] --[ RevealI( tid ) ]-> [ Out( k ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_R:
+   [ !RSess( tid, k ) ] --[ RevealR( tid ) ]-> [ Out( k ) ]
+
+  /* has exactly the trivial AC variant */
+
+lemma executable:
+  exists-trace
+  "∃ tid tid2 A B pkI kid c k #i #j.
+    (I_Accept( tid, A, B, pkI, kid, c, k ) @ #i) ∧
+    (R_Accept( tid2, B, A, pkI, kid, c, k ) @ #j)"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ tid tid2 A B pkI kid c k #i #j.
+  (I_Accept( tid, A, B, pkI, kid, c, k ) @ #i) ∧
+  (R_Accept( tid2, B, A, pkI, kid, c, k ) @ #j)"
+*/
+simplify
+solve( IWait( tid, A, B, ~ekI, kid, q ) ▶₀ #i )
+  case I_Start
+  solve( QKDPending( $A, $B, ~kid, ~q ) ▶₁ #j )
+    case I_Start
+    solve( !KU( ~kid ) @ #vk.5 )
+      case I_Start
+      solve( !KU( aenc(~k, pk(~ekI)) ) @ #vk.2 )
+        case R_Respond
+        solve( !KU( h(<'tagR', 
+                       h(<'kdf', ~k, ~q, pk(~ekI), aenc(~k, pk(~ekI)), ~kid, $A, $B>), 
+                       pk(~ekI), ~kid, aenc(~k, pk(~ekI))>)
+               ) @ #vk.4 )
+          case R_Respond
+          solve( !KU( pk(~ekI) ) @ #vk.5 )
+            case I_Start
+            SOLVED // trace found
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma key_secrecy:
+  all-traces
+  "∀ tid A B pkI kid c k #i #j.
+    ((I_Accept( tid, A, B, pkI, kid, c, k ) @ #i) ∧ (K( k ) @ #j)) ⇒
+    ((∃ #r. RevealI( tid ) @ #r) ∨
+     (∃ tid2 k2 #a #r.
+       (R_Accept( tid2, B, A, pkI, kid, c, k2 ) @ #a) ∧
+       (RevealR( tid2 ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ tid A B pkI kid c k #i #j.
+  (I_Accept( tid, A, B, pkI, kid, c, k ) @ #i) ∧ (K( k ) @ #j)
+ ∧
+  (∀ #r. (RevealI( tid ) @ #r) ⇒ ⊥) ∧
+  (∀ tid2 k2 #a #r.
+    (R_Accept( tid2, B, A, pkI, kid, c, k2 ) @ #a) ∧ (RevealR( tid2 ) @ #r)
+   ⇒
+    ⊥)"
+*/
+simplify
+solve( IWait( tid, A, B, ~ekI, kid, q ) ▶₀ #i )
+  case I_Start
+  solve( !KU( aenc(k, pk(~ekI)) ) @ #vk.1 )
+    case R_Respond
+    solve( !KU( h(<'tagR', 
+                   h(<'kdf', ~k, ~q, pk(~ekI), aenc(~k, pk(~ekI)), ~kid, $A, $B>), 
+                   pk(~ekI), ~kid, aenc(~k, pk(~ekI))>)
+           ) @ #vk.2 )
+      case R_Respond
+      solve( !KU( h(<'kdf', ~k, ~q, pk(~ekI), aenc(~k, pk(~ekI)), ~kid, $A, $B
+                    >)
+             ) @ #vk.3 )
+        case Reveal_I
+        by contradiction /* from formulas */
+      next
+        case Reveal_R
+        by contradiction /* from formulas */
+      next
+        case c_h
+        solve( !KU( ~k ) @ #vk.13 )
+          case R_Respond
+          by solve( !KU( ~q ) @ #vk.15 )
+        qed
+      qed
+    next
+      case c_h
+      solve( !KU( h(<'kdf', ~k, ~q, pk(~ekI), aenc(~k, pk(~ekI)), ~kid, $A, $B
+                    >)
+             ) @ #vk.4 )
+        case Reveal_I
+        by contradiction /* cyclic */
+      next
+        case Reveal_R
+        by contradiction /* from formulas */
+      next
+        case c_h
+        solve( !KU( ~k ) @ #vk.19 )
+          case R_Respond
+          by solve( !KU( ~q ) @ #vk.21 )
+        qed
+      qed
+    qed
+  next
+    case c_aenc
+    solve( !KU( h(<'tagR', 
+                   h(<'kdf', k, ~q, pk(~ekI), aenc(k, pk(~ekI)), ~kid, $A, $B>), pk(~ekI), 
+                   ~kid, aenc(k, pk(~ekI))>)
+           ) @ #vk.2 )
+      case R_Respond
+      solve( !KU( ~k ) @ #vk.4 )
+        case R_Respond
+        by solve( !KU( ~ekI ) @ #vk.8 )
+      qed
+    next
+      case c_h
+      solve( !KU( h(<'kdf', k, ~q, pk(~ekI), aenc(k, pk(~ekI)), ~kid, $A, $B>)
+             ) @ #vk.4 )
+        case Reveal_I
+        by contradiction /* cyclic */
+      next
+        case Reveal_R
+        by contradiction /* from formulas */
+      next
+        case c_h
+        by solve( !KU( ~q ) @ #vk.19 )
+      qed
+    qed
+  qed
+qed
+
+lemma agreement:
+  all-traces
+  "∀ tid A B pkI kid c k #i.
+    (I_Accept( tid, A, B, pkI, kid, c, k ) @ #i) ⇒
+    (∃ tid2 #j. R_Accept( tid2, B, A, pkI, kid, c, k ) @ #j)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ tid A B pkI kid c k #i.
+  (I_Accept( tid, A, B, pkI, kid, c, k ) @ #i)
+ ∧
+  ∀ tid2 #j. (R_Accept( tid2, B, A, pkI, kid, c, k ) @ #j) ⇒ ⊥"
+*/
+simplify
+solve( IWait( tid, A, B, ~ekI, kid, q ) ▶₀ #i )
+  case I_Start
+  solve( !KU( aenc(k, pk(~ekI)) ) @ #vk.1 )
+    case R_Respond
+    solve( !KU( h(<'tagR', 
+                   h(<'kdf', ~k, ~q, pk(~ekI), aenc(~k, pk(~ekI)), ~kid, $A, $B>), 
+                   pk(~ekI), ~kid, aenc(~k, pk(~ekI))>)
+           ) @ #vk.2 )
+      case R_Respond
+      by contradiction /* from formulas */
+    next
+      case c_h
+      solve( !KU( h(<'kdf', ~k, ~q, pk(~ekI), aenc(~k, pk(~ekI)), ~kid, $A, $B
+                    >)
+             ) @ #vk.11 )
+        case Reveal_I
+        by contradiction /* cyclic */
+      next
+        case Reveal_R
+        by contradiction /* from formulas */
+      next
+        case c_h
+        solve( !KU( ~k ) @ #vk.19 )
+          case R_Respond
+          by solve( !KU( ~q ) @ #vk.21 )
+        qed
+      qed
+    qed
+  next
+    case c_aenc
+    solve( !KU( h(<'tagR', 
+                   h(<'kdf', k, ~q, pk(~ekI), aenc(k, pk(~ekI)), ~kid, $A, $B>), pk(~ekI), 
+                   ~kid, aenc(k, pk(~ekI))>)
+           ) @ #vk.2 )
+      case R_Respond
+      by contradiction /* from formulas */
+    next
+      case c_h
+      solve( !KU( h(<'kdf', k, ~q, pk(~ekI), aenc(k, pk(~ekI)), ~kid, $A, $B>)
+             ) @ #vk.10 )
+        case Reveal_I
+        by contradiction /* cyclic */
+      next
+        case Reveal_R
+        by contradiction /* from formulas */
+      next
+        case c_h
+        by solve( !KU( ~q ) @ #vk.19 )
+      qed
+    qed
+  qed
+qed
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.5.1
+Git revision: UNKNOWN, branch: UNKNOWN
+Compiled at: 2026-03-08 09:49:47.765662 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: fig5_keyid.spthy
+
+  processing time: 0.50s
+  
+  executable (exists-trace): verified (8 steps)
+  key_secrecy (all-traces): verified (21 steps)
+  agreement (all-traces): verified (16 steps)
+
+==============================================================================

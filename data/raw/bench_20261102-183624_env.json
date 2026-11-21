@@ -1,0 +1,27 @@
+{
+  "timestamp_utc": "2026-11-02T18:36:24+00:00",
+  "platform": "Linux-6.18.44-fc-v185-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "processor": "x86_64",
+  "cpu_count": 2,
+  "python": "3.13.17",
+  "liboqs": "0.16.0",
+  "liboqs-python": "0.16.0.2",
+  "cryptography": "50.0.2",
+  "fastapi": "0.162.0",
+  "uvicorn": "0.54.0",
+  "httpx": "0.28.1",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "args": {
+    "protocols": "baseline,unbound,bound,bound_kc",
+    "latencies": "0,10",
+    "runs": 1000,
+    "warmup": 50,
+    "block": 200,
+    "cooldown": 0.0,
+    "seed": 2026,
+    "out": "data/raw",
+    "kme_args": ""
+  }
+}

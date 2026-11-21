@@ -1,0 +1,12 @@
+# AI-BEGIN A-013
+liboqs-python==0.16.0.2
+cryptography==50.0.2
+fastapi==0.162.0
+uvicorn==0.54.0
+httpx==0.28.1
+numpy==2.5.4
+pandas==3.1.0
+scipy==1.18.1
+matplotlib==3.11.2
+pytest==9.2.0
+# AI-END A-013
