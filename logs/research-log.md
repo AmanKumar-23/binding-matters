@@ -76,3 +76,11 @@ Never edit an old entry; add a dated correction instead.
 - Evidence: commit `rerun-m2` · `data/raw/bench_20261121-200032.csv`
 - AI: none for the run itself (code is A-013)
 - Next: Step 15–16 review of the emulator and harness; Steps 12–13
+
+## 2026-11-21 (Sat) · Claude session · Step 12
+- Done: methodology draft with threats to validity, validation (mutation tests, Fig. 5 replay, symbolic–code cross-check), one command per experiment and a disclosure plan (A-014); referee review 32/40 with 4 major and 12 minor fixes; context block v2.5
+- Correction to the rerun entry above: across the four M2 runs (three on 3 Nov, one on 21 Nov), the unbound median at 10 ms ranged from 26.0 to 30.0 ms (about 15%), not about 9%; at 0 ms it stayed within 1.12–1.14 ms
+- Evidence: commit `step-12` · `design/06-methodology.ai-draft.md`
+- AI: A-014
+- Blockers: AI-drafted report text is now about 10,100 words (Steps 4 and 8–12), about 40% of a 25,000-word report against a 20% limit; the supervisor's written agreement is still missing
+- Next: Step 13 (limitations); major fixes 1–2 need the full texts of Hövelmanns et al. and Clermont & Henrich; fix 3 needs the supervisor

@@ -140,3 +140,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all files, unchanged apart from AI-BEGIN/END A-013 markers and a note at the top of RESULTS.md
 - Where: bench/, tests/, attacks/, analysis/analyze.py, tamarin/fig5_keyid.spthy and outputs, results/, data/raw/, run_all.sh, setup_mac.sh, requirements.txt, RESULTS.md, bench/README.md · commit `import-prototype`
 - Counted: yes, as code (every line marked), and as text wherever README or RESULTS wording is reused
+
+### A-014 · 2026-11-21 · Step 12 · Claude Opus 5.5 (claude.ai)
+- Type: text (methodology) + referee review
+- Prompt: prompt pack Step 12 sent with empty inputs (context block v2.1 attached), on top of my earlier instruction that Claude fills everything
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: methodology (designs and binding switches, fallback policy, Tamarin oracle, lemmas and proof limits, validation VA1–VA3, RQ3 search procedure, testbed, experiments E1 and E2 with pilot P0 and run conditions, analysis-to-figure map, threats-to-validity table, one command per experiment, disclosure plan, April schedule); referee review (32/40; 4 major and 12 minor fixes); context block v2.5
+- Kept: `design/06-methodology.ai-draft.md` as written; `logs/context-block-v2.5.txt`
+- Where: `design/06-methodology.ai-draft.md` (marked AI-BEGIN/END A-014), `logs/prompt-pack-v2.md`, `logs/context-block-v2.5.txt` · commit `step-12`
+- Counted: yes, as report text (about 2,900 words for the methodology; the review at the end of the file is not report text)
