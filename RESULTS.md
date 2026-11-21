@@ -1,5 +1,5 @@
 <!-- AI-BEGIN A-013 -->
-> **Note added 21 Nov 2026 (A-013 import):** the tables below are from the cloud run of 2 Nov 2026 (`data/raw/bench_20261102-183624.csv`, Linux x86_64, Python 3.13). The MacBook Air M2 run of 3 Nov 2026 (`data/raw/bench_20261103-011821.csv`) is in `results/summary.csv` and `results/tests.csv`; use those numbers, or rerun `./run_all.sh`, before anything goes into the report or slides.
+> **Note added 21 Nov 2026 (A-013 import):** the tables below are from the cloud run of 2 Nov 2026 (`data/raw/bench_20261102-183624.csv`, Linux x86_64, Python 3.13) and are kept only for the record. The current numbers come from the MacBook Air M2 run of 21 Nov 2026 (`data/raw/bench_20261121-200032.csv`, macOS 27.2.1, thermal level 0 throughout), summarised in `results/summary.csv` and `results/tests.csv`. Use those in the report and slides.
 
 # Preliminary results (Semester VII)
 

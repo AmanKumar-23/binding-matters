@@ -68,3 +68,11 @@ Never edit an old entry; add a dated correction instead.
 - AI: A-013
 - Blockers: supervisor's written AI agreement still missing; AI share is now about 7,200 words of text plus about 1,480 lines of code
 - Next: run ./setup_mac.sh and ./run_all.sh inside the repo; review the emulator and harness (Steps 15–16 prompts); Steps 12–13
+
+## 2026-11-21 (Sat) · ~19:55–20:10 · Steps 14–18 rerun on the M2 (run by me; committed by Claude)
+- Done: `./setup_mac.sh` in the repo (Python 3.12.16, liboqs 0.16.0, ML-KEM-768 enabled); `./run_all.sh`: 20 tests passed, dependent-key attack reproduced on `xor_fig5`, 8,000 handshakes benchmarked (thermal level 0 throughout), analysis and figures regenerated, Tamarin 1.12.0 verdicts unchanged
+- Results (0 ms injected latency, medians): baseline 0.189 ms, unbound 1.116 ms, bound 1.113 ms, bound + key confirmation 1.134 ms; key retrieval about 0.90 ms of the hybrid handshake
+- Observations to resolve in the Step 15–16 review: the baseline makes no key-server calls yet slows from 0.189 ms to 1.118 ms in the 10 ms block (CPU idle and frequency effects between runs); the nominal 10 ms latency measures about 14 ms per key-server call; at 0 ms key confirmation now adds a significant +0.018 ms (Cliff's delta 0.13); the 10 ms medians moved about 9% between the 3 Nov and 21 Nov runs
+- Evidence: commit `rerun-m2` · `data/raw/bench_20261121-200032.csv`
+- AI: none for the run itself (code is A-013)
+- Next: Step 15–16 review of the emulator and harness; Steps 12–13

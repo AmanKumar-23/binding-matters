@@ -286,7 +286,7 @@ summary of summaries:
 
 analyzed: fig5_keyid.spthy
 
-  processing time: 0.50s
+  processing time: 0.49s
   
   executable (exists-trace): verified (8 steps)
   key_secrecy (all-traces): verified (21 steps)

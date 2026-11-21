@@ -9,5 +9,5 @@ unbound    True       True                  False                 no
 bound      True       True                  False                 no
 bound_kc   False      False                 False                 yes
 
-xor_fig5 target key  : d4020d07fa9a4dafcf79ade0fa5165578b0f5816cfc9b9331f488078aae2c2fc
-xor_fig5 attacker key: d4020d07fa9a4dafcf79ade0fa5165578b0f5816cfc9b9331f488078aae2c2fc
+xor_fig5 target key  : 08f14f6f5381fe458f44279c5aa5680d98d616b7225dd15612d5a4010acc38ac
+xor_fig5 attacker key: 08f14f6f5381fe458f44279c5aa5680d98d616b7225dd15612d5a4010acc38ac

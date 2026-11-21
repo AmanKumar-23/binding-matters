@@ -1,7 +1,7 @@
 latency_cfg_ms,comparison,meaning,median_diff_ms,U,p_value,cliffs_delta,p_holm,reject_H0_at_0.05
-0,unbound vs baseline,QKD key added,0.942958,999995,0,0.99999,0,True
-0,bound vs unbound,binding cost (H2),0.003459,513208,0.306387,0.026417,0.612775,False
-0,bound_kc vs unbound,binding + key confirmation,0.0175,617117,1.19521e-19,0.234234,4.78084e-19,True
-10,unbound vs baseline,QKD key added,26.7901,999000,0,0.998,0,True
-10,bound vs unbound,binding cost (H2),-0.141104,470820,0.0238442,-0.058359,0.0715325,False
-10,bound_kc vs unbound,binding + key confirmation,0.058979,507562,0.558142,0.015125,0.612775,False
+0,unbound vs baseline,QKD key added,0.927354,996371,0,0.992742,0,True
+0,bound vs unbound,binding cost (H2),-0.003313,496037,0.758952,-0.007926,1,False
+0,bound_kc vs unbound,binding + key confirmation,0.01775,564064,7.00959e-07,0.128128,2.80384e-06,True
+10,unbound vs baseline,QKD key added,28.8715,1e+06,0,1,0,True
+10,bound vs unbound,binding cost (H2),0.095604,506563,0.611312,0.013126,1,False
+10,bound_kc vs unbound,binding + key confirmation,0.188416,524168,0.0612758,0.048335,0.183827,False
