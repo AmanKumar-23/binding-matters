@@ -158,3 +158,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: `design/07-limitations.ai-draft.md` as written; `logs/context-block-v2.6.txt`
 - Where: `design/07-limitations.ai-draft.md` (marked AI-BEGIN/END A-015), `design/06-methodology.ai-draft.md` and `design/04-objectives-rqs.ai-draft.md` (synced lines inside their A-014 and A-011 blocks), `logs/prompt-pack-v2.md`, `logs/context-block-v2.6.txt` · commit `step-13`
 - Counted: yes, as report text (about 1,700 words)
+
+### A-016 · 2026-11-21 · Step 14 (setup check) · Claude Opus 5.5 (claude.ai)
+- Type: code (22 lines)
+- Prompt: Step 14 setup-error prompt sent with empty command, error and environment blocks
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `scripts/check_mlkem.py`: ML-KEM-768 key pair, encapsulation and decapsulation, size check, one-bit tamper check (implicit rejection); one command that records the environment block and runs the script into `logs/env-check-20261121.txt`
+- Kept: script as written
+- Where: `scripts/check_mlkem.py` (marked AI-BEGIN/END A-016) · commit `step-14-check`
+- Counted: yes, as code (22 lines)

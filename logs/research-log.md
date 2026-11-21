@@ -92,3 +92,9 @@ Never edit an old entry; add a dated correction instead.
 - AI: A-015
 - Blockers: AI-drafted report text is now about 11,800 words (Steps 4 and 8–13), close to half of a 25,000-word report against a 20% limit; the supervisor's written agreement is still missing
 - Next: answer viva questions 1–5; Steps 15–16 review of the emulator and harness; Step 19 (November report)
+
+## 2026-11-21 (Sat) · Claude session · Step 14 check
+- Done: no setup error to diagnose; the 21 Nov setup and run had already succeeded (macOS 27.2.1 arm64, Python 3.12.16, liboqs 0.16.0 with ML-KEM-768 enabled, 20 tests passed). Added `scripts/check_mlkem.py` (A-016) for the Step 14 done-when
+- Evidence: commit `step-14-check` · `data/raw/bench_20261121-200032_env.json`
+- AI: A-016
+- Next: run the one-line environment check on the Mac; its output goes to `logs/env-check-20261121.txt`
