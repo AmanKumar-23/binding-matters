@@ -138,3 +138,9 @@ Never edit an old entry; add a dated correction instead.
 - Done: walkthrough and review of the toy model (A-020). All four variants already prove on the M2 with Tamarin 1.12.0 in 0.5–4.4 s, and all well-formedness checks pass
 - Finding: the XOR secrecy attack Tamarin finds is not the Fig. 5 attack. The initiator accepts any ciphertext for its public key, so the attacker can play the responder and needs only one reveal. The Fig. 5 replay (VA2) needs an authenticated responder or an equivalent assumption, checked against Hövelmanns et al. Also: key confirmation is modelled one way only, and there is no one-time-delivery sanity lemma yet
 - Next: open the XOR trace in interactive mode; Step 19 (November report)
+
+## 2026-11-22 (Sun) · Claude session · Sprint plan
+- Decision (mine): finish all experiments, models and drafts by 28 Nov 2026, practicals first and writing after
+- Done: sprint pack v3 and context block v2.8 (A-021). Cut now: downgrade lemma and multicast. Items tied to dates (monthly reports, Sem VII and VIII evaluations, viva, journal review, disclosure window) will be prepared, not completed
+- Risks: Tamarin proofs that do not terminate (reported as inconclusive); the Clermont & Henrich full text; the supervisor's emails (AI-use agreement, pre-registration hash before E1 session 1); the AI share, which the sprint pushes to most of the work
+- Next: S0

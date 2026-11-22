@@ -203,3 +203,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: nothing copied into the repo
 - Where: chat only · commit `step-18`
 - Counted: no (teaching)
+
+### A-021 · 2026-11-22 · Sprint plan · Claude Opus 5.5 (claude.ai)
+- Type: process document (sprint plan and prompts)
+- Prompt: "analyse these .md file, i have to complete these project before 28 november completely ... give me prompt in these way that we perform all the practical or experiment firstly and after that we do report writing" (prompt pack v2.1 attached)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `logs/prompt-pack-v3-sprint.md` (six-day plan, practical prompts S0–S10, writing prompts W1–W8, cut list, tasks only I can do); context block v2.8 with a sprint section and rule 1 changed so that Claude drafts in the sprint and nothing counts as my own work before my supervisor's agreement; `lit/pdfs/` kept out of git
+- Kept: as written
+- Where: `logs/prompt-pack-v3-sprint.md` (A-021), `logs/context-block-v2.8.txt`, `logs/prompt-pack-v2.md`, `.gitignore` · commit `sprint-plan`
+- Counted: no (process document)

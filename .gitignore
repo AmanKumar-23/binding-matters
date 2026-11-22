@@ -36,3 +36,6 @@ lit/**/*.pdf
 # Office lock files
 ~$*
 # AI-END A-001
+
+# Third-party papers: local copies only, not redistributed
+lit/pdfs/
