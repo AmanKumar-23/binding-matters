@@ -1,7 +1,7 @@
-latency_cfg_ms,comparison,meaning,median_diff_ms,U,p_value,cliffs_delta,p_holm,reject_H0_at_0.05
-0,unbound vs baseline,QKD key added,0.927354,996371,0,0.992742,0,True
-0,bound vs unbound,binding cost (H2),-0.003313,496037,0.758952,-0.007926,1,False
-0,bound_kc vs unbound,binding + key confirmation,0.01775,564064,7.00959e-07,0.128128,2.80384e-06,True
-10,unbound vs baseline,QKD key added,28.8715,1e+06,0,1,0,True
-10,bound vs unbound,binding cost (H2),0.095604,506563,0.611312,0.013126,1,False
-10,bound_kc vs unbound,binding + key confirmation,0.188416,524168,0.0612758,0.048335,0.183827,False
+latency_cfg_ms,comparison,meaning,median_diff_ms,U,p_value,cliffs_delta,hl_shift_ms,hl_ci90_low,hl_ci90_high,delta_ms,within_delta,p_holm,reject_H0_at_0.05
+0,unbound vs baseline,two key-server calls added (local emulator),0.933187,999204,0,0.998408,,,,,,0,True
+0,bound vs unbound,binding cost (H4),0.0046255,517804,0.167973,0.035609,0.003083,-0.000584,0.006792,0.0224471,True,0.495587,False
+0,bound_kc vs unbound,binding + key confirmation,0.0174795,603806,9.0802e-16,0.207611,0.018583,0.015041,0.02225,0.0224471,True,3.63208e-15,True
+10,unbound vs baseline,two key-server calls added (local emulator),27.9419,1e+06,0,1,,,,,,0,True
+10,bound vs unbound,binding cost (H4),0.0223325,497688,0.857905,-0.004625,-0.007459,-0.075291,0.06,0.573546,True,0.857905,False
+10,bound_kc vs unbound,binding + key confirmation,0.082021,517922,0.165196,0.035843,0.057709,-0.01075,0.126375,0.573546,True,0.495587,False

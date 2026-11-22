@@ -1,5 +1,6 @@
 <!-- AI-BEGIN A-013 -->
 > **Note added 21 Nov 2026 (A-013 import):** the tables below are from the cloud run of 2 Nov 2026 (`data/raw/bench_20261102-183624.csv`, Linux x86_64, Python 3.13) and are kept only for the record. The current numbers come from the MacBook Air M2 run of 21 Nov 2026 (`data/raw/bench_20261121-200032.csv`, macOS 27.2.1, thermal level 0 throughout), summarised in `results/summary.csv` and `results/tests.csv`. Use those in the report and slides.
+> **Update 22 Nov 2026 (A-019):** `results/` now holds the M2 run of 22 Nov 2026 (`data/raw/bench_20261122-140412.csv`, CSV schema 2), described in `analysis/notes/01-preliminary.md`. Do not reuse three phrases from this file: "at no measurable latency cost" and "Binding adds no detectable latency (H2's null is not rejected)" (no equivalence test was run, and binding cost is H4 since Step 11), and "the two ETSI 014 round trips" (this is the local emulator, not QKD).
 
 # Preliminary results (Semester VII)
 

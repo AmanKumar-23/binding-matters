@@ -19,6 +19,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy.stats import mannwhitneyu
+# AI-BEGIN A-019
+import platform
+import scipy
+from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
+from scipy.stats import norm
+# AI-END A-019
 
 ORDER = ["baseline", "unbound", "bound", "bound_kc"]
 LABEL = {"baseline": "Baseline\n(no QKD)", "unbound": "QKD,\nkey_ID unbound",
@@ -27,9 +33,28 @@ SHORT = {"baseline": "Baseline", "unbound": "Unbound", "bound": "Bound", "bound_
 # Validated categorical slots 1-4 (adjacent-pair CVD and normal-vision checks pass).
 COLOR = {"baseline": "#2a78d6", "unbound": "#eb6834", "bound": "#1baf7a", "bound_kc": "#eda100"}
 INK, INK2, GRID = "#1f1f1d", "#5f5e57", "#e6e5e0"
-COMPARISONS = [("unbound", "baseline", "QKD key added"),
-               ("bound", "unbound", "binding cost (H2)"),
+# AI-BEGIN A-019: labels say what was measured; binding cost is H4 since Step 11
+COMPARISONS = [("unbound", "baseline", "two key-server calls added (local emulator)"),
+               ("bound", "unbound", "binding cost (H4)"),
                ("bound_kc", "unbound", "binding + key confirmation")]
+DELTA = 0.02   # H4 margin: 2% of the unbound median in the same cell (Step 11)
+
+
+def plain_log_axis(axis) -> None:
+    """Log scale with plain tick labels (0.2, 0.5, 1, 2, ...) instead of 2x10^-1."""
+    axis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
+    axis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    axis.set_minor_formatter(NullFormatter())
+
+
+def hl_shift_ci(x: np.ndarray, y: np.ndarray, level: float = 0.90) -> tuple[float, float, float]:
+    """Hodges-Lehmann shift (median of all x_i - y_j) and its distribution-free
+    interval from the Mann-Whitney null distribution (normal approximation)."""
+    d = np.sort(np.subtract.outer(x, y).ravel())
+    n1, n2, n = len(x), len(y), len(d)
+    c = int(np.floor(n / 2 - norm.ppf(1 - (1 - level) / 2) * np.sqrt(n * (n1 + n2 + 1) / 12)))
+    return float(np.median(d)), float(d[c - 1]), float(d[n - c])
+# AI-END A-019
 
 
 def style(ax):
@@ -42,9 +67,10 @@ def style(ax):
     ax.tick_params(colors=INK2, labelsize=9)
 
 
-def boot_median_ci(x: np.ndarray, rng: np.random.Generator, n: int = 2000) -> tuple[float, float]:
-    idx = rng.integers(0, len(x), size=(n, len(x)))
-    meds = np.median(x[idx], axis=1)
+def boot_median_ci(x: np.ndarray, rng: np.random.Generator, n: int = 10_000) -> tuple[float, float]:
+    # A-019: 10,000 resamples (was 2,000), drawn in chunks of 1,000 to limit memory; percentile method
+    meds = np.concatenate([np.median(x[rng.integers(0, len(x), size=(1000, len(x)))], axis=1)
+                           for _ in range(n // 1000)])
     return float(np.percentile(meds, 2.5)), float(np.percentile(meds, 97.5))
 
 
@@ -89,9 +115,17 @@ def tests(df: pd.DataFrame) -> pd.DataFrame:
             x = g.loc[g.protocol == a, "latency_ns"].to_numpy() / 1e6
             y = g.loc[g.protocol == b, "latency_ns"].to_numpy() / 1e6
             u, p = mannwhitneyu(x, y, alternative="two-sided")
-            rows.append({"latency_cfg_ms": lat, "comparison": f"{a} vs {b}", "meaning": what,
-                         "median_diff_ms": np.median(x) - np.median(y),
-                         "U": u, "p_value": p, "cliffs_delta": 2 * u / (len(x) * len(y)) - 1})
+            row = {"latency_cfg_ms": lat, "comparison": f"{a} vs {b}", "meaning": what,
+                   "median_diff_ms": np.median(x) - np.median(y),
+                   "U": u, "p_value": p, "cliffs_delta": 2 * u / (len(x) * len(y)) - 1}
+            # AI-BEGIN A-019: H4 view, Hodges-Lehmann shift, 90% interval and the 2% margin
+            if b == "unbound":
+                hl, lo, hi = hl_shift_ci(x, y)
+                delta = DELTA * float(np.median(y))
+                row.update({"hl_shift_ms": hl, "hl_ci90_low": lo, "hl_ci90_high": hi, "delta_ms": delta,
+                            "within_delta": bool(-delta < lo and hi < delta)})
+            # AI-END A-019
+            rows.append(row)
     t = pd.DataFrame(rows)
     t["p_holm"] = holm(t["p_value"].tolist())
     t["reject_H0_at_0.05"] = t["p_holm"] < 0.05
@@ -116,15 +150,17 @@ def fig_box(df: pd.DataFrame, path: str) -> None:
         for i, d in enumerate(data, start=1):
             ax.text(i + 0.3, np.median(d), f"{np.median(d):.2f}", fontsize=8.5, color=INK, va="center")
         ax.set_yscale("log")
+        plain_log_axis(ax.yaxis)  # A-019
         ax.set_xticks(range(1, len(ORDER) + 1), [LABEL[p] for p in ORDER], fontsize=8.5, color=INK)
-        ax.set_title(f"Key server latency {lat:g} ms per request", fontsize=10.5, color=INK, loc="left")
+        ax.set_title(f"Injected key-server delay {lat:g} ms per request", fontsize=10.5, color=INK, loc="left")
         ax.set_ylabel("Handshake latency (ms, log scale)", fontsize=9.5, color=INK2)
         style(ax)
     n = int(df.groupby(["latency_cfg_ms", "protocol"]).size().min())
-    fig.suptitle("Adding the QKD key costs most; binding the key_ID costs almost nothing",
+    # A-019: neutral title; the equivalence question is Fig. 4
+    fig.suptitle("Handshake time by variant (MacBook Air M2, local key-server emulator)",
                  x=0.01, ha="left", fontsize=12.5, fontweight="bold", color=INK)
-    fig.text(0.01, 0.005, f"{n} runs per box after warm-up. Labels are medians in ms.",
-             fontsize=8.5, color=INK2)
+    fig.text(0.01, 0.005, f"{n} runs per box after warm-up. Labels are medians in ms. "
+             "Whiskers 1.5 x IQR; dots are runs beyond them (kept).", fontsize=8.5, color=INK2)
     fig.tight_layout(rect=(0, 0.03, 1, 0.95))
     fig.savefig(path, dpi=200)
     plt.close(fig)
@@ -145,16 +181,19 @@ def fig_cdf(df: pd.DataFrame, path: str) -> None:
                 ax.text(x[int(0.5 * len(x))] * 1.15, 0.5, "QKD hybrids\n(3 lines overlap)",
                         fontsize=8.5, color=INK, va="center")
         ax.set_xscale("log")
+        plain_log_axis(ax.xaxis)  # A-019: the default labels overlapped
         ax.set_ylim(0, 1.02)
         ax.set_xlabel("Handshake latency (ms, log scale)", fontsize=9.5, color=INK2)
         ax.set_ylabel("Share of handshakes", fontsize=9.5, color=INK2)
-        ax.set_title(f"Key server latency {lat:g} ms per request", fontsize=10.5, color=INK, loc="left")
+        ax.set_title(f"Injected key-server delay {lat:g} ms per request", fontsize=10.5, color=INK, loc="left")
         ax.grid(axis="x", color=GRID, linewidth=0.8)
         style(ax)
         ax.legend(frameon=False, fontsize=8.5, loc="lower right", labelcolor=INK)
-    fig.suptitle("Latency distributions: hybrid handshakes move right by the key-server round trips",
+    n = int(df.groupby(["latency_cfg_ms", "protocol"]).size().min())   # A-019
+    fig.suptitle("Distribution of handshake times (same runs as Fig. 1)",
                  x=0.01, ha="left", fontsize=12.5, fontweight="bold", color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.text(0.01, 0.005, f"{n} runs per line after warm-up.", fontsize=8.5, color=INK2)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.94))
     fig.savefig(path, dpi=200)
     plt.close(fig)
 
@@ -168,26 +207,58 @@ def fig_breakdown(df: pd.DataFrame, path: str) -> None:
         tot = np.array([g.loc[g.protocol == p, "latency_ns"].mean() / 1e6 for p in ORDER])
         rest = tot - kme
         y = np.arange(len(ORDER))[::-1]
-        ax.barh(y, rest, height=0.55, color="#b8b7ae", label="Key exchange and KDF")
-        ax.barh(y, kme, left=rest, height=0.55, color="#3d3d3a", label="ETSI 014 key retrieval",
+        ax.barh(y, rest, height=0.55, color="#b8b7ae", label="Everything else (key exchange, KDF, Python)")
+        ax.barh(y, kme, left=rest, height=0.55, color="#3d3d3a", label="Key-server calls (HTTP to the local emulator)",
                 edgecolor="white", linewidth=2)
         for yi, t in zip(y, tot):
             ax.text(t * 1.02 + 0.05, yi, f"{t:.2f} ms", va="center", fontsize=8.5, color=INK)
         ax.set_yticks(y, [SHORT[p] for p in ORDER], fontsize=9, color=INK)
         ax.set_xlabel("Mean handshake time (ms)", fontsize=9.5, color=INK2)
         ax.set_xlim(0, tot.max() * 1.25)
-        ax.set_title(f"Key server latency {lat:g} ms per request", fontsize=10.5, color=INK, loc="left")
+        ax.set_title(f"Injected key-server delay {lat:g} ms per request", fontsize=10.5, color=INK, loc="left")
         ax.grid(axis="x", color=GRID, linewidth=0.8)
         style(ax)
         ax.grid(axis="y", visible=False)
     handles, labels = axes[0][0].get_legend_handles_labels()
     fig.legend(handles, labels, frameon=False, fontsize=9, loc="upper left", ncol=2,
                bbox_to_anchor=(0.005, 0.93), labelcolor=INK)
-    fig.suptitle("Where the time goes: key retrieval dominates every QKD hybrid",
+    fig.suptitle("Mean time split: key-server calls and everything else (local emulator)",  # A-019
                  x=0.01, ha="left", fontsize=12.5, fontweight="bold", color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.86))
     fig.savefig(path, dpi=200)
     plt.close(fig)
+
+
+# AI-BEGIN A-019
+def fig_shift(t: pd.DataFrame, path: str) -> None:
+    """H4 view: each binding shift with its 90% interval against the +/-2% margin."""
+    t = t[t["meaning"] != COMPARISONS[0][2]].reset_index(drop=True)
+    fig, ax = plt.subplots(figsize=(8.4, 3.6))
+    ax.axvspan(-100 * DELTA, 100 * DELTA, color="#1baf7a", alpha=0.12, label="H4 margin: \u00b12% of the unbound median")
+    ax.axvline(0, color=INK2, linewidth=0.8)
+    labels = []
+    for i, r in t.iterrows():
+        base = r["delta_ms"] / DELTA
+        mid, lo, hi = (100 * r[k] / base for k in ("hl_shift_ms", "hl_ci90_low", "hl_ci90_high"))
+        ax.errorbar(mid, i, xerr=[[mid - lo], [hi - mid]], fmt="o", color=INK, capsize=4, markersize=5)
+        ax.text(max(hi, 100 * DELTA) + 0.15, i, f"{mid:+.2f}%  [{lo:+.2f}, {hi:+.2f}]",
+                va="center", fontsize=8.5, color=INK)
+        labels.append(f"{SHORT[r['comparison'].split(' vs ')[0]]} vs Unbound, {r['latency_cfg_ms']:g} ms")
+    ax.set_yticks(range(len(t)), labels, fontsize=9, color=INK)
+    ax.invert_yaxis()
+    ax.set_xlim(-3.5, 6)
+    ax.set_xlabel("Shift in handshake time, % of the unbound median (Hodges-Lehmann, 90% interval)",
+                  fontsize=9, color=INK2)
+    style(ax)
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+    ax.legend(frameon=False, fontsize=8.5, loc="lower left", bbox_to_anchor=(0, 1.0), labelcolor=INK)
+    fig.suptitle("Binding shifts against the H4 margin (exploratory, one session)",
+                 x=0.01, ha="left", fontsize=12, fontweight="bold", color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+# AI-END A-019
 
 
 def main() -> None:
@@ -200,13 +271,19 @@ def main() -> None:
     fig_box(df, "results/figs/fig1_latency_box.png")
     fig_cdf(df, "results/figs/fig2_latency_cdf.png")
     fig_breakdown(df, "results/figs/fig3_time_breakdown.png")
+    fig_shift(t, "results/figs/fig4_binding_shift.png")   # A-019
     env_path = path.replace(".csv", "_env.json")
     env = json.load(open(env_path)) if os.path.exists(env_path) else {}
     with open("results/source.json", "w") as f:
-        json.dump({"csv": path, "environment": env}, f, indent=2)
+        json.dump({"csv": path, "environment": env,   # A-019: where the analysis itself ran
+                   "analysis": {"python": platform.python_version(), "platform": platform.platform(),
+                                "numpy": np.__version__, "pandas": pd.__version__,
+                                "scipy": scipy.__version__, "matplotlib": matplotlib.__version__}},
+                  f, indent=2)
     pd.set_option("display.width", 200)
-    print(s[["latency_cfg_ms", "protocol", "n", "success_rate", "median_ms", "p95_ms", "p99_ms",
-             "median_kme_ms", "bytes_total", "messages", "qkd_bytes"]].to_string(index=False))
+    print(s[["latency_cfg_ms", "protocol", "n", "median_ms", "median_ci_low", "median_ci_high", "p95_ms",
+             "p99_ms", "iqr_ms", "outliers_1.5iqr", "median_kme_ms", "bytes_i2r", "bytes_r2i",
+             "qkd_bytes"]].to_string(index=False))  # A-019: CI, IQR, outliers, bytes each way
     print()
     print(t.to_string(index=False))
 

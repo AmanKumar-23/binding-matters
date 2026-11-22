@@ -185,3 +185,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all fixes and tests as written
 - Where: `bench/protocols/common.py`, `bench/protocols/hybrid.py`, `bench/harness.py`, `bench/kme/server.py`, `tests/test_protocols.py` (marked AI-BEGIN/END A-018 or `# A-018`) · commit `step-16`
 - Counted: yes, as code (about 220 lines added or changed)
+
+### A-019 · 2026-11-22 · Step 17 (preliminary results) · Claude Opus 5.5 (claude.ai)
+- Type: code (analysis) + text (preliminary note) + review
+- Prompt: Step 17 prompt sent with an empty table, run conditions and note
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: analysis changes (median intervals from 10,000 resamples, Hodges–Lehmann shift with a 90% rank-based interval against the 2% margin, neutral figure titles, readable log axes, n on every figure, new Fig. 4 for binding shifts, analysis environment in `results/source.json`, labels "binding cost (H2)" → "(H4)" and "QKD key added" → "two key-server calls added (local emulator)"); results regenerated from the 22 Nov M2 data in a cloud check with the pinned package versions; preliminary note; review of plausibility, statistics, plots and claims; update line in RESULTS.md
+- Kept: all as written
+- Where: `analysis/analyze.py` (A-019 markers), `analysis/notes/01-preliminary.md` (A-019), `results/`, `RESULTS.md` · commit `step-17`
+- Counted: yes, as code (about 110 lines) and as report text (about 600 words in the note)

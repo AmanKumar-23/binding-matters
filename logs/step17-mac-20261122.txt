@@ -1,0 +1,59 @@
+liboqs-python faulthandler is disabled
+latency 0 ms: 200/4000 runs, thermal 0
+latency 0 ms: 400/4000 runs, thermal 0
+latency 0 ms: 600/4000 runs, thermal 0
+latency 0 ms: 800/4000 runs, thermal 0
+latency 0 ms: 1000/4000 runs, thermal 0
+latency 0 ms: 1200/4000 runs, thermal 0
+latency 0 ms: 1400/4000 runs, thermal 0
+latency 0 ms: 1600/4000 runs, thermal 0
+latency 0 ms: 1800/4000 runs, thermal 0
+latency 0 ms: 2000/4000 runs, thermal 0
+latency 0 ms: 2200/4000 runs, thermal 0
+latency 0 ms: 2400/4000 runs, thermal 0
+latency 0 ms: 2600/4000 runs, thermal 0
+latency 0 ms: 2800/4000 runs, thermal 0
+latency 0 ms: 3000/4000 runs, thermal 0
+latency 0 ms: 3200/4000 runs, thermal 0
+latency 0 ms: 3400/4000 runs, thermal 0
+latency 0 ms: 3600/4000 runs, thermal 0
+latency 0 ms: 3800/4000 runs, thermal 0
+latency 0 ms: 4000/4000 runs, thermal 0
+latency 10 ms: 200/4000 runs, thermal 0
+latency 10 ms: 400/4000 runs, thermal 0
+latency 10 ms: 600/4000 runs, thermal 0
+latency 10 ms: 800/4000 runs, thermal 0
+latency 10 ms: 1000/4000 runs, thermal 0
+latency 10 ms: 1200/4000 runs, thermal 0
+latency 10 ms: 1400/4000 runs, thermal 0
+latency 10 ms: 1600/4000 runs, thermal 0
+latency 10 ms: 1800/4000 runs, thermal 0
+latency 10 ms: 2000/4000 runs, thermal 0
+latency 10 ms: 2200/4000 runs, thermal 0
+latency 10 ms: 2400/4000 runs, thermal 0
+latency 10 ms: 2600/4000 runs, thermal 0
+latency 10 ms: 2800/4000 runs, thermal 0
+latency 10 ms: 3000/4000 runs, thermal 0
+latency 10 ms: 3200/4000 runs, thermal 0
+latency 10 ms: 3400/4000 runs, thermal 0
+latency 10 ms: 3600/4000 runs, thermal 0
+latency 10 ms: 3800/4000 runs, thermal 0
+latency 10 ms: 4000/4000 runs, thermal 0
+wrote data/raw/bench_20261122-140412.csv
+ latency_cfg_ms protocol    n  success_rate  median_ms    p95_ms    p99_ms  median_kme_ms  bytes_total  messages  qkd_bytes
+            0.0 baseline 1000           1.0   0.189167  0.335141  0.458449       0.000000         2344         2          0
+            0.0  unbound 1000           1.0   1.122354  1.695219  2.483743       0.910292         2382         2         32
+            0.0    bound 1000           1.0   1.126980  1.703927  2.543495       0.913146         2382         2         32
+            0.0 bound_kc 1000           1.0   1.139833  1.744958  2.415304       0.912479         2450         3         32
+           10.0 baseline 1000           1.0   0.735438  1.172552  1.365343       0.000000         2344         2          0
+           10.0  unbound 1000           1.0  28.677292 30.137629 30.964101      27.256292         2382         2         32
+           10.0    bound 1000           1.0  28.699624 30.079485 30.845106      27.292062         2382         2         32
+           10.0 bound_kc 1000           1.0  28.759313 30.174627 30.664144      27.254124         2450         3         32
+
+ latency_cfg_ms          comparison                    meaning  median_diff_ms         U      p_value  cliffs_delta       p_holm  reject_H0_at_0.05
+            0.0 unbound vs baseline              QKD key added        0.933187  999204.0 0.000000e+00      0.998408 0.000000e+00               True
+            0.0    bound vs unbound          binding cost (H2)        0.004625  517804.5 1.679726e-01      0.035609 4.955867e-01              False
+            0.0 bound_kc vs unbound binding + key confirmation        0.017479  603805.5 9.080203e-16      0.207611 3.632081e-15               True
+           10.0 unbound vs baseline              QKD key added       27.941854 1000000.0 0.000000e+00      1.000000 0.000000e+00               True
+           10.0    bound vs unbound          binding cost (H2)        0.022332  497687.5 8.579047e-01     -0.004625 8.579047e-01              False
+           10.0 bound_kc vs unbound binding + key confirmation        0.082021  517921.5 1.651956e-01      0.035843 4.955867e-01              False

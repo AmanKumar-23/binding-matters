@@ -343,7 +343,7 @@ Point to line numbers. For each bug, show the smallest corrected snippet wrapped
 Done when: 1,000 baseline runs are saved to `data/raw/`.
 
 ### Step 17 · First hybrid protocol and first plots
-Marks 30 · When 23 Nov–6 Dec · Write in `analysis/notes/01-preliminary.md` · Attach: box plot, CDF, summary CSV · Context: Lite
+Marks 30 · When 23 Nov–6 Dec · Draft in `analysis/notes/01-preliminary.md` (A-019, 22 Nov) · Attach: box plot, CDF, summary CSV · Context: Lite
 
 ```text
 [Paste Context Block v2 — Lite]
