@@ -27,7 +27,7 @@ from __future__ import annotations
 import time  # A-018
 from dataclasses import dataclass
 
-from ..kme.client import KMEClient
+from ..kme.client import KMEClient, KMEError  # A-022: KMEError for the fallback
 from .common import (HandshakeAbort, MLKEMKeyPair, hkdf, mac, mac_ok, mlkem_encaps, pack, th,
                      unpack, x25519_keypair, x25519_shared, xor)
 
@@ -39,13 +39,15 @@ MLKEM768_EK, MLKEM768_CT, X25519_LEN = 1184, 1088, 32
 PEER_ERRORS = (ValueError, RuntimeError, IndexError)   # input checks inside liboqs and cryptography
 
 
-def _fields(msg: bytes, sizes: tuple[int, ...], extra: int = 0) -> list[bytes]:
-    """Split a message and check the key-share lengths; abort like TLS does."""
+def _fields(msg: bytes, sizes: tuple[int, ...], extra: int | tuple[int, ...] = 0) -> list[bytes]:
+    """Split a message and check the key-share lengths; abort like TLS does.
+    extra: allowed number of fields after the key shares (A-022: a tuple allows several)."""
     try:
         f = unpack(msg)
     except ValueError as e:
         raise HandshakeAbort(f"decode_error: {e}") from e
-    if len(f) != len(sizes) + extra or any(len(x) != n for x, n in zip(f, sizes)):
+    allowed = (extra,) if isinstance(extra, int) else extra   # A-022
+    if len(f) - len(sizes) not in allowed or any(len(x) != n for x, n in zip(f, sizes)):
         raise HandshakeAbort("illegal_parameter: wrong number or length of fields")
     return f
 # AI-END A-018
@@ -73,6 +75,16 @@ PROTOCOLS: dict[str, HybridConfig] = {
 }
 
 
+# AI-BEGIN A-022
+def describe(name: str) -> tuple[str, str]:
+    """(design, binding) for the CSV. Binding is on or off where the design has a switch, else na."""
+    cfg = PROTOCOLS[name]
+    design = {"baseline": "baseline", "bound_kc": "generic_kc", "xor_fig5": "xor_fig5"}.get(name, "generic")
+    binding = "na" if not cfg.use_qkd else ("on" if cfg.bind_kid else "off")
+    return design, binding
+# AI-END A-022
+
+
 def _derive(cfg: HybridConfig, ss: bytes, q: bytes | None, kem_transcript: bytes,
             kid: bytes, id_i: bytes, id_r: bytes) -> tuple[bytes, bytes, bytes]:
     """Returns (session key, key-confirmation key, context hash)."""
@@ -95,15 +107,24 @@ class Initiator:
         self.session_key: bytes | None = None
         self.kid = b""
         self.q: bytes | None = None
+        self.mode, self.cause = ("qkd" if cfg.use_qkd else "none"), ""   # A-022
 
     def start(self) -> bytes:
         self.kem = MLKEMKeyPair()
         self.x_sk, self.x_pk = x25519_keypair()
         fields = [self.kem.pk, self.x_pk]
         if self.cfg.use_qkd:
-            [(kid, q)] = self.kme.get_key(self.peer, size=QKD_KEY_BITS)
-            self.kid, self.q = kid.encode(), q
-            fields.append(self.kid)
+            # AI-BEGIN A-022: uniform fallback (methodology, Section 2). If the key server cannot
+            # deliver, carry on without the QKD share (PQ-only mode). Leaving out the key_ID field
+            # signals the mode, so an attacker could strip it: a downgrade (P6), cut from the sprint.
+            try:
+                [(kid, q)] = self.kme.get_key(self.peer, size=QKD_KEY_BITS)
+                self.kid, self.q = kid.encode(), q
+                fields.append(self.kid)
+            except KMEError as e:
+                self.mode = "pq"
+                self.cause = "empty_pool" if "not enough key material" in str(e) else "kme_error"
+            # AI-END A-022
         self.m1 = pack(*fields)
         return self.m1
 
@@ -142,7 +163,7 @@ class Responder:
     def respond(self, m1: bytes) -> bytes:
         self.m1 = m1
         # AI-BEGIN A-018: check the shares and run KEM + DH before spending a QKD key
-        f = _fields(m1, (MLKEM768_EK, X25519_LEN), extra=1 if self.cfg.use_qkd else 0)
+        f = _fields(m1, (MLKEM768_EK, X25519_LEN), extra=(0, 1) if self.cfg.use_qkd else 0)  # A-022
         kem_pk, x_pk_i = f[0], f[1]
         try:
             ct, ss_kem = mlkem_encaps(kem_pk)          # liboqs runs the FIPS 203 sec. 7.2 key check
@@ -150,9 +171,12 @@ class Responder:
             ss = ss_kem + x25519_shared(x_sk, x_pk_i)  # cryptography refuses an all-zero secret
         except PEER_ERRORS as e:
             raise HandshakeAbort(f"illegal_parameter: {e}") from e
-        if self.cfg.use_qkd:
+        if self.cfg.use_qkd and len(f) == 3:           # A-022: two fields = PQ-only fallback
             self.kid = f[2]
-            [(_, q)] = self.kme.get_key_with_ids(self.peer, [self.kid.decode()])
+            try:                                       # A-022: a key-server failure ends the handshake
+                [(_, q)] = self.kme.get_key_with_ids(self.peer, [self.kid.decode()])
+            except (KMEError, UnicodeDecodeError) as e:
+                raise HandshakeAbort(f"kme_error: {e}") from e
             self.q = q
         # AI-END A-018
         tkem = th(kem_pk, x_pk_i, ct, x_pk_r)
@@ -184,6 +208,8 @@ class Result:
     kme_ns: int
     abort: str = ""
     handshake_ns: int = 0   # A-018: Step 11 interval, handshake start to both keys derived
+    mode: str = ""          # A-022: qkd, pq (fallback) or none (baseline)
+    cause: str = ""         # A-022: why it fell back or failed (empty_pool, kme_error, kc_failure, ...)
 
 
 def run_handshake(name: str, alice_kme: KMEClient | None, bob_kme: KMEClient | None,
@@ -216,5 +242,7 @@ def run_handshake(name: str, alice_kme: KMEClient | None, bob_kme: KMEClient | N
         qkd_bytes=len(a.q) if a.q else 0,
         kme_calls=sum(k.calls for k in kmes), kme_ns=sum(k.ns for k in kmes), abort=abort,
         handshake_ns=t1 - t0,  # A-018
+        mode=a.mode,           # A-022
+        cause=("kc_failure" if "key-confirmation" in abort else abort.split(":")[0]) if abort else a.cause,
     )
 # AI-END A-013

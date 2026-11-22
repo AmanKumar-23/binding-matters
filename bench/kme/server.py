@@ -35,6 +35,8 @@ from fastapi import Body, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError  # A-017
 from fastapi.responses import JSONResponse
 
+from ..clock import clock_ns  # A-022: the clock the harness also uses
+
 API = "/api/v1/keys"
 
 
@@ -67,6 +69,7 @@ class KMEError(Exception):
 class _Pool:
     bits: float
     t_last: float
+    refusing: bool = False   # A-022: inside a run of refused requests (pool too low)
 
 
 @dataclass
@@ -91,6 +94,7 @@ class KeyStore:
                       "sleeps": 0, "sleep_ns": 0}   # measured injected delay, for calibration
         self._now = time.monotonic                 # injectable clock, for refill tests
         # AI-END A-017
+        self.events: list[dict] = []   # A-022: one entry per run of refused requests (E2 recovery time)
 
     # -- pool accounting -------------------------------------------------
     def _pool(self, master: str, slave: str) -> _Pool:
@@ -134,8 +138,19 @@ class KeyStore:
                 self._refill(p)
                 if p.bits < need:
                     self.stats["refused"] += 1
+                    # AI-BEGIN A-022: at the first refusal of a run, note when the pool will
+                    # again hold one request's worth of key (nothing is taken while refusing)
+                    if not p.refusing:
+                        p.refusing = True
+                        t = clock_ns()
+                        rate = cfg.refill_bps
+                        self.events.append({
+                            "master": master, "slave": slave, "need": need, "bits": p.bits, "t_ns": t,
+                            "t_ready_ns": t + int((need - p.bits) / rate * 1e9) if rate > 0 else None})
+                    # AI-END A-022
                     raise KMEError(503, f"not enough key material: need {need} bits, have {int(p.bits)}")
                 p.bits -= need
+                p.refusing = False  # A-022
             out = []
             for _ in range(number):
                 kid = str(uuid.uuid4())
@@ -220,7 +235,16 @@ def create_app(cfg: KMEConfig | None = None) -> FastAPI:
 
     @app.get("/stats")
     async def stats():
-        return store.stats
+        # AI-BEGIN A-022: key handed to a master but never fetched by its slave counts as wasted
+        with store.lock:
+            pending_bits = sum(8 * len(r.key) for r in store.pending.values())
+        return {**store.stats, "pending_bits": pending_bits, "refusal_runs": len(store.events)}
+
+    @app.get("/events")
+    async def events():
+        with store.lock:
+            return list(store.events)
+        # AI-END A-022
 
     @app.get(API + "/{slave_SAE_ID}/status")
     async def status(slave_SAE_ID: str, x_sae_id: str | None = Header(None)):

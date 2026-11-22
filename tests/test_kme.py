@@ -253,3 +253,26 @@ def test_real_server_serves_both_saes():
         proc.terminate()
         proc.wait()
 # AI-END A-017
+
+# AI-BEGIN A-022
+def test_refusal_runs_record_when_the_pool_is_ready_again():
+    t = [100.0]
+    app = create_app(KMEConfig(unlimited=False, capacity_bits=1024, initial_bits=0, refill_bps=256))
+    app.state.store._now = lambda: t[0]
+    http = TestClient(app)
+    a, b = KMEClient("SAE_A", http=http), KMEClient("SAE_B", http=http)
+    for _ in range(3):                                   # three refusals in a row: one event
+        with pytest.raises(KMEError):
+            a.get_key("SAE_B")
+    [ev] = http.get("/events").json()
+    assert ev["need"] == 256 and ev["t_ready_ns"] - ev["t_ns"] == 1_000_000_000   # 256 bits at 256 bit/s
+    t[0] += 1.0
+    [(kid, _)] = a.get_key("SAE_B")                      # served: the run of refusals ends
+    with pytest.raises(KMEError):
+        a.get_key("SAE_B")                               # a new run starts
+    assert len(http.get("/events").json()) == 2
+    s = http.get("/stats").json()
+    assert s["refusal_runs"] == 2 and s["pending_bits"] == 256 and s["refused"] == 4
+    b.get_key_with_ids("SAE_A", [kid])
+    assert http.get("/stats").json()["pending_bits"] == 0
+# AI-END A-022

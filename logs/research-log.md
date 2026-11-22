@@ -144,3 +144,11 @@ Never edit an old entry; add a dated correction instead.
 - Done: sprint pack v3 and context block v2.8 (A-021). Cut now: downgrade lemma and multicast. Items tied to dates (monthly reports, Sem VII and VIII evaluations, viva, journal review, disclosure window) will be prepared, not completed
 - Risks: Tamarin proofs that do not terminate (reported as inconclusive); the Clermont & Henrich full text; the supervisor's emails (AI-use agreement, pre-registration hash before E1 session 1); the AI share, which the sprint pushes to most of the work
 - Next: S0
+
+## 2026-11-22 (Sun) · Claude session · Sprint S0 (setup)
+- Done: Tamarin 1.12.0 and Maude 3.5.1 in Claude's cloud workspace; the toy model gives the same 12 verdicts and step counts as on the M2 (`tamarin/results/cloud-check-20261122.txt`). Harness ready for E1 (schema 3) and E2 (`--e2`); 66 tests pass in the cloud (A-022)
+- Finding: in a 10 s trial per cell in the cloud, the generic variants ran about 500 handshakes per second. QKD-mode sessions were limited exactly by the refill (390 at 10 kbit/s and 39 at 1 kbit/s, i.e. refill × time / 256 bits), and the median recovery time was 3.3–3.6 ms, about one and a half handshakes. Under the uniform fallback with back-to-back handshakes, recovery time mostly re-measures handshake time; check in the pilot whether H5's recovery-time comparison adds anything to E1
+- Finding: adding the keys still pending at the end to the keys of failed handshakes would count some bits twice (a key the slave never fetched belongs to a handshake that failed). Now wasted key = key taken by handshakes that did not complete (the 05-hypotheses definition), pending is reported as the part of it the slave never fetched, and the key server's own count must agree (unaccounted = 0)
+- Decision (Claude's, for me to confirm): E2 writes a row only for QKD-mode and failed handshakes and counts the PQ-only ones per replicate (a row for every handshake would be about 2 GB on the M2; `--e2-all-rows` keeps them). Baseline is refused in E2
+- Papers: none could be downloaded from the cloud or from the Mac's sandbox (publisher, arXiv, IACR ePrint and ETSI sites are blocked there); I download them into `lit/pdfs/` (not in git)
+- Next: run the tests on the Mac (`logs/pytest-s0-20261122.txt`); download the papers; S1

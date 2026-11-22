@@ -212,3 +212,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: as written
 - Where: `logs/prompt-pack-v3-sprint.md` (A-021), `logs/context-block-v2.8.txt`, `logs/prompt-pack-v2.md`, `.gitignore` · commit `sprint-plan`
 - Counted: no (process document)
+
+### A-022 · 2026-11-22 · Sprint S0 (setup) · Claude Opus 5.5 (claude.ai)
+- Type: code (harness, key server, E2 analysis helpers, tests) + tool check (Tamarin in Claude's cloud workspace)
+- Prompt: "Sprint S0. Prepare the sprint." (Tamarin in the cloud; harness extensions with tests; papers; one test command)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: Tamarin 1.12.0 and Maude 3.5.1 installed in the cloud from the official releases, and `tamarin/fig5_keyid.spthy` proved there with all 12 verdicts and step counts matching `results/tamarin_summary.txt`; harness schema 3 (design, binding, mode, cause, optional re-warm, the key server's measured delay per sub-block); E2 starvation mode (`--e2`: a fresh key server with an empty pool per replicate and cell, a seed per replicate, refusal events with the time the pool is ready again, replicate summaries with bits delivered and pending bits); a shared clock (`bench/clock.py`); a uniform PQ-only fallback in the generic variants; `analysis/e2.py` (recovery time, key accounting); 12 new tests and 2 updated (66 pass in the cloud)
+- Kept: all as written
+- Where: `bench/clock.py`, `bench/harness.py`, `bench/kme/server.py`, `bench/protocols/hybrid.py`, `analysis/e2.py`, `tests/test_kme.py`, `tests/test_protocols.py`, `tests/test_e2_analysis.py` (marked AI-BEGIN/END A-022 or `# A-022`); `tamarin/results/cloud-check-20261122.txt` · commit `sprint-s0`
+- Counted: yes, as code (about 400 lines added or changed)
