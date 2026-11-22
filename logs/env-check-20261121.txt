@@ -1,0 +1,58 @@
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+arm64
+/Library/Developer/CommandLineTools
+Homebrew 7.0.15
+cmake version 4.5.1
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+/opt/anaconda3/bin/python3.12
+arm64 3.12.16 (main, Oct 25 2026, 18:24:37) [Clang 21.0.0 (clang-2100.3.34.2)]
+Name: liboqs-python
+Version: 0.16.0.2
+Summary: Python bindings for liboqs, providing post-quantum public key cryptography algorithms
+Home-page: https://github.com/open-quantum-safe/liboqs-python
+Author: 
+Author-email: Open Quantum Safe project <contact@openquantumsafe.org>
+License: MIT License
+
+Copyright (c) 2018-2025 Open Quantum Safe
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+Location: /Users/aman/Projects/binding-matters/.venv/lib/python3.12/site-packages
+Requires: 
+Required-by: 
+---
+Name: cryptography
+Version: 50.0.2
+Summary: cryptography is a package which provides cryptographic recipes and primitives to Python developers.
+Home-page: https://github.com/pyca/cryptography
+Author: 
+Author-email: The Python Cryptographic Authority and individual contributors <cryptography-dev@python.org>
+License-Expression: Apache-2.0 OR BSD-3-Clause
+Location: /Users/aman/Projects/binding-matters/.venv/lib/python3.12/site-packages
+Requires: cffi
+Required-by: 
+liboqs-python faulthandler is disabled
+liboqs 0.16.0 | liboqs-python 0.16.0.2
+sizes: public key 1184 B, ciphertext 1088 B, secret 32 B
+both sides got the same secret: True
+tampered ciphertext gives a different secret: True
+OK

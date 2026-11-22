@@ -106,3 +106,9 @@ Never edit an old entry; add a dated correction instead.
 - Evidence: commit `step-15`
 - AI: A-017
 - Next: run the full test suite on the Mac (`logs/mac-check-20261121.txt`); Step 16 (harness: a seed per E2 replicate, pool-event timestamps, wasted-key accounting, a `taskpolicy` test of the timing overshoot)
+
+## 2026-11-22 (Sun) · Claude session · Step 14 done-when; working rule
+- Done: the environment check ran on the Mac on 21 Nov (`logs/env-check-20261121.txt`): macOS 27.2.1 (26B131) arm64, Command Line Tools, Homebrew 7.0.15, cmake 4.5.1, venv Python 3.12.16, liboqs 0.16.0, liboqs-python 0.16.0.2, cryptography 50.0.2; ML-KEM-768 round trip OK (1184/1088/32 bytes, same secret on both sides, tampered ciphertext gives another secret). Step 14 done-when met
+- Note: `which python3.12` finds Anaconda's Python because conda base is active; the project always uses `.venv/bin/python` (Homebrew Python), so this does not affect results
+- Rule added to the context block (v2.7): every code block is labelled [Terminal], [VS Code: file, line] or [Read only], after I pasted a read-only Python snippet into the Terminal
+- Next: run the test suite on the Mac (expect 44 passed), then `git push`
