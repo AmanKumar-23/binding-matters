@@ -112,3 +112,12 @@ Never edit an old entry; add a dated correction instead.
 - Note: `which python3.12` finds Anaconda's Python because conda base is active; the project always uses `.venv/bin/python` (Homebrew Python), so this does not affect results
 - Rule added to the context block (v2.7): every code block is labelled [Terminal], [VS Code: file, line] or [Read only], after I pasted a read-only Python snippet into the Terminal
 - Next: run the test suite on the Mac (expect 44 passed), then `git push`
+
+## 2026-11-22 (Sun) · Claude session · Steps 15–16
+- Step 15 done-when met: 44 tests passed on the Mac (`logs/pytest-20261122.txt`); pushed to GitHub
+- Step 16: baseline checked against draft-ietf-tls-ecdhe-mlkem-05, published as RFC 10024 in August 2026; key shares 1216 and 1120 bytes and the ML-KEM-first order are correct; on the wire each message carries 4 extra bytes of length framing (1220 and 1124)
+- Findings: the old timed interval included object set-up and result building (6.6 µs median in a cloud check, 2.6% of the baseline, the size of the H4 margin); uvicorn's default keep-alive (5 s) equals the 5 s cooldown, so the first key fetch after each cooldown opened a new connection; library input checks raised uncaught errors instead of aborting the handshake
+- Done: fixes and 10 tests (A-018); 54 tests pass in the cloud check; 1,000 baseline runs there took 21 s
+- Note: CSV schema 2 starts here, and `latency_ns` now means the Step 11 interval; do not pool schema-1 and schema-2 files
+- AI: A-018
+- Next: on the Mac, run the tests and 1,000 baseline runs into `data/raw/` (Step 16 done-when); add RFC 10024 to Zotero

@@ -292,7 +292,7 @@ Do not suggest sudo pip, Rosetta, turning off security settings, or a script tha
 Done when: your own script encapsulates and decapsulates with ML-KEM-768, and both sides get the same secret.
 
 ### Step 15 · Emulated ETSI GS QKD 014 key server
-When 16–22 Nov · Code in `bench/src/kme/` · Attach: ETSI GS QKD 014 V1.1.1 PDF · Context: Lite
+When 16–22 Nov · Code in `bench/kme/` (reviewed and fixed 21 Nov, A-017) · Attach: ETSI GS QKD 014 V1.1.1 PDF · Context: Lite
 
 ```text
 [Paste Context Block v2 — Lite]
@@ -300,7 +300,7 @@ When 16–22 Nov · Code in `bench/src/kme/` · Attach: ETSI GS QKD 014 V1.1.1 P
 Step 15: Review my ETSI GS QKD 014 key-server emulator against the attached standard.
 
 <code>
-[PASTE bench/src/kme/*.py WITH LINE NUMBERS]
+[PASTE bench/kme/*.py WITH LINE NUMBERS]
 </code>
 <tests>
 [PASTE TESTS]
@@ -316,7 +316,7 @@ Point to line numbers. For each bug, show the smallest corrected snippet wrapped
 Done when: tests pass and the server serves both SAEs correctly.
 
 ### Step 16 · Baseline and measurement harness
-When 16–29 Nov · Code in `bench/src/` · Attach: the IETF ECDHE-MLKEM draft · Context: Lite
+When 16–29 Nov · Code in `bench/protocols/` and `bench/harness.py` (reviewed and fixed 22 Nov, A-018) · Attach: RFC 10024 (published from draft-ietf-tls-ecdhe-mlkem-05, Aug 2026) · Context: Lite
 
 ```text
 [Paste Context Block v2 — Lite]
@@ -656,7 +656,7 @@ Do not write the lemma.
 Done when: the lemma finds the known RFC 8784 downgrade.
 
 ### Step 29 · Implement the remaining protocols
-When 1 Mar–4 Apr · Code in `bench/src/protocols/` · Attach: the protocol's paper · Context: Lite
+When 1 Mar–4 Apr · Code in `bench/protocols/` · Attach: the protocol's paper · Context: Lite
 
 ```text
 [Paste Context Block v2 — Lite]

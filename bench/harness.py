@@ -5,10 +5,12 @@ For each injected key-server latency it starts a fresh emulated ETSI 014 KME
 on 127.0.0.1, runs warm-up handshakes (discarded), then the measured runs in
 random order across protocols, and writes one CSV row per handshake.
 
-Timing: wall-clock time.perf_counter_ns() from the initiator's first message
-to both parties holding the session key, including KME calls. Garbage
-collection is paused during each block. On macOS the thermal pressure level
-is logged before each block (0 = nominal).
+Timing (A-018): latency_ns is time.perf_counter_ns() inside run_handshake, from
+the start of the handshake (before any key generation or KME call) to both
+parties holding the session key, KME calls included; call_ns is the whole
+harness call. Garbage collection is paused during each 200-run sub-block. On
+macOS the thermal pressure level is logged before and after each sub-block,
+and a sub-block that ends hot is rerun (up to 3 times, 30 s apart).
 
 Run:  python -m bench.harness --runs 1000 --warmup 50 --latencies 0,10
 """
@@ -17,6 +19,7 @@ from __future__ import annotations
 import argparse
 import csv
 import gc
+import hashlib  # A-018
 import json
 import os
 import platform
@@ -35,9 +38,27 @@ from .kme.client import KMEClient
 from .protocols.hybrid import run_handshake
 
 DEFAULT_PROTOCOLS = ["baseline", "unbound", "bound", "bound_kc"]
-FIELDS = ["run_tag", "block", "latency_cfg_ms", "protocol", "run_id", "ok", "keys_match",
-          "latency_ns", "cpu_ns", "kme_ns", "kme_calls", "bytes_i2r", "bytes_r2i",
-          "bytes_total", "messages", "qkd_bytes", "thermal_level", "abort"]
+# AI-BEGIN A-018: schema 2. latency_ns is now the Step 11 interval; call_ns is the whole call
+FIELDS = ["schema", "run_tag", "session", "seed", "git_commit", "env_sha", "block", "retries",
+          "order_idx", "latency_cfg_ms", "protocol", "run_id", "ok", "keys_match",
+          "latency_ns", "call_ns", "cpu_ns", "kme_ns", "kme_calls", "bytes_i2r", "bytes_r2i",
+          "bytes_total", "messages", "qkd_bytes", "thermal_level", "thermal_end", "t_start_ns", "abort"]
+
+
+def _cmd(args: list[str]) -> str | None:
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=5)
+        return r.stdout.strip() if r.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def busy_wait(ms: float) -> None:
+    """Keep the CPU busy before a timed run (pilot option against idle-state effects)."""
+    end = time.perf_counter_ns() + int(ms * 1_000_000)
+    while time.perf_counter_ns() < end:
+        pass
+# AI-END A-018
 
 
 def thermal_level() -> str:
@@ -86,6 +107,15 @@ def environment() -> dict:
     }
     for pkg in ["liboqs-python", "cryptography", "fastapi", "uvicorn", "httpx", "numpy", "scipy"]:
         env[pkg] = version(pkg)
+    # AI-BEGIN A-018
+    env["git_commit"] = _cmd(["git", "rev-parse", "HEAD"]) or "NA"
+    env["git_dirty"] = ("NA" if env["git_commit"] == "NA"
+                        else bool(_cmd(["git", "status", "--porcelain", "--untracked-files=no"])))
+    if sys.platform == "darwin":
+        env["power"] = (_cmd(["pmset", "-g", "batt"]) or "NA").splitlines()[0]
+        lpm = [ln.split()[-1] for ln in (_cmd(["pmset", "-g"]) or "").splitlines() if "lowpowermode" in ln]
+        env["low_power_mode"] = lpm[0] if lpm else "NA"
+    # AI-END A-018
     if sys.platform == "darwin":
         for key, cmd in [("macos", ["sw_vers", "-productVersion"]),
                          ("model", ["sysctl", "-n", "hw.model"]),
@@ -115,6 +145,10 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--out", default="data/raw")
     ap.add_argument("--kme-args", default="", help="extra arguments for the key server")
+    # AI-BEGIN A-018
+    ap.add_argument("--session", type=int, default=0, help="E1 session number (1-3); 0 = pilot or test")
+    ap.add_argument("--busy-wait-ms", type=float, default=0.0, help="spin before each timed run (pilot option)")
+    # AI-END A-018
     a = ap.parse_args()
 
     protocols = a.protocols.split(",")
@@ -123,14 +157,22 @@ def main() -> None:
     tag = datetime.now().strftime("%Y%m%d-%H%M%S")
     os.makedirs(a.out, exist_ok=True)
     csv_path = os.path.join(a.out, f"bench_{tag}.csv")
+    # AI-BEGIN A-018
+    env = {**environment(), "args": vars(a)}
+    env_text = json.dumps(env, indent=2, sort_keys=True)
+    env_sha = hashlib.sha256(env_text.encode()).hexdigest()[:12]
     with open(os.path.join(a.out, f"bench_{tag}_env.json"), "w") as f:
-        json.dump({**environment(), "args": vars(a)}, f, indent=2)
+        f.write(env_text)
+    # AI-END A-018
 
     with open(csv_path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
         for lat in latencies:
-            proc, url = start_kme(lat, a.kme_args.split())
+            extra = a.kme_args.split()
+            if "--seed" not in extra:
+                extra += ["--seed", str(a.seed)]     # A-018: injected failures follow the run seed
+            proc, url = start_kme(lat, extra)
             alice, bob = KMEClient("SAE_A", url), KMEClient("SAE_B", url)
             try:
                 warm = [p for p in protocols for _ in range(a.warmup)]
@@ -140,24 +182,40 @@ def main() -> None:
                 order = [(p, i) for p in protocols for i in range(a.runs)]
                 rng.shuffle(order)
                 for blk in range(0, len(order), a.block):
-                    if blk and a.cooldown:
-                        time.sleep(a.cooldown)
-                    therm = thermal_level()
-                    gc.collect()
-                    gc.disable()
-                    rows = []
-                    for p, i in order[blk:blk + a.block]:
-                        r, ns, cpu = one(p, alice, bob)
-                        rows.append({
-                            "run_tag": tag, "block": blk // a.block, "latency_cfg_ms": lat,
-                            "protocol": p, "run_id": i, "ok": r["ok"], "keys_match": r["keys_match"],
-                            "latency_ns": ns, "cpu_ns": cpu, "kme_ns": r["kme_ns"],
-                            "kme_calls": r["kme_calls"], "bytes_i2r": r["bytes_i2r"],
-                            "bytes_r2i": r["bytes_r2i"], "bytes_total": r["bytes_i2r"] + r["bytes_r2i"],
-                            "messages": r["messages"], "qkd_bytes": r["qkd_bytes"],
-                            "thermal_level": therm, "abort": r["abort"],
-                        })
-                    gc.enable()
+                    # AI-BEGIN A-018: rerun a sub-block that ends hot (up to 3 times, 30 s apart)
+                    for attempt in range(4):
+                        if attempt:
+                            time.sleep(30)
+                        elif blk and a.cooldown:
+                            time.sleep(a.cooldown)
+                        therm = thermal_level()
+                        gc.collect()
+                        gc.disable()
+                        rows = []
+                        for j, (p, i) in enumerate(order[blk:blk + a.block]):
+                            if a.busy_wait_ms:
+                                busy_wait(a.busy_wait_ms)
+                            t_start = time.perf_counter_ns()
+                            r, ns, cpu = one(p, alice, bob)
+                            rows.append({
+                                "schema": 2, "run_tag": tag, "session": a.session, "seed": a.seed,
+                                "git_commit": env["git_commit"], "env_sha": env_sha,
+                                "block": blk // a.block, "retries": attempt, "order_idx": blk + j,
+                                "latency_cfg_ms": lat, "protocol": p, "run_id": i, "ok": r["ok"],
+                                "keys_match": r["keys_match"], "latency_ns": r["handshake_ns"],
+                                "call_ns": ns, "cpu_ns": cpu, "kme_ns": r["kme_ns"],
+                                "kme_calls": r["kme_calls"], "bytes_i2r": r["bytes_i2r"],
+                                "bytes_r2i": r["bytes_r2i"], "bytes_total": r["bytes_i2r"] + r["bytes_r2i"],
+                                "messages": r["messages"], "qkd_bytes": r["qkd_bytes"],
+                                "thermal_level": therm, "t_start_ns": t_start, "abort": r["abort"],
+                            })
+                        gc.enable()
+                        therm_end = thermal_level()
+                        if therm_end in ("0", "NA"):
+                            break
+                    for row in rows:
+                        row["thermal_end"] = therm_end
+                    # AI-END A-018
                     w.writerows(rows)
                     f.flush()
                     print(f"latency {lat:g} ms: {min(blk + a.block, len(order))}/{len(order)} runs, "

@@ -318,7 +318,8 @@ def main() -> None:
         initial_bits=a.initial_bits if a.initial_bits is not None else a.capacity_bits,
         delete_after_delivery=not a.reuse_bug, seed=a.seed,
     )
-    uvicorn.run(create_app(cfg), host=a.host, port=a.port, log_level="warning", access_log=False)
+    uvicorn.run(create_app(cfg), host=a.host, port=a.port, log_level="warning", access_log=False,
+                timeout_keep_alive=300)  # A-018: uvicorn default is 5 s, the same as the cooldown
 
 
 if __name__ == "__main__":

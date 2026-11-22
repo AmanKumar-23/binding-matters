@@ -24,6 +24,7 @@ Messages are passed in-process; only the KME calls go over HTTP.
 """
 from __future__ import annotations
 
+import time  # A-018
 from dataclasses import dataclass
 
 from ..kme.client import KMEClient
@@ -31,6 +32,23 @@ from .common import (HandshakeAbort, MLKEMKeyPair, hkdf, mac, mac_ok, mlkem_enca
                      unpack, x25519_keypair, x25519_shared, xor)
 
 QKD_KEY_BITS = 256
+
+# AI-BEGIN A-018
+# X25519MLKEM768 share sizes: RFC 10024 (draft-ietf-tls-ecdhe-mlkem-05), sections 4.1-4.2
+MLKEM768_EK, MLKEM768_CT, X25519_LEN = 1184, 1088, 32
+PEER_ERRORS = (ValueError, RuntimeError, IndexError)   # input checks inside liboqs and cryptography
+
+
+def _fields(msg: bytes, sizes: tuple[int, ...], extra: int = 0) -> list[bytes]:
+    """Split a message and check the key-share lengths; abort like TLS does."""
+    try:
+        f = unpack(msg)
+    except ValueError as e:
+        raise HandshakeAbort(f"decode_error: {e}") from e
+    if len(f) != len(sizes) + extra or any(len(x) != n for x, n in zip(f, sizes)):
+        raise HandshakeAbort("illegal_parameter: wrong number or length of fields")
+    return f
+# AI-END A-018
 
 
 @dataclass(frozen=True)
@@ -90,10 +108,16 @@ class Initiator:
         return self.m1
 
     def finish(self, m2: bytes) -> bytes | None:
-        f = unpack(m2)
-        ct, x_pk_r = f[0], f[1]
-        ss = self.kem.decaps(ct) + x25519_shared(self.x_sk, x_pk_r)
-        self.kem.free()
+        # AI-BEGIN A-018
+        try:
+            f = _fields(m2, (MLKEM768_CT, X25519_LEN), extra=1 if self.cfg.key_confirmation else 0)
+            ct, x_pk_r = f[0], f[1]
+            ss = self.kem.decaps(ct) + x25519_shared(self.x_sk, x_pk_r)
+        except PEER_ERRORS as e:
+            raise HandshakeAbort(f"illegal_parameter: {e}") from e
+        finally:
+            self.kem.free()
+        # AI-END A-018
         tkem = th(self.kem.pk, self.x_pk, ct, x_pk_r)
         key, kc, ctx = _derive(self.cfg, ss, self.q, tkem, self.kid, self.id.encode(), self.peer.encode())
         if self.cfg.key_confirmation:
@@ -117,15 +141,20 @@ class Responder:
 
     def respond(self, m1: bytes) -> bytes:
         self.m1 = m1
-        f = unpack(m1)
+        # AI-BEGIN A-018: check the shares and run KEM + DH before spending a QKD key
+        f = _fields(m1, (MLKEM768_EK, X25519_LEN), extra=1 if self.cfg.use_qkd else 0)
         kem_pk, x_pk_i = f[0], f[1]
+        try:
+            ct, ss_kem = mlkem_encaps(kem_pk)          # liboqs runs the FIPS 203 sec. 7.2 key check
+            x_sk, x_pk_r = x25519_keypair()
+            ss = ss_kem + x25519_shared(x_sk, x_pk_i)  # cryptography refuses an all-zero secret
+        except PEER_ERRORS as e:
+            raise HandshakeAbort(f"illegal_parameter: {e}") from e
         if self.cfg.use_qkd:
             self.kid = f[2]
             [(_, q)] = self.kme.get_key_with_ids(self.peer, [self.kid.decode()])
             self.q = q
-        ct, ss_kem = mlkem_encaps(kem_pk)
-        x_sk, x_pk_r = x25519_keypair()
-        ss = ss_kem + x25519_shared(x_sk, x_pk_i)
+        # AI-END A-018
         tkem = th(kem_pk, x_pk_i, ct, x_pk_r)
         key, kc, ctx = _derive(self.cfg, ss, self.q, tkem, self.kid, self.peer.encode(), self.id.encode())
         self._key, self._kc = key, kc
@@ -154,6 +183,7 @@ class Result:
     kme_calls: int
     kme_ns: int
     abort: str = ""
+    handshake_ns: int = 0   # A-018: Step 11 interval, handshake start to both keys derived
 
 
 def run_handshake(name: str, alice_kme: KMEClient | None, bob_kme: KMEClient | None,
@@ -167,6 +197,7 @@ def run_handshake(name: str, alice_kme: KMEClient | None, bob_kme: KMEClient | N
     b = Responder(cfg, bob_id, alice_id, bob_kme)
     i2r = r2i = msgs = 0
     abort = ""
+    t0 = time.perf_counter_ns()          # A-018: before any key generation or key-server call
     try:
         m1 = a.start(); i2r += len(m1); msgs += 1
         m2 = b.respond(m1); r2i += len(m2); msgs += 1
@@ -176,6 +207,7 @@ def run_handshake(name: str, alice_kme: KMEClient | None, bob_kme: KMEClient | N
             b.finish(m3)
     except HandshakeAbort as e:
         abort = str(e)
+    t1 = time.perf_counter_ns()          # A-018: both session keys derived, or the abort
     kmes = [k for k in (alice_kme, bob_kme) if k]
     ok = not abort and a.session_key is not None and b.session_key is not None
     return Result(
@@ -183,5 +215,6 @@ def run_handshake(name: str, alice_kme: KMEClient | None, bob_kme: KMEClient | N
         bytes_i2r=i2r, bytes_r2i=r2i, messages=msgs,
         qkd_bytes=len(a.q) if a.q else 0,
         kme_calls=sum(k.calls for k in kmes), kme_ns=sum(k.ns for k in kmes), abort=abort,
+        handshake_ns=t1 - t0,  # A-018
     )
 # AI-END A-013

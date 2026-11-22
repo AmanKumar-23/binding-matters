@@ -89,6 +89,10 @@ def pack(*fields: bytes) -> bytes:
 def unpack(data: bytes) -> list[bytes]:
     out, i = [], 0
     while i < len(data):
+        # AI-BEGIN A-018
+        if i + 2 > len(data) or i + 2 + int.from_bytes(data[i:i + 2], "big") > len(data):
+            raise ValueError("truncated field")     # was struct.error, or a silently short field
+        # AI-END A-018
         (n,) = struct.unpack_from(">H", data, i)
         out.append(data[i + 2:i + 2 + n])
         i += 2 + n

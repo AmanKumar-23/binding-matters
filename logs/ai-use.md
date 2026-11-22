@@ -176,3 +176,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all fixes and tests as written
 - Where: `bench/kme/server.py` and `tests/test_kme.py` (marked AI-BEGIN/END A-017 or `# A-017`) · commit `step-15`
 - Counted: yes, as code (about 50 changed lines in the server and 176 lines of tests)
+
+### A-018 · 2026-11-22 · Step 16 (baseline and harness review) · Claude Opus 5.5 (claude.ai)
+- Type: code review + code (fixes and tests)
+- Prompt: Step 16 prompt sent with the Lite context only (code, hypotheses and draft not pasted)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: check of the X25519MLKEM768 baseline against draft-ietf-tls-ecdhe-mlkem-05, now RFC 10024 (sizes 1216/1120 bytes and ML-KEM-first order confirmed); fixes: peer-input checks turned into handshake aborts (wrong lengths, invalid ML-KEM key, all-zero X25519 secret, truncated messages) and run before a QKD key is fetched; timed interval moved inside `run_handshake` to match the Step 11 definition (`latency_ns`; old measure kept as `call_ns`); uvicorn keep-alive raised from 5 s to 300 s; thermal level read after each sub-block, hot sub-blocks rerun; seed passed to the key server; CSV schema 2 (seed, session, git commit, environment hash, order index, start time, call time, thermal end, retries); environment JSON with git commit, dirty flag, power source and Low Power Mode; optional busy-wait; 10 new tests
+- Kept: all fixes and tests as written
+- Where: `bench/protocols/common.py`, `bench/protocols/hybrid.py`, `bench/harness.py`, `bench/kme/server.py`, `tests/test_protocols.py` (marked AI-BEGIN/END A-018 or `# A-018`) · commit `step-16`
+- Counted: yes, as code (about 220 lines added or changed)
