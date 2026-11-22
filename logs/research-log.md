@@ -121,3 +121,9 @@ Never edit an old entry; add a dated correction instead.
 - Note: CSV schema 2 starts here, and `latency_ns` now means the Step 11 interval; do not pool schema-1 and schema-2 files
 - AI: A-018
 - Next: on the Mac, run the tests and 1,000 baseline runs into `data/raw/` (Step 16 done-when); add RFC 10024 to Zotero
+
+## 2026-11-22 (Sun) · ~13:26 · Step 16 done-when on the M2 (run by me; committed by Claude)
+- Done: 54 tests passed; 1,000 baseline runs at 0 ms saved as `data/raw/bench_20261122-132605.csv` (schema 2, commit 0c96df2, clean tree, AC power, Low Power Mode off, thermal level 0 at the start and end of every sub-block, no reruns). Timer: `mach_absolute_time()`, resolution 41.7 ns
+- Results: latency median 244 µs (p5 190, p25 216, p75 314, p95 430, p99 543), CPU time median 247 µs; the harness call adds a median 3.3 µs on top of the timed interval; 1220 and 1124 bytes on the wire (1216 and 1120 bytes of key shares)
+- Finding: sub-block 0 had a median of 201 µs, sub-blocks 1–4 had 257–279 µs, and the 21 Nov baseline (interleaved with the hybrids) had 189 µs. The process was CPU-bound (CPU time about equal to latency), so the slowdown after each 5 s pause most likely comes from CPU frequency or core placement, not from waiting. Absolute baseline times depend on the run structure; compare protocols only within a sub-block
+- Next: in the pilot, compare cooldown 5 s with 0 s, the busy-wait, and a few discarded re-warm runs after each pause; Step 17 run with all four variants at 0 and 10 ms
