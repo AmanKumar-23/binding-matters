@@ -152,3 +152,7 @@ Never edit an old entry; add a dated correction instead.
 - Decision (Claude's, for me to confirm): E2 writes a row only for QKD-mode and failed handshakes and counts the PQ-only ones per replicate (a row for every handshake would be about 2 GB on the M2; `--e2-all-rows` keeps them). Baseline is refused in E2
 - Papers: none could be downloaded from the cloud or from the Mac's sandbox (publisher, arXiv, IACR ePrint and ETSI sites are blocked there); I download them into `lit/pdfs/` (not in git)
 - Next: run the tests on the Mac (`logs/pytest-s0-20261122.txt`); download the papers; S1
+
+## 2026-11-22 (Sun) · ~18:49 run by me; committed by Claude · S0 done-when on the M2
+- Done: 66 tests passed on the Mac in 8.6 s (`logs/pytest-s0-20261122.txt`). All nine papers are in `lit/pdfs/` (not in git); Claude checked each title page: Hövelmanns et al. (64 pages), Clermont & Henrich, Battarbee et al. (Muckle#), Garms et al. (Muckle++), Buruaga et al. (VMuckle), Shakib et al. (HDKEM, arXiv v2), ETSI GS QKD 014 V1.1.1, ETSI TS 104 146 V1.1.1 (2026-08), RFC 10024
+- Next: S1 (key-ID oracle and sanity lemmas)
