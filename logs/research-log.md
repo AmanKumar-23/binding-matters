@@ -156,3 +156,12 @@ Never edit an old entry; add a dated correction instead.
 ## 2026-11-22 (Sun) · ~18:49 run by me; committed by Claude · S0 done-when on the M2
 - Done: 66 tests passed on the Mac in 8.6 s (`logs/pytest-s0-20261122.txt`). All nine papers are in `lit/pdfs/` (not in git); Claude checked each title page: Hövelmanns et al. (64 pages), Clermont & Henrich, Battarbee et al. (Muckle#), Garms et al. (Muckle++), Buruaga et al. (VMuckle), Shakib et al. (HDKEM, arXiv v2), ETSI GS QKD 014 V1.1.1, ETSI TS 104 146 V1.1.1 (2026-08), RFC 10024
 - Next: S1 (key-ID oracle and sanity lemmas)
+
+## 2026-11-22 (Sun) · Claude session · Sprint S1 (Step 23, ETSI 014 oracle)
+- Done: oracle library, sanity theory and run script (A-023). In the cloud all 71 verdicts were as expected (four settings with 14 or 15 lemmas each, and nine mutations, each breaking its lemma); 13 runs, about 90 s, at most 164 MB
+- Decision (Claude's, for me to confirm): the oracle is one include file (`tamarin/models/oracle.splib`) shared by every protocol model, which talks to it only through request and answer facts (A3). OVERRIDE has two forms (at issue; while pending) and REUSE has two forms (delivered again; the same key under a new key ID)
+- Finding: in Hövelmanns et al. Fig. 4 the responder is the master SAE (it calls Get key), so the oracle must not tie the master to the initiator; it does not
+- Finding: Hövelmanns et al.'s override can deliver an erased key again; in this model that needs REUSE. Before H2 is decided, run a combined -D=OVERRIDE -D=REUSE check in S2 and S5
+- Finding: ETSI GS QKD 014 clause 5.4 requires only the slave check (the master ID is in the URL but its check is not stated). The model, the emulator and Hövelmanns et al. check both; a KME that ignores the master is mutation M9
+- Finding: ETSI TS 104 146 V1.1.1 (clause 6.5) fetches several keys per Get key and says each key ID shall be used and queried only once
+- Next: rerun on the Mac (`bash tamarin/run_oracle.sh`); S2 (Fig. 5 replay on the oracle)

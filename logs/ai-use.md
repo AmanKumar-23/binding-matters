@@ -221,3 +221,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written
 - Where: `bench/clock.py`, `bench/harness.py`, `bench/kme/server.py`, `bench/protocols/hybrid.py`, `analysis/e2.py`, `tests/test_kme.py`, `tests/test_protocols.py`, `tests/test_e2_analysis.py` (marked AI-BEGIN/END A-022 or `# A-022`); `tamarin/results/cloud-check-20261122.txt` · commit `sprint-s0`
 - Counted: yes, as code (about 400 lines added or changed)
+
+### A-023 · 2026-11-22 · Sprint S1 (Step 23: ETSI 014 oracle and sanity lemmas) · Claude Opus 5.5 (claude.ai)
+- Type: Tamarin model + run script + two result notes (review of the oracle against ETSI GS QKD 014 and Hövelmanns et al.)
+- Prompt: sprint pack v3, S1 (started after my "done" on S0)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `tamarin/models/oracle.splib`, the shared oracle (Get key and Get key with key IDs, one-time delivery through linear facts, named slave and master checked, a multi-tenant KME, the SAE–KME channel as linear facts for A3, LEAK, OVERRIDE and REUSE as -D settings with their own rules and action facts, reveal rules for KEM, DH and session keys, nine mutations); `tamarin/models/oracle.spthy` (a probe exchange and 17 lemmas); `tamarin/run_oracle.sh` (all settings and mutations against an expected-verdict table, with time and memory); `tamarin/results/sanity.md` (VA1 tables); `tamarin/results/oracle-mismatch.md` (Step 23 mismatch table with ETSI clauses and Hövelmanns et al. sections, attacker-rule and sanity-lemma review). Cloud run: all 71 verdicts as expected
+- Kept: all as written
+- Where: the files above (marked AI-BEGIN/END A-023); `tamarin/results/oracle-cloud/`, `tamarin/results/oracle_summary_cloud.txt` · commit `sprint-s1`
+- Counted: yes, as code (about 500 lines of Tamarin and shell) and as report text (about 2,500 words in the two notes)

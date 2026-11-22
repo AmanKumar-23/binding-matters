@@ -1,0 +1,745 @@
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory ETSI014_Oracle] Theory loaded
+[Theory ETSI014_Oracle] Theory translated
+[Theory ETSI014_Oracle] Derivation checks started
+[Theory ETSI014_Oracle] Derivation checks ended
+[Theory ETSI014_Oracle] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory ETSI014_Oracle
+
+begin
+
+// Function signature and definition of the equational theory E
+
+builtins: diffie-hellman
+functions: adec/2, aenc/2, fst/1, kdf/1, pair/2, pk/1, snd/1
+equations:
+    adec(aenc(x.1, pk(x.2)), x.2) = x.1,
+    fst(<x.1, x.2>) = x.1,
+    snd(<x.1, x.2>) = x.2
+
+macros: probeKey( k, dh, q, A, B, kid, pkI, X, c, Y ) =  kdf(<k, dh, q, 
+                                                              A, B, kid, pkI, X, c, Y>)
+
+rule (modulo E) KME_GetKey:
+   [ GetKeyReq( sid, A, B ), Fr( ~kid ), Fr( ~q ) ]
+  --[ MasterGot( A, B, ~kid, ~q ) ]->
+   [
+   GetKeyResp( sid, A, B, ~kid, ~q ),
+   KMEPending( A, B, ~kid, ~q, 'honest' ), !KMELog( A, B, ~kid, ~q ),
+   !KMEFresh( ~q ), Out( ~kid )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) KME_GetKeyWithIDs:
+   [ GetKeyWithIDReq( sid, B, A, kid ), KMEPending( A, B, kid, q, st ) ]
+  --[ SlaveGot( A, B, kid, q ) ]->
+   [ GetKeyWithIDResp( sid, B, A, kid, q ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Oracle_Leak:
+   [ !KMELog( A, B, kid, q ) ] --[ OracleLeak( kid, q ) ]-> [ Out( q ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_KEM:
+   [ !KEMSecret( sid, s ), Fr( ~junk ) ]
+  --[ RevealKEM( sid ) ]->
+   [ Out( ~junk ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_DH:
+   [ !DHSecret( sid, x ) ] --[ RevealDH( sid ) ]-> [ Out( x ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_Key:
+   [ !SessKey( sid, k ) ] --[ RevealKey( sid ) ]-> [ Out( k ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) P_Init:
+   [ Fr( ~sid ), Fr( ~ek ), Fr( ~x ) ]
+  --[ P_Start( ~sid, $A, $B ) ]->
+   [ GetKeyReq( ~sid, $A, $B ), P_I1( ~sid, $A, $B, ~ek, ~x ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) P_Init_Send:
+   [ P_I1( sid, A, B, ek, x ), GetKeyResp( sid, A, B, kid, q ) ]
+  -->
+   [
+   P_I2( sid, A, B, ek, x, kid, q ), !KEMSecret( sid, ek ),
+   !DHSecret( sid, x ), Out( <A, B, kid, pk(ek), 'g'^x> )
+   ]
+
+  /*
+  rule (modulo AC) P_Init_Send:
+     [ P_I1( sid, A, B, ek, x ), GetKeyResp( sid, A, B, kid, q ) ]
+    -->
+     [
+     P_I2( sid, A, B, ek, x, kid, q ), !KEMSecret( sid, ek ),
+     !DHSecret( sid, x ), Out( <A, B, kid, pk(ek), z> )
+     ]
+    variants (modulo AC)
+    1. x     = x.9
+       z     = 'g'^x.9
+    
+    2. x     = one
+       z     = 'g'
+  */
+
+rule (modulo E) P_Resp_Recv:
+   [ Fr( ~sid ), In( <A, B, kid, pkI, X> ) ]
+  -->
+   [ GetKeyWithIDReq( ~sid, B, A, kid ), P_R1( ~sid, B, A, kid, pkI, X ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) P_Resp_Send:
+   [
+   P_R1( sid, B, A, kid, pkI, X ), GetKeyWithIDResp( sid, B, A, kid, q ),
+   Fr( ~k ), Fr( ~y )
+   ]
+  --[
+  P_RAccept( sid, B, A, kid, q, pkI, X, aenc(~k, pkI), 'g'^~y,
+             probeKey(~k, X^~y, q, A, B, kid, pkI, X, aenc(~k, pkI), 'g'^~y)
+  )
+  ]->
+   [
+   !KEMSecret( sid, ~k ), !DHSecret( sid, ~y ),
+   !SessKey( sid,
+             probeKey(~k, X^~y, q, A, B, kid, pkI, X, aenc(~k, pkI), 'g'^~y)
+   ),
+   Out( <aenc(~k, pkI), 'g'^~y> )
+   ]
+
+  /*
+  rule (modulo AC) P_Resp_Send:
+     [
+     P_R1( sid, B, A, kid, pkI, X ), GetKeyWithIDResp( sid, B, A, kid, q ),
+     Fr( ~k ), Fr( ~y )
+     ]
+    --[
+    P_RAccept( sid, B, A, kid, q, pkI, X, aenc(~k, pkI), 'g'^~y,
+               kdf(<~k, z, q, A, B, kid, pkI, X, aenc(~k, pkI), 'g'^~y>)
+    )
+    ]->
+     [
+     !KEMSecret( sid, ~k ), !DHSecret( sid, ~y ),
+     !SessKey( sid, kdf(<~k, z, q, A, B, kid, pkI, X, aenc(~k, pkI), 'g'^~y>)
+     ),
+     Out( <aenc(~k, pkI), 'g'^~y> )
+     ]
+    variants (modulo AC)
+    1. ~y    = ~y.19
+       X     = X.22
+       z     = X.22^~y.19
+    
+    2. ~y    = ~y.54
+       X     = x.104^x.105
+       z     = x.104^(~y.54*x.105)
+    
+    3. X     = DH_neutral
+       z     = DH_neutral
+  */
+
+rule (modulo E) P_Init_Finish:
+   [ P_I2( sid, A, B, ek, x, kid, q ), In( <aenc(k, pk(ek)), Y> ) ]
+  --[
+  P_IAccept( sid, A, B, kid, q, pk(ek), 'g'^x, aenc(k, pk(ek)), Y,
+             probeKey(k, Y^x, q, A, B, kid, pk(ek), 'g'^x, aenc(k, pk(ek)), Y)
+  )
+  ]->
+   [
+   !SessKey( sid,
+             probeKey(k, Y^x, q, A, B, kid, pk(ek), 'g'^x, aenc(k, pk(ek)), Y)
+   )
+   ]
+
+  /*
+  rule (modulo AC) P_Init_Finish:
+     [ P_I2( sid, A, B, ek, x, kid, q ), In( <aenc(k, pk(ek)), Y> ) ]
+    --[
+    P_IAccept( sid, A, B, kid, q, pk(ek), z.1, aenc(k, pk(ek)), Y,
+               kdf(<k, z, q, A, B, kid, pk(ek), z.1, aenc(k, pk(ek)), Y>)
+    )
+    ]->
+     [
+     !SessKey( sid, kdf(<k, z, q, A, B, kid, pk(ek), z.1, aenc(k, pk(ek)), Y>)
+     )
+     ]
+    variants (modulo AC)
+     1. Y     = Y.12
+        x     = x.12
+        z     = Y.12^x.12
+        z.1   = 'g'^x.12
+    
+     2. Y     = Y.12
+        x     = one
+        z     = Y.12
+        z.1   = 'g'
+    
+     3. Y     = DH_neutral
+        x     = x.12
+        z     = DH_neutral
+        z.1   = 'g'^x.12
+    
+     4. Y     = x.12^x.13
+        x     = x.14
+        z     = x.12^(x.13*x.14)
+        z.1   = 'g'^x.14
+    
+     5. Y     = x.12^x.13
+        x     = inv(x.13)
+        z     = x.12
+        z.1   = 'g'^inv(x.13)
+    
+     6. Y     = x.12^x.13
+        x     = inv((x.13*x.19))
+        z     = x.12^inv(x.19)
+        z.1   = 'g'^inv((x.13*x.19))
+    
+     7. Y     = x.12^x.13
+        x     = (x.19*inv(x.13))
+        z     = x.12^x.19
+        z.1   = 'g'^(x.19*inv(x.13))
+    
+     8. Y     = x.12^x.13
+        x     = (x.19*inv((x.13*x.20)))
+        z     = x.12^(x.19*inv(x.20))
+        z.1   = 'g'^(x.19*inv((x.13*x.20)))
+    
+     9. Y     = x.12^inv(x.13)
+        x     = x.13
+        z     = x.12
+        z.1   = 'g'^x.13
+    
+    10. Y     = x.12^inv(x.13)
+        x     = inv(x.19)
+        z     = x.12^inv((x.13*x.19))
+        z.1   = 'g'^inv(x.19)
+    
+    11. Y     = x.12^inv(x.13)
+        x     = (x.13*x.19)
+        z     = x.12^x.19
+        z.1   = 'g'^(x.13*x.19)
+    
+    12. Y     = x.12^inv(x.13)
+        x     = (x.19*inv(x.20))
+        z     = x.12^(x.19*inv((x.13*x.20)))
+        z.1   = 'g'^(x.19*inv(x.20))
+    
+    13. Y     = x.12^inv((x.13*x.14))
+        x     = x.14
+        z     = x.12^inv(x.13)
+        z.1   = 'g'^x.14
+    
+    14. Y     = x.12^inv((x.13*x.14))
+        x     = (x.13*x.20)
+        z     = x.12^(x.20*inv(x.14))
+        z.1   = 'g'^(x.13*x.20)
+    
+    15. Y     = x.12^inv((x.13*x.14))
+        x     = (x.13*x.20*inv(x.21))
+        z     = x.12^(x.20*inv((x.14*x.21)))
+        z.1   = 'g'^(x.13*x.20*inv(x.21))
+    
+    16. Y     = x.12^inv((x.13*x.14))
+        x     = (x.13*inv(x.20))
+        z     = x.12^inv((x.14*x.20))
+        z.1   = 'g'^(x.13*inv(x.20))
+    
+    17. Y     = x.12^(x.13*x.14)
+        x     = inv(x.13)
+        z     = x.12^x.14
+        z.1   = 'g'^inv(x.13)
+    
+    18. Y     = x.12^(x.13*x.14)
+        x     = inv((x.13*x.20))
+        z     = x.12^(x.14*inv(x.20))
+        z.1   = 'g'^inv((x.13*x.20))
+    
+    19. Y     = x.12^(x.13*x.14)
+        x     = (x.20*inv(x.13))
+        z     = x.12^(x.14*x.20)
+        z.1   = 'g'^(x.20*inv(x.13))
+    
+    20. Y     = x.12^(x.13*x.14)
+        x     = (x.20*inv((x.13*x.21)))
+        z     = x.12^(x.14*x.20*inv(x.21))
+        z.1   = 'g'^(x.20*inv((x.13*x.21)))
+    
+    21. Y     = x.12^(x.13*x.14*inv(x.15))
+        x     = inv((x.14*x.21))
+        z     = x.12^(x.13*inv((x.15*x.21)))
+        z.1   = 'g'^inv((x.14*x.21))
+    
+    22. Y     = x.12^(x.13*x.14*inv(x.15))
+        x     = (x.15*x.21*inv(x.13))
+        z     = x.12^(x.14*x.21)
+        z.1   = 'g'^(x.15*x.21*inv(x.13))
+    
+    23. Y     = x.12^(x.13*x.14*inv(x.15))
+        x     = (x.15*x.21*inv((x.13*x.22)))
+        z     = x.12^(x.14*x.21*inv(x.22))
+        z.1   = 'g'^(x.15*x.21*inv((x.13*x.22)))
+    
+    24. Y     = x.12^(x.13*x.14*inv(x.15))
+        x     = (x.15*inv(x.14))
+        z     = x.12^x.13
+        z.1   = 'g'^(x.15*inv(x.14))
+    
+    25. Y     = x.12^(x.13*x.14*inv(x.15))
+        x     = (x.15*inv((x.13*x.21)))
+        z     = x.12^(x.14*inv(x.21))
+        z.1   = 'g'^(x.15*inv((x.13*x.21)))
+    
+    26. Y     = x.12^(x.13*x.14*inv(x.15))
+        x     = (x.21*inv((x.13*x.22)))
+        z     = x.12^(x.14*x.21*inv((x.15*x.22)))
+        z.1   = 'g'^(x.21*inv((x.13*x.22)))
+    
+    27. Y     = x.12^(x.13*x.14*inv((x.15*x.16)))
+        x     = (x.15*x.22*inv(x.13))
+        z     = x.12^(x.14*x.22*inv(x.16))
+        z.1   = 'g'^(x.15*x.22*inv(x.13))
+    
+    28. Y     = x.12^(x.13*x.14*inv((x.15*x.16)))
+        x     = (x.15*x.22*inv((x.13*x.23)))
+        z     = x.12^(x.14*x.22*inv((x.16*x.23)))
+        z.1   = 'g'^(x.15*x.22*inv((x.13*x.23)))
+    
+    29. Y     = x.12^(x.13*x.14*inv((x.15*x.16)))
+        x     = (x.15*inv((x.13*x.22)))
+        z     = x.12^(x.14*inv((x.16*x.22)))
+        z.1   = 'g'^(x.15*inv((x.13*x.22)))
+    
+    30. Y     = x.12^(x.13*x.14*inv((x.15*x.16)))
+        x     = (x.16*inv(x.14))
+        z     = x.12^(x.13*inv(x.15))
+        z.1   = 'g'^(x.16*inv(x.14))
+    
+    31. Y     = x.12^(x.13*inv(x.14))
+        x     = x.14
+        z     = x.12^x.13
+        z.1   = 'g'^x.14
+    
+    32. Y     = x.12^(x.13*inv(x.14))
+        x     = inv(x.20)
+        z     = x.12^(x.13*inv((x.14*x.20)))
+        z.1   = 'g'^inv(x.20)
+    
+    33. Y     = x.12^(x.13*inv(x.14))
+        x     = inv((x.13*x.20))
+        z     = x.12^inv((x.14*x.20))
+        z.1   = 'g'^inv((x.13*x.20))
+    
+    34. Y     = x.12^(x.13*inv(x.14))
+        x     = (x.14*x.20)
+        z     = x.12^(x.13*x.20)
+        z.1   = 'g'^(x.14*x.20)
+    
+    35. Y     = x.12^(x.13*inv(x.14))
+        x     = (x.14*x.20*inv(x.13))
+        z     = x.12^x.20
+        z.1   = 'g'^(x.14*x.20*inv(x.13))
+    
+    36. Y     = x.12^(x.13*inv(x.14))
+        x     = (x.14*x.20*inv((x.13*x.21)))
+        z     = x.12^(x.20*inv(x.21))
+        z.1   = 'g'^(x.14*x.20*inv((x.13*x.21)))
+    
+    37. Y     = x.12^(x.13*inv(x.14))
+        x     = (x.14*inv(x.13))
+        z     = x.12
+        z.1   = 'g'^(x.14*inv(x.13))
+    
+    38. Y     = x.12^(x.13*inv(x.14))
+        x     = (x.14*inv((x.13*x.20)))
+        z     = x.12^inv(x.20)
+        z.1   = 'g'^(x.14*inv((x.13*x.20)))
+    
+    39. Y     = x.12^(x.13*inv(x.14))
+        x     = (x.20*inv(x.21))
+        z     = x.12^(x.13*x.20*inv((x.14*x.21)))
+        z.1   = 'g'^(x.20*inv(x.21))
+    
+    40. Y     = x.12^(x.13*inv(x.14))
+        x     = (x.20*inv((x.13*x.21)))
+        z     = x.12^(x.20*inv((x.14*x.21)))
+        z.1   = 'g'^(x.20*inv((x.13*x.21)))
+    
+    41. Y     = x.12^(x.13*inv((x.14*x.15)))
+        x     = x.15
+        z     = x.12^(x.13*inv(x.14))
+        z.1   = 'g'^x.15
+    
+    42. Y     = x.12^(x.13*inv((x.14*x.15)))
+        x     = (x.14*x.21)
+        z     = x.12^(x.13*x.21*inv(x.15))
+        z.1   = 'g'^(x.14*x.21)
+    
+    43. Y     = x.12^(x.13*inv((x.14*x.15)))
+        x     = (x.14*x.21*inv(x.13))
+        z     = x.12^(x.21*inv(x.15))
+        z.1   = 'g'^(x.14*x.21*inv(x.13))
+    
+    44. Y     = x.12^(x.13*inv((x.14*x.15)))
+        x     = (x.14*x.21*inv(x.22))
+        z     = x.12^(x.13*x.21*inv((x.15*x.22)))
+        z.1   = 'g'^(x.14*x.21*inv(x.22))
+    
+    45. Y     = x.12^(x.13*inv((x.14*x.15)))
+        x     = (x.14*x.21*inv((x.13*x.22)))
+        z     = x.12^(x.21*inv((x.15*x.22)))
+        z.1   = 'g'^(x.14*x.21*inv((x.13*x.22)))
+    
+    46. Y     = x.12^(x.13*inv((x.14*x.15)))
+        x     = (x.14*inv(x.21))
+        z     = x.12^(x.13*inv((x.15*x.21)))
+        z.1   = 'g'^(x.14*inv(x.21))
+    
+    47. Y     = x.12^(x.13*inv((x.14*x.15)))
+        x     = (x.14*inv((x.13*x.21)))
+        z     = x.12^inv((x.15*x.21))
+        z.1   = 'g'^(x.14*inv((x.13*x.21)))
+    
+    48. Y     = x.12^(x.13*inv((x.14*x.15)))
+        x     = (x.15*inv(x.13))
+        z     = x.12^inv(x.14)
+        z.1   = 'g'^(x.15*inv(x.13))
+  */
+
+lemma executable:
+  exists-trace
+  "∃ A B kid q #i #j.
+    ((((((MasterGot( A, B, kid, q ) @ #i) ∧
+         (SlaveGot( A, B, kid, q ) @ #j)) ∧
+        (#i < #j)) ∧
+       (¬(A = B))) ∧
+      (¬(∃ kid2 q2 #l. OracleLeak( kid2, q2 ) @ #l))) ∧
+     (¬(∃ kid2 k2 #o. OracleOverride( kid2, k2 ) @ #o))) ∧
+    (¬(∃ kid2 q2 #r. OracleReuse( kid2, q2 ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ A B kid q #i #j.
+  (MasterGot( A, B, kid, q ) @ #i) ∧ (SlaveGot( A, B, kid, q ) @ #j)
+ ∧
+  (#i < #j) ∧
+  (¬(A = B)) ∧
+  (∀ kid2 q2 #l. (OracleLeak( kid2, q2 ) @ #l) ⇒ ⊥) ∧
+  (∀ kid2 k2 #o. (OracleOverride( kid2, k2 ) @ #o) ⇒ ⊥) ∧
+  (∀ kid2 q2 #r. (OracleReuse( kid2, q2 ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma probe_executable:
+  exists-trace
+  "∃ sid sid2 A B kid q pkI X c Y key #i #j.
+    ((((((((P_IAccept( sid, A, B, kid, q, pkI, X, c, Y, key ) @ #i) ∧
+           (P_RAccept( sid2, B, A, kid, q, pkI, X, c, Y, key ) @ #j)) ∧
+          (¬(A = B))) ∧
+         (¬(∃ s #r. RevealKey( s ) @ #r))) ∧
+        (¬(∃ s #r. RevealKEM( s ) @ #r))) ∧
+       (¬(∃ s #r. RevealDH( s ) @ #r))) ∧
+      (¬(∃ kid2 q2 #l. OracleLeak( kid2, q2 ) @ #l))) ∧
+     (¬(∃ kid2 k2 #o. OracleOverride( kid2, k2 ) @ #o))) ∧
+    (¬(∃ kid2 q2 #r. OracleReuse( kid2, q2 ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sid sid2 A B kid q pkI X c Y key #i #j.
+  (P_IAccept( sid, A, B, kid, q, pkI, X, c, Y, key ) @ #i) ∧
+  (P_RAccept( sid2, B, A, kid, q, pkI, X, c, Y, key ) @ #j)
+ ∧
+  (¬(A = B)) ∧
+  (∀ s #r. (RevealKey( s ) @ #r) ⇒ ⊥) ∧
+  (∀ s #r. (RevealKEM( s ) @ #r) ⇒ ⊥) ∧
+  (∀ s #r. (RevealDH( s ) @ #r) ⇒ ⊥) ∧
+  (∀ kid2 q2 #l. (OracleLeak( kid2, q2 ) @ #l) ⇒ ⊥) ∧
+  (∀ kid2 k2 #o. (OracleOverride( kid2, k2 ) @ #o) ⇒ ⊥) ∧
+  (∀ kid2 q2 #r. (OracleReuse( kid2, q2 ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma multi_tenant_executable:
+  exists-trace
+  "∃ A B C D kid1 kid2 q1 q2 #i #j #k #l.
+    (((((((MasterGot( A, B, kid1, q1 ) @ #i) ∧
+          (SlaveGot( A, B, kid1, q1 ) @ #j)) ∧
+         (MasterGot( C, D, kid2, q2 ) @ #k)) ∧
+        (SlaveGot( C, D, kid2, q2 ) @ #l)) ∧
+       (¬(A = B))) ∧
+      (¬(C = D))) ∧
+     (¬(A = C))) ∧
+    (¬(B = D))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ A B C D kid1 kid2 q1 q2 #i #j #k #l.
+  (MasterGot( A, B, kid1, q1 ) @ #i) ∧
+  (SlaveGot( A, B, kid1, q1 ) @ #j) ∧
+  (MasterGot( C, D, kid2, q2 ) @ #k) ∧
+  (SlaveGot( C, D, kid2, q2 ) @ #l)
+ ∧
+  (¬(A = B)) ∧ (¬(C = D)) ∧ (¬(A = C)) ∧ (¬(B = D))"
+*/
+by sorry
+
+lemma key_id_unique:
+  all-traces
+  "∀ A B C D kid q1 q2 #i #j.
+    ((MasterGot( A, B, kid, q1 ) @ #i) ∧ (MasterGot( C, D, kid, q2 ) @ #j)) ⇒
+    (#i = #j)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ A B C D kid q1 q2 #i #j.
+  (MasterGot( A, B, kid, q1 ) @ #i) ∧ (MasterGot( C, D, kid, q2 ) @ #j)
+ ∧
+  ¬(#i = #j)"
+*/
+by sorry
+
+lemma delivery_named_slave_only:
+  all-traces
+  "∀ A B kid q #i.
+    (SlaveGot( A, B, kid, q ) @ #i) ⇒
+    (∃ q0 #j. (MasterGot( A, B, kid, q0 ) @ #j) ∧ (#j < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ A B kid q #i.
+  (SlaveGot( A, B, kid, q ) @ #i)
+ ∧
+  ∀ q0 #j. (MasterGot( A, B, kid, q0 ) @ #j) ⇒ ¬(#j < #i)"
+*/
+by sorry
+
+lemma delivery_at_most_once:
+  all-traces
+  "∀ A1 B1 A2 B2 kid q1 q2 #i #j.
+    ((SlaveGot( A1, B1, kid, q1 ) @ #i) ∧
+     (SlaveGot( A2, B2, kid, q2 ) @ #j)) ⇒
+    (#i = #j)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ A1 B1 A2 B2 kid q1 q2 #i #j.
+  (SlaveGot( A1, B1, kid, q1 ) @ #i) ∧ (SlaveGot( A2, B2, kid, q2 ) @ #j)
+ ∧
+  ¬(#i = #j)"
+*/
+by sorry
+
+lemma delivery_at_most_once_unless_reuse:
+  all-traces
+  "∀ A1 B1 A2 B2 kid q1 q2 #i #j.
+    ((SlaveGot( A1, B1, kid, q1 ) @ #i) ∧
+     (SlaveGot( A2, B2, kid, q2 ) @ #j)) ⇒
+    ((#i = #j) ∨ (∃ q #r. OracleReuse( kid, q ) @ #r))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ A1 B1 A2 B2 kid q1 q2 #i #j.
+  (SlaveGot( A1, B1, kid, q1 ) @ #i) ∧ (SlaveGot( A2, B2, kid, q2 ) @ #j)
+ ∧
+  (¬(#i = #j)) ∧ (∀ q #r. (OracleReuse( kid, q ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma delivered_key_matches:
+  all-traces
+  "∀ A B kid q #i.
+    (SlaveGot( A, B, kid, q ) @ #i) ⇒
+    (∃ #j. (MasterGot( A, B, kid, q ) @ #j) ∧ (#j < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ A B kid q #i.
+  (SlaveGot( A, B, kid, q ) @ #i)
+ ∧
+  ∀ #j. (MasterGot( A, B, kid, q ) @ #j) ⇒ ¬(#j < #i)"
+*/
+by sorry
+
+lemma delivered_key_matches_unless_override:
+  all-traces
+  "∀ A B kid q #i.
+    (SlaveGot( A, B, kid, q ) @ #i) ⇒
+    ((∃ #j. (MasterGot( A, B, kid, q ) @ #j) ∧ (#j < #i)) ∨
+     (∃ k #o. OracleOverride( kid, k ) @ #o))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ A B kid q #i.
+  (SlaveGot( A, B, kid, q ) @ #i)
+ ∧
+  (∀ #j. (MasterGot( A, B, kid, q ) @ #j) ⇒ ¬(#j < #i)) ∧
+  (∀ k #o. (OracleOverride( kid, k ) @ #o) ⇒ ⊥)"
+*/
+by sorry
+
+lemma qkd_secrecy_master:
+  all-traces
+  "∀ A B kid q #i #j.
+    ((MasterGot( A, B, kid, q ) @ #i) ∧ (K( q ) @ #j)) ⇒ (⊥)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ A B kid q #i #j. (MasterGot( A, B, kid, q ) @ #i) ∧ (K( q ) @ #j)"
+*/
+by sorry
+
+lemma qkd_secrecy_slave:
+  all-traces
+  "∀ A B kid q #i #j.
+    ((SlaveGot( A, B, kid, q ) @ #i) ∧ (K( q ) @ #j)) ⇒ (⊥)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ A B kid q #i #j. (SlaveGot( A, B, kid, q ) @ #i) ∧ (K( q ) @ #j)"
+*/
+by sorry
+
+lemma qkd_secrecy_master_unless_leak_or_override:
+  all-traces
+  "∀ A B kid q #i #j.
+    ((MasterGot( A, B, kid, q ) @ #i) ∧ (K( q ) @ #j)) ⇒
+    ((∃ kid2 #l. OracleLeak( kid2, q ) @ #l) ∨
+     (∃ kid2 #o. OracleOverride( kid2, q ) @ #o))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ A B kid q #i #j.
+  (MasterGot( A, B, kid, q ) @ #i) ∧ (K( q ) @ #j)
+ ∧
+  (∀ kid2 #l. (OracleLeak( kid2, q ) @ #l) ⇒ ⊥) ∧
+  (∀ kid2 #o. (OracleOverride( kid2, q ) @ #o) ⇒ ⊥)"
+*/
+by sorry
+
+lemma qkd_secrecy_slave_unless_leak_or_override:
+  all-traces
+  "∀ A B kid q #i #j.
+    ((SlaveGot( A, B, kid, q ) @ #i) ∧ (K( q ) @ #j)) ⇒
+    ((∃ kid2 #l. OracleLeak( kid2, q ) @ #l) ∨
+     (∃ kid2 #o. OracleOverride( kid2, q ) @ #o))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ A B kid q #i #j.
+  (SlaveGot( A, B, kid, q ) @ #i) ∧ (K( q ) @ #j)
+ ∧
+  (∀ kid2 #l. (OracleLeak( kid2, q ) @ #l) ⇒ ⊥) ∧
+  (∀ kid2 #o. (OracleOverride( kid2, q ) @ #o) ⇒ ⊥)"
+*/
+by sorry
+
+lemma probe_hybrid_secrecy:
+  all-traces
+  "∀ sid sid2 A B kid q pkI X c Y key #i #a #j.
+    (((P_IAccept( sid, A, B, kid, q, pkI, X, c, Y, key ) @ #i) ∧
+      (P_RAccept( sid2, B, A, kid, q, pkI, X, c, Y, key ) @ #a)) ∧
+     (K( key ) @ #j)) ⇒
+    (((∃ #r. RevealKey( sid ) @ #r) ∨ (∃ #r. RevealKey( sid2 ) @ #r)) ∨
+     ((((∃ kid2 #l. OracleLeak( kid2, q ) @ #l) ∨
+        (∃ kid2 #o. OracleOverride( kid2, q ) @ #o)) ∧
+       ((∃ #r. RevealKEM( sid ) @ #r) ∨ (∃ #r. RevealKEM( sid2 ) @ #r))) ∧
+      ((∃ #r. RevealDH( sid ) @ #r) ∨ (∃ #r. RevealDH( sid2 ) @ #r))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sid sid2 A B kid q pkI X c Y key #i #a #j.
+  (P_IAccept( sid, A, B, kid, q, pkI, X, c, Y, key ) @ #i) ∧
+  (P_RAccept( sid2, B, A, kid, q, pkI, X, c, Y, key ) @ #a) ∧
+  (K( key ) @ #j)
+ ∧
+  (∀ #r. (RevealKey( sid ) @ #r) ⇒ ⊥) ∧
+  (∀ #r. (RevealKey( sid2 ) @ #r) ⇒ ⊥) ∧
+  ((((∀ kid2 #l. (OracleLeak( kid2, q ) @ #l) ⇒ ⊥) ∧
+     (∀ kid2 #o. (OracleOverride( kid2, q ) @ #o) ⇒ ⊥)) ∨
+    ((∀ #r. (RevealKEM( sid ) @ #r) ⇒ ⊥) ∧
+     (∀ #r. (RevealKEM( sid2 ) @ #r) ⇒ ⊥)) ∨
+    ((∀ #r. (RevealDH( sid ) @ #r) ⇒ ⊥) ∧
+     (∀ #r. (RevealDH( sid2 ) @ #r) ⇒ ⊥))))"
+*/
+by sorry
+
+lemma probe_all_sources_compromised:
+  exists-trace
+  "∃ sid sid2 A B kid q pkI X c Y key #i #a #j.
+    ((((P_IAccept( sid, A, B, kid, q, pkI, X, c, Y, key ) @ #i) ∧
+       (P_RAccept( sid2, B, A, kid, q, pkI, X, c, Y, key ) @ #a)) ∧
+      (K( key ) @ #j)) ∧
+     (¬(∃ #r. RevealKey( sid ) @ #r))) ∧
+    (¬(∃ #r. RevealKey( sid2 ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sid sid2 A B kid q pkI X c Y key #i #a #j.
+  (P_IAccept( sid, A, B, kid, q, pkI, X, c, Y, key ) @ #i) ∧
+  (P_RAccept( sid2, B, A, kid, q, pkI, X, c, Y, key ) @ #a) ∧
+  (K( key ) @ #j)
+ ∧
+  (∀ #r. (RevealKey( sid ) @ #r) ⇒ ⊥) ∧
+  (∀ #r. (RevealKey( sid2 ) @ #r) ⇒ ⊥)"
+*/
+simplify
+solve( P_I2( sid, A, B, ek, x, kid, q ) ▶₀ #i )
+  case P_Init_Send
+  solve( P_R1( sid2, $B, $A, ~kid, pk(~ek), 'g'^~x ) ▶₀ #a )
+    case P_Resp_Recv
+    solve( GetKeyWithIDResp( ~sid, $B, $A, ~kid, ~q ) ▶₁ #a )
+      case KME_GetKeyWithIDs
+      solve( !KU( kdf(<~k, 'g'^(~x*~y), ~q, $A, $B, ~kid, pk(~ek), 'g'^~x, 
+                       aenc(~k, pk(~ek)), 'g'^~y>)
+             ) @ #vk.3 )
+        case Reveal_Key_case_1
+        by contradiction /* from formulas */
+      next
+        case Reveal_Key_case_2
+        by contradiction /* from formulas */
+      next
+        case c_kdf
+        solve( !KU( ~k ) @ #vk.19 )
+          case P_Resp_Send
+          solve( !KU( ~q ) @ #vk.23 )
+            case Oracle_Leak
+            by solve( !KU( ~ek ) @ #vk.24 )
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.5.1
+Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+Compiled at: 2026-03-07 14:22:39.174278293 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: models/oracle.spthy
+
+  processing time: 4.19s
+  
+  executable (exists-trace): analysis incomplete (1 steps)
+  probe_executable (exists-trace): analysis incomplete (1 steps)
+  multi_tenant_executable (exists-trace): analysis incomplete (1 steps)
+  key_id_unique (all-traces): analysis incomplete (1 steps)
+  delivery_named_slave_only (all-traces): analysis incomplete (1 steps)
+  delivery_at_most_once (all-traces): analysis incomplete (1 steps)
+  delivery_at_most_once_unless_reuse (all-traces): analysis incomplete (1 steps)
+  delivered_key_matches (all-traces): analysis incomplete (1 steps)
+  delivered_key_matches_unless_override (all-traces): analysis incomplete (1 steps)
+  qkd_secrecy_master (all-traces): analysis incomplete (1 steps)
+  qkd_secrecy_slave (all-traces): analysis incomplete (1 steps)
+  qkd_secrecy_master_unless_leak_or_override (all-traces): analysis incomplete (1 steps)
+  qkd_secrecy_slave_unless_leak_or_override (all-traces): analysis incomplete (1 steps)
+  probe_hybrid_secrecy (all-traces): analysis incomplete (1 steps)
+  probe_all_sources_compromised (exists-trace): falsified - no trace found (10 steps)
+
+==============================================================================

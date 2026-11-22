@@ -1,0 +1,191 @@
+/* AI-BEGIN A-023 */
+theory ETSI014_Oracle
+begin
+
+/*
+  Sanity theory for the ETSI GS QKD 014 key-delivery oracle (Step 23, sprint S1; validation VA1).
+  The oracle itself is in oracle.splib and is shared with the protocol models.
+
+  The probe below is a minimal hybrid key exchange (KEM + Diffie-Hellman + QKD key in a KDF).
+  It only exercises the oracle and the reveal rules. It is NOT one of the four published designs.
+
+  Run one setting:   tamarin-prover --prove -D=LEAK tamarin/models/oracle.spthy
+  Settings: (none) honest | -D=LEAK | -D=OVERRIDE | -D=REUSE.  Mutations: see oracle.splib and
+  tamarin/results/sanity.md.  Everything: tamarin/run_oracle.sh
+*/
+
+builtins: asymmetric-encryption, diffie-hellman
+functions: kdf/1
+
+/* The probe's session key: KEM secret, DH secret, QKD key and the transcript in one KDF call. */
+#ifdef MUT_NO_QKD_IN_KDF
+macros: probeKey(k, dh, q, A, B, kid, pkI, X, c, Y) = kdf(<k, dh, A, B, kid, pkI, X, c, Y>)
+#else
+macros: probeKey(k, dh, q, A, B, kid, pkI, X, c, Y) = kdf(<k, dh, q, A, B, kid, pkI, X, c, Y>)
+#endif
+
+#include "oracle.splib"
+
+/* ---- Probe: initiator A is the master SAE, responder B the slave SAE -----------------------
+   Transcript: A, B, kid, KEM public key, DH share X, KEM ciphertext c, DH share Y.            */
+rule P_Init:
+  [ Fr(~sid), Fr(~ek), Fr(~x) ]
+--[ P_Start(~sid, $A, $B) ]->
+  [ GetKeyReq(~sid, $A, $B), P_I1(~sid, $A, $B, ~ek, ~x) ]
+
+rule P_Init_Send:
+  [ P_I1(sid, A, B, ek, x), GetKeyResp(sid, A, B, kid, q) ]
+-->
+  [ P_I2(sid, A, B, ek, x, kid, q), !KEMSecret(sid, ek), !DHSecret(sid, x)
+  , Out(<A, B, kid, pk(ek), 'g'^x>) ]
+
+rule P_Resp_Recv:
+  [ Fr(~sid), In(<A, B, kid, pkI, X>) ]
+-->
+  [ GetKeyWithIDReq(~sid, B, A, kid), P_R1(~sid, B, A, kid, pkI, X) ]
+
+rule P_Resp_Send:
+  let c = aenc(~k, pkI)
+      Y = 'g'^~y
+      key = probeKey(~k, X^~y, q, A, B, kid, pkI, X, c, Y)
+  in
+  [ P_R1(sid, B, A, kid, pkI, X), GetKeyWithIDResp(sid, B, A, kid, q), Fr(~k), Fr(~y) ]
+--[ P_RAccept(sid, B, A, kid, q, pkI, X, c, Y, key) ]->
+  [ !KEMSecret(sid, ~k), !DHSecret(sid, ~y), !SessKey(sid, key), Out(<c, Y>) ]
+
+rule P_Init_Finish:
+  let pkI = pk(ek)
+      X = 'g'^x
+      c = aenc(k, pkI)
+      key = probeKey(k, Y^x, q, A, B, kid, pkI, X, c, Y)
+  in
+  [ P_I2(sid, A, B, ek, x, kid, q), In(<c, Y>) ]
+--[ P_IAccept(sid, A, B, kid, q, pkI, X, c, Y, key) ]->
+  [ !SessKey(sid, key) ]
+
+/* ---- Executability ----------------------------------------------------------------------- */
+
+/* The oracle can deliver a key from a master to a different, named slave, with no attacker power. */
+lemma executable:
+  exists-trace
+  "Ex A B kid q #i #j.
+      MasterGot(A, B, kid, q) @ #i & SlaveGot(A, B, kid, q) @ #j & #i < #j & not (A = B)
+    & not (Ex kid2 q2 #l. OracleLeak(kid2, q2) @ #l)
+    & not (Ex kid2 k2 #o. OracleOverride(kid2, k2) @ #o)
+    & not (Ex kid2 q2 #r. OracleReuse(kid2, q2) @ #r)"
+
+/* The probe completes with both sides holding the same key, with no reveal and no attacker power. */
+lemma probe_executable:
+  exists-trace
+  "Ex sid sid2 A B kid q pkI X c Y key #i #j.
+      P_IAccept(sid, A, B, kid, q, pkI, X, c, Y, key) @ #i
+    & P_RAccept(sid2, B, A, kid, q, pkI, X, c, Y, key) @ #j & not (A = B)
+    & not (Ex s #r. RevealKey(s) @ #r) & not (Ex s #r. RevealKEM(s) @ #r)
+    & not (Ex s #r. RevealDH(s) @ #r)
+    & not (Ex kid2 q2 #l. OracleLeak(kid2, q2) @ #l)
+    & not (Ex kid2 k2 #o. OracleOverride(kid2, k2) @ #o)
+    & not (Ex kid2 q2 #r. OracleReuse(kid2, q2) @ #r)"
+
+/* Several SAE pairs share the KME: two different pairs each get and deliver their own key. */
+lemma multi_tenant_executable:
+  exists-trace
+  "Ex A B C D kid1 kid2 q1 q2 #i #j #k #l.
+      MasterGot(A, B, kid1, q1) @ #i & SlaveGot(A, B, kid1, q1) @ #j
+    & MasterGot(C, D, kid2, q2) @ #k & SlaveGot(C, D, kid2, q2) @ #l
+    & not (A = B) & not (C = D) & not (A = C) & not (B = D)"
+
+/* ---- Delivery ------------------------------------------------------------------------------ */
+
+/* Key IDs are unique (ETSI 6.3: UUID): no two Get key answers carry the same key ID. */
+lemma key_id_unique:
+  "All A B C D kid q1 q2 #i #j.
+      MasterGot(A, B, kid, q1) @ #i & MasterGot(C, D, kid, q2) @ #j ==> #i = #j"
+
+/* Only the slave named in Get key, for the master that called it, receives the key. */
+lemma delivery_named_slave_only:
+  "All A B kid q #i. SlaveGot(A, B, kid, q) @ #i
+   ==> Ex q0 #j. MasterGot(A, B, kid, q0) @ #j & #j < #i"
+
+/* One-time delivery: a key ID is delivered to a slave at most once. Fails exactly under REUSE. */
+lemma delivery_at_most_once:
+  "All A1 B1 A2 B2 kid q1 q2 #i #j.
+      SlaveGot(A1, B1, kid, q1) @ #i & SlaveGot(A2, B2, kid, q2) @ #j
+   ==> #i = #j"
+
+/* ... and nothing but the reuse power breaks it. */
+lemma delivery_at_most_once_unless_reuse:
+  "All A1 B1 A2 B2 kid q1 q2 #i #j.
+      SlaveGot(A1, B1, kid, q1) @ #i & SlaveGot(A2, B2, kid, q2) @ #j
+   ==> #i = #j | (Ex q #r. OracleReuse(kid, q) @ #r)"
+
+/* The slave gets the key the master got for that key ID. Fails exactly under OVERRIDE. */
+lemma delivered_key_matches:
+  "All A B kid q #i. SlaveGot(A, B, kid, q) @ #i
+   ==> Ex #j. MasterGot(A, B, kid, q) @ #j & #j < #i"
+
+lemma delivered_key_matches_unless_override:
+  "All A B kid q #i. SlaveGot(A, B, kid, q) @ #i
+   ==> (Ex #j. MasterGot(A, B, kid, q) @ #j & #j < #i) | (Ex k #o. OracleOverride(kid, k) @ #o)"
+
+/* ---- Secrecy of the QKD key ---------------------------------------------------------------- */
+
+/* Strict: a delivered key stays secret. Fails exactly under LEAK and OVERRIDE. */
+lemma qkd_secrecy_master:
+  "All A B kid q #i #j. MasterGot(A, B, kid, q) @ #i & K(q) @ #j ==> F"
+
+lemma qkd_secrecy_slave:
+  "All A B kid q #i #j. SlaveGot(A, B, kid, q) @ #i & K(q) @ #j ==> F"
+
+/* ... and only a leak of that key (under any key ID) or an attacker-chosen key breaks it. */
+lemma qkd_secrecy_master_unless_leak_or_override:
+  "All A B kid q #i #j. MasterGot(A, B, kid, q) @ #i & K(q) @ #j
+   ==> (Ex kid2 #l. OracleLeak(kid2, q) @ #l) | (Ex kid2 #o. OracleOverride(kid2, q) @ #o)"
+
+lemma qkd_secrecy_slave_unless_leak_or_override:
+  "All A B kid q #i #j. SlaveGot(A, B, kid, q) @ #i & K(q) @ #j
+   ==> (Ex kid2 #l. OracleLeak(kid2, q) @ #l) | (Ex kid2 #o. OracleOverride(kid2, q) @ #o)"
+
+/* ---- Every attacker rule can fire (no dead rule hides a power) ------------------------------ */
+#ifdef OVERRIDE
+/* Override while pending: the master keeps a KME key, the slave gets an attacker key. */
+lemma override_pending_usable:
+  exists-trace
+  "Ex A B kid q k #i #j #o.
+      MasterGot(A, B, kid, q) @ #i & SlaveGot(A, B, kid, k) @ #j & OracleOverride(kid, k) @ #o
+    & not (q = k) & not (Ex #p. OracleOverride(kid, q) @ #p)"
+#endif
+
+#ifdef REUSE
+/* Reuse at issue: one key handed out under two key IDs. */
+lemma reuse_issue_usable:
+  exists-trace
+  "Ex A B C D kid1 kid2 q #i #j. MasterGot(A, B, kid1, q) @ #i & MasterGot(C, D, kid2, q) @ #j
+    & not (kid1 = kid2)"
+#endif
+
+/* ---- Reveal rules and the hybrid guarantee, on the probe ------------------------------------ */
+
+/* For an initiator session with a matching responder session, the key stays secret unless one of
+   the two session keys was revealed, or all three sources were compromised: the QKD key (leaked or
+   chosen by the attacker), the KEM secret (either side) and the DH secret (either side).      */
+lemma probe_hybrid_secrecy:
+  "All sid sid2 A B kid q pkI X c Y key #i #a #j.
+      P_IAccept(sid, A, B, kid, q, pkI, X, c, Y, key) @ #i
+    & P_RAccept(sid2, B, A, kid, q, pkI, X, c, Y, key) @ #a & K(key) @ #j
+   ==> (Ex #r. RevealKey(sid) @ #r) | (Ex #r. RevealKey(sid2) @ #r)
+     | ( ((Ex kid2 #l. OracleLeak(kid2, q) @ #l) | (Ex kid2 #o. OracleOverride(kid2, q) @ #o))
+       & ((Ex #r. RevealKEM(sid) @ #r) | (Ex #r. RevealKEM(sid2) @ #r))
+       & ((Ex #r. RevealDH(sid) @ #r) | (Ex #r. RevealDH(sid2) @ #r)) )"
+
+/* The reveal rules give real power: with all three sources compromised the attacker learns a matched
+   session key without revealing it. Expected: found under LEAK and OVERRIDE, not found under honest
+   and REUSE (there the QKD key cannot be compromised).                                         */
+lemma probe_all_sources_compromised:
+  exists-trace
+  "Ex sid sid2 A B kid q pkI X c Y key #i #a #j.
+      P_IAccept(sid, A, B, kid, q, pkI, X, c, Y, key) @ #i
+    & P_RAccept(sid2, B, A, kid, q, pkI, X, c, Y, key) @ #a & K(key) @ #j
+    & not (Ex #r. RevealKey(sid) @ #r) & not (Ex #r. RevealKey(sid2) @ #r)"
+
+end
+/* AI-END A-023 */

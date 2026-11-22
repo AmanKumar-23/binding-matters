@@ -1,0 +1,160 @@
+/* AI-BEGIN A-023 */
+/*
+  ETSI GS QKD 014 key-delivery oracle for Tamarin 1.12 (Step 23, sprint S1).
+  Shared by every protocol model:   #include "oracle.splib"   (path relative to the including file)
+
+  Sources: ETSI GS QKD 014 V1.1.1 (2019-02), clauses 4, 5.1, 5.3, 5.4, 6.3; Hovelmanns, Planken,
+  Schaffner, Verschoor, "QKD Oracles for Authenticated Key Exchange" (ePrint 2025/1671), Section 4.1
+  and Fig. 6. Differences: tamarin/results/oracle-mismatch.md.
+
+  Interface for protocol rules. The SAE-KME channel is authentic and confidential (assumption A3,
+  ETSI 5.1: mutual TLS), so requests and answers are linear facts, never network messages.
+    master SAE A asks for one key for slave SAE B ............ GetKeyReq(sid, A, B)
+      answer .................................................. GetKeyResp(sid, A, B, kid, q)
+    slave SAE B asks for key kid issued to master A .......... GetKeyWithIDReq(sid, B, A, kid)
+      answer .................................................. GetKeyWithIDResp(sid, B, A, kid, q)
+  A request the KME refuses (unknown or deleted key ID, wrong slave, wrong master) gets no answer,
+  so that session stops: this stands for the 400 and 401 errors of ETSI 5.4.
+  Any SAE may be master or slave, and any number of SAE pairs share the one KME (multi-tenancy).
+
+  Reveal interface: a protocol rule that holds a KEM secret, a Diffie-Hellman secret or a session
+  key emits !KEMSecret(sid, s), !DHSecret(sid, x) or !SessKey(sid, k); the rules at the end let the
+  attacker reveal them (RevealKEM, RevealDH, RevealKey).
+
+  Actions: MasterGot(A, B, kid, q), SlaveGot(A, B, kid, q), and one per attacker power:
+  OracleLeak(kid, q), OracleOverride(kid, k), OracleReuse(kid, q).
+
+  Oracle settings (pick at most one):  (none) honest  |  -D=LEAK  |  -D=OVERRIDE  |  -D=REUSE
+  Mutations for the sanity table (only with tamarin/models/oracle.spthy, never in results):
+  MUT_SWAPPED_PAIR, MUT_NO_DELETE, MUT_ANY_SLAVE, MUT_NO_MASTER_CHECK, MUT_WRONG_KEY, MUT_CHANNEL,
+  MUT_DUP_KID, MUT_DEAD_REVEAL (and MUT_NO_QKD_IN_KDF in oracle.spthy).
+*/
+
+/* ---- Get key (ETSI 5.3) ------------------------------------------------------------------
+   A fresh key and a fresh key ID (UUID, ETSI 6.3). The key ID becomes public at once: protocols
+   send it in clear and Hovelmanns et al. use a predictable counter. The KME keeps the key pending
+   for the named slave (linear fact) and keeps a log of what it issued (used only by the attacker
+   rules, never by honest delivery). !KMEFresh marks keys the KME generated itself.            */
+#ifdef MUT_CHANNEL
+rule KME_GetKey:                             /* mutation: the SAE-KME channel is not confidential */
+  [ GetKeyReq(sid, A, B), Fr(~kid), Fr(~q) ]
+--[ MasterGot(A, B, ~kid, ~q) ]->
+  [ GetKeyResp(sid, A, B, ~kid, ~q), KMEPending(A, B, ~kid, ~q, 'honest'), !KMELog(A, B, ~kid, ~q)
+  , !KMEFresh(~q), Out(~kid), Out(~q) ]
+#else
+rule KME_GetKey:
+  [ GetKeyReq(sid, A, B), Fr(~kid), Fr(~q) ]
+--[ MasterGot(A, B, ~kid, ~q) ]->
+  [ GetKeyResp(sid, A, B, ~kid, ~q), KMEPending(A, B, ~kid, ~q, 'honest'), !KMELog(A, B, ~kid, ~q)
+  , !KMEFresh(~q), Out(~kid) ]
+#endif
+
+#ifdef MUT_DUP_KID
+rule KME_GetKey_DupKID:                      /* mutation: the KME issues a key ID it already used */
+  [ GetKeyReq(sid, A, B), !KMELog(A0, B0, kid, q0), Fr(~q) ]
+--[ MasterGot(A, B, kid, ~q) ]->
+  [ GetKeyResp(sid, A, B, kid, ~q), KMEPending(A, B, kid, ~q, 'honest'), !KMELog(A, B, kid, ~q)
+  , !KMEFresh(~q) ]
+#endif
+
+/* ---- Get key with key IDs (ETSI 5.4) -------------------------------------------------------
+   Only the slave named in Get key may fetch (ETSI 5.4: otherwise 401), for the master it names
+   (as in Hovelmanns et al. Fig. 6, lines 19-21, and our emulator). Consuming the linear
+   KMEPending fact delivers the key once and deletes it (ETSI 5.4 post-condition).             */
+#ifdef MUT_SWAPPED_PAIR
+rule KME_GetKeyWithIDs:                      /* mutation: the KME looks the pair up the wrong way round */
+  [ GetKeyWithIDReq(sid, B, A, kid), KMEPending(B, A, kid, q, st) ]
+--[ SlaveGot(A, B, kid, q) ]->
+  [ GetKeyWithIDResp(sid, B, A, kid, q) ]
+#endif
+#ifdef MUT_NO_DELETE
+rule KME_GetKeyWithIDs:                      /* mutation: the key is not deleted after delivery */
+  [ GetKeyWithIDReq(sid, B, A, kid), KMEPending(A, B, kid, q, st) ]
+--[ SlaveGot(A, B, kid, q) ]->
+  [ GetKeyWithIDResp(sid, B, A, kid, q), KMEPending(A, B, kid, q, st) ]
+#endif
+#ifdef MUT_ANY_SLAVE
+rule KME_GetKeyWithIDs:                      /* mutation: any SAE C may fetch a key issued for slave B */
+  [ GetKeyWithIDReq(sid, C, A, kid), KMEPending(A, B, kid, q, st) ]
+--[ SlaveGot(A, C, kid, q) ]->
+  [ GetKeyWithIDResp(sid, C, A, kid, q) ]
+#endif
+#ifdef MUT_NO_MASTER_CHECK
+rule KME_GetKeyWithIDs:                      /* mutation: the KME ignores the master ID the slave names */
+  [ GetKeyWithIDReq(sid, B, A2, kid), KMEPending(A, B, kid, q, st) ]
+--[ SlaveGot(A2, B, kid, q) ]->
+  [ GetKeyWithIDResp(sid, B, A2, kid, q) ]
+#endif
+#ifdef MUT_WRONG_KEY
+rule KME_GetKeyWithIDs:                      /* mutation: the slave gets a different key from the master's */
+  [ GetKeyWithIDReq(sid, B, A, kid), KMEPending(A, B, kid, q, st), Fr(~q2) ]
+--[ SlaveGot(A, B, kid, ~q2) ]->
+  [ GetKeyWithIDResp(sid, B, A, kid, ~q2) ]
+#endif
+#ifdef MUT_SWAPPED_PAIR | MUT_NO_DELETE | MUT_ANY_SLAVE | MUT_NO_MASTER_CHECK | MUT_WRONG_KEY
+/* (one of the mutated delivery rules above replaces the honest one) */
+#else
+rule KME_GetKeyWithIDs:
+  [ GetKeyWithIDReq(sid, B, A, kid), KMEPending(A, B, kid, q, st) ]
+--[ SlaveGot(A, B, kid, q) ]->
+  [ GetKeyWithIDResp(sid, B, A, kid, q) ]
+#endif
+
+/* ---- Attacker powers (assumption A4), each with its own action fact ------------------------ */
+#ifdef LEAK
+/* Leak (Hovelmanns et al. QKD-LEAK): the attacker learns a key of its choice. It reads the log,
+   so it also works after delivery; in a trace the attacker can always leak before it lets the
+   slave fetch, so this is the same power as leaking while the key is pending.                */
+rule Oracle_Leak:
+  [ !KMELog(A, B, kid, q) ] --[ OracleLeak(kid, q) ]-> [ Out(q) ]
+#endif
+
+#ifdef OVERRIDE
+/* Override at issue (QKD-OVERRIDE before QKD-GET-KEY): the master gets the attacker's key k and
+   the slave will get the attacker's key k2 (k2 = k gives the same key to both).               */
+rule Oracle_Override_Issue:
+  [ GetKeyReq(sid, A, B), Fr(~kid), In(k), In(k2) ]
+--[ MasterGot(A, B, ~kid, k), OracleOverride(~kid, k), OracleOverride(~kid, k2) ]->
+  [ GetKeyResp(sid, A, B, ~kid, k), KMEPending(A, B, ~kid, k2, 'override'), !KMELog(A, B, ~kid, k)
+  , Out(~kid) ]
+
+/* Override while pending (QKD-OVERRIDE after QKD-GET-KEY): the slave will get the attacker's key.
+   Only an honest pending key can be overridden, so the rule cannot loop.                       */
+rule Oracle_Override_Pending:
+  [ KMEPending(A, B, kid, q, 'honest'), In(k) ]
+--[ OracleOverride(kid, k) ]->
+  [ KMEPending(A, B, kid, k, 'override') ]
+#endif
+
+#ifdef REUSE
+/* Reuse at the slave side: the KME delivers a key again although ETSI 5.4 says it is deleted
+   (ETSI TS 104 146 forbids using a key ID twice). Reads the log, not the pending fact.        */
+rule Oracle_Reuse_Deliver:
+  [ GetKeyWithIDReq(sid, B, A, kid), !KMELog(A, B, kid, q) ]
+--[ SlaveGot(A, B, kid, q), OracleReuse(kid, q) ]->
+  [ GetKeyWithIDResp(sid, B, A, kid, q) ]
+
+/* Reuse at the master side: the KME hands out a key it generated before, under a new key ID and
+   possibly to another SAE pair. Reads !KMEFresh, which only KME_GetKey creates, so no loop.    */
+rule Oracle_Reuse_Issue:
+  [ GetKeyReq(sid, A, B), !KMEFresh(q), Fr(~kid) ]
+--[ MasterGot(A, B, ~kid, q), OracleReuse(~kid, q) ]->
+  [ GetKeyResp(sid, A, B, ~kid, q), KMEPending(A, B, ~kid, q, 'reuse'), !KMELog(A, B, ~kid, q)
+  , Out(~kid) ]
+#endif
+
+/* ---- Reveal rules for P1 (hybrid secrecy) and P5 (dependent keys) -------------------------- */
+#ifdef MUT_DEAD_REVEAL
+rule Reveal_KEM:                             /* mutation: the reveal gives the attacker nothing useful */
+  [ !KEMSecret(sid, s), Fr(~junk) ] --[ RevealKEM(sid) ]-> [ Out(~junk) ]
+#else
+rule Reveal_KEM:
+  [ !KEMSecret(sid, s) ] --[ RevealKEM(sid) ]-> [ Out(s) ]
+#endif
+
+rule Reveal_DH:
+  [ !DHSecret(sid, x) ] --[ RevealDH(sid) ]-> [ Out(x) ]
+
+rule Reveal_Key:
+  [ !SessKey(sid, k) ] --[ RevealKey(sid) ]-> [ Out(k) ]
+/* AI-END A-023 */
