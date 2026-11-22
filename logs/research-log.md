@@ -133,3 +133,8 @@ Never edit an old entry; add a dated correction instead.
 - Results: at 0 ms the baseline took 0.189 ms and the unbound hybrid 1.122 ms (both within 0.6% of 21 Nov); key confirmation +1.66% (90% interval +1.34 to +1.98%); binding +0.27% (−0.05 to +0.61%) at 0 ms and −0.03% at 10 ms; a nominal 10 ms gave about 13.6 ms per key-server call; the baseline took 0.74 ms in the 10 ms block
 - Note: `results/` now comes from this run. The analysis ran in the cloud check with the pinned versions (`results/source.json` records where); `python -m analysis.analyze data/raw/bench_20261122-140412.csv` reproduces it on the Mac
 - Next: a pre-registered 0 ms equivalence run (bound vs unbound, three sessions) once the published designs exist; decide the H4 interval method (bootstrap or rank-based) before E1; have the harness record the key server's /stats per sub-block
+
+## 2026-11-22 (Sun) · Claude session · Step 18 (toy Tamarin model)
+- Done: walkthrough and review of the toy model (A-020). All four variants already prove on the M2 with Tamarin 1.12.0 in 0.5–4.4 s, and all well-formedness checks pass
+- Finding: the XOR secrecy attack Tamarin finds is not the Fig. 5 attack. The initiator accepts any ciphertext for its public key, so the attacker can play the responder and needs only one reveal. The Fig. 5 replay (VA2) needs an authenticated responder or an equivalent assumption, checked against Hövelmanns et al. Also: key confirmation is modelled one way only, and there is no one-time-delivery sanity lemma yet
+- Next: open the XOR trace in interactive mode; Step 19 (November report)

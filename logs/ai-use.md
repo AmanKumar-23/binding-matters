@@ -194,3 +194,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written
 - Where: `analysis/analyze.py` (A-019 markers), `analysis/notes/01-preliminary.md` (A-019), `results/`, `RESULTS.md` · commit `step-17`
 - Counted: yes, as code (about 110 lines) and as report text (about 600 words in the note)
+
+### A-020 · 2026-11-22 · Step 18 (toy Tamarin model walkthrough) · Claude Opus 5.5 (claude.ai)
+- Type: explanation and review only (no code, no report text)
+- Prompt: Step 18 prompt sent with empty model and output blocks
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: plain-language walkthrough of every rule and lemma in `tamarin/fig5_keyid.spthy`; checklist review (fresh values, linear and persistent facts, actions, restrictions, executability, well-formedness); reading of the XOR and agreement traces; remedies for non-termination; 8 findings
+- Kept: nothing copied into the repo
+- Where: chat only · commit `step-18`
+- Counted: no (teaching)
