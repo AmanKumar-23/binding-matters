@@ -1,0 +1,28 @@
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory ETSI014_Oracle] Theory loaded
+[Theory ETSI014_Oracle] Theory translated
+[Theory ETSI014_Oracle] Derivation checks started
+[Theory ETSI014_Oracle] Derivation checks ended
+[Theory ETSI014_Oracle] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+        2.29 real         3.36 user         0.33 sys
+           143245312  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               12883  page reclaims
+                  32  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  25  voluntary context switches
+               47300  involuntary context switches
+         33438447155  instructions retired
+         10961356901  cycles elapsed
+           123159176  peak memory footprint

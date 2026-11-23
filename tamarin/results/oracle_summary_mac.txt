@@ -1,0 +1,90 @@
+Oracle sanity check, 2026-11-23 17:20 UTC, Darwin arm64
+tamarin-prover 1.12.0; maude 3.5.1
+== honest: 2 s, peak memory 131 MB; tamarin-prover --prove models/oracle.spthy
+== LEAK: 3 s, peak memory 154 MB; tamarin-prover --prove -D=LEAK models/oracle.spthy
+== OVERRIDE: 5 s, peak memory 198 MB; tamarin-prover --prove -D=OVERRIDE models/oracle.spthy
+== REUSE: 7 s, peak memory 205 MB; tamarin-prover --prove -D=REUSE models/oracle.spthy
+== M1_SWAPPED_PAIR: 2 s, peak memory 98 MB; tamarin-prover --prove=executable -D=MUT_SWAPPED_PAIR models/oracle.spthy
+== M2_NO_DELETE: 2 s, peak memory 99 MB; tamarin-prover --prove=delivery_at_most_once -D=MUT_NO_DELETE models/oracle.spthy
+== M3_ANY_SLAVE: 2 s, peak memory 96 MB; tamarin-prover --prove=delivery_named_slave_only -D=MUT_ANY_SLAVE models/oracle.spthy
+== M4_WRONG_KEY: 1 s, peak memory 97 MB; tamarin-prover --prove=delivered_key_matches -D=MUT_WRONG_KEY models/oracle.spthy
+== M5_CHANNEL: 2 s, peak memory 99 MB; tamarin-prover --prove=qkd_secrecy_master -D=MUT_CHANNEL models/oracle.spthy
+== M6_NO_QKD_IN_KDF: 2 s, peak memory 137 MB; tamarin-prover --prove=probe_hybrid_secrecy -D=MUT_NO_QKD_IN_KDF models/oracle.spthy
+== M7_DEAD_REVEAL: 2 s, peak memory 97 MB; tamarin-prover --prove=probe_all_sources_compromised -D=LEAK -D=MUT_DEAD_REVEAL models/oracle.spthy
+== M8_DUP_KID: 2 s, peak memory 104 MB; tamarin-prover --prove=key_id_unique -D=MUT_DUP_KID models/oracle.spthy
+== M9_NO_MASTER_CHECK: 2 s, peak memory 102 MB; tamarin-prover --prove=delivery_named_slave_only -D=MUT_NO_MASTER_CHECK models/oracle.spthy
+
+Verdicts against the expected table:
+  honest              executable                                    verified (6 steps)                            OK
+  honest              probe_executable                              verified (10 steps)                           OK
+  honest              multi_tenant_executable                       verified (10 steps)                           OK
+  honest              key_id_unique                                 verified (2 steps)                            OK
+  honest              delivery_named_slave_only                     verified (4 steps)                            OK
+  honest              delivery_at_most_once                         verified (12 steps)                           OK
+  honest              delivery_at_most_once_unless_reuse            verified (12 steps)                           OK
+  honest              delivered_key_matches                         verified (4 steps)                            OK
+  honest              delivered_key_matches_unless_override         verified (4 steps)                            OK
+  honest              qkd_secrecy_master                            verified (3 steps)                            OK
+  honest              qkd_secrecy_slave                             verified (4 steps)                            OK
+  honest              qkd_secrecy_master_unless_leak_or_override    verified (3 steps)                            OK
+  honest              qkd_secrecy_slave_unless_leak_or_override     verified (4 steps)                            OK
+  honest              probe_hybrid_secrecy                          verified (29 steps)                           OK
+  honest              probe_all_sources_compromised                 falsified - no trace found (10 steps)         OK
+  LEAK                executable                                    verified (6 steps)                            OK
+  LEAK                probe_executable                              verified (10 steps)                           OK
+  LEAK                multi_tenant_executable                       verified (10 steps)                           OK
+  LEAK                key_id_unique                                 verified (2 steps)                            OK
+  LEAK                delivery_named_slave_only                     verified (4 steps)                            OK
+  LEAK                delivery_at_most_once                         verified (12 steps)                           OK
+  LEAK                delivery_at_most_once_unless_reuse            verified (12 steps)                           OK
+  LEAK                delivered_key_matches                         verified (4 steps)                            OK
+  LEAK                delivered_key_matches_unless_override         verified (4 steps)                            OK
+  LEAK                qkd_secrecy_master                            falsified - found trace (4 steps)             OK
+  LEAK                qkd_secrecy_slave                             falsified - found trace (6 steps)             OK
+  LEAK                qkd_secrecy_master_unless_leak_or_override    verified (4 steps)                            OK
+  LEAK                qkd_secrecy_slave_unless_leak_or_override     verified (5 steps)                            OK
+  LEAK                probe_hybrid_secrecy                          verified (48 steps)                           OK
+  LEAK                probe_all_sources_compromised                 verified (16 steps)                           OK
+  OVERRIDE            executable                                    verified (6 steps)                            OK
+  OVERRIDE            probe_executable                              verified (10 steps)                           OK
+  OVERRIDE            multi_tenant_executable                       verified (10 steps)                           OK
+  OVERRIDE            key_id_unique                                 verified (16 steps)                           OK
+  OVERRIDE            delivery_named_slave_only                     verified (6 steps)                            OK
+  OVERRIDE            delivery_at_most_once                         verified (24 steps)                           OK
+  OVERRIDE            delivery_at_most_once_unless_reuse            verified (24 steps)                           OK
+  OVERRIDE            delivered_key_matches                         falsified - found trace (5 steps)             OK
+  OVERRIDE            delivered_key_matches_unless_override         verified (6 steps)                            OK
+  OVERRIDE            qkd_secrecy_master                            falsified - found trace (4 steps)             OK
+  OVERRIDE            qkd_secrecy_slave                             falsified - found trace (5 steps)             OK
+  OVERRIDE            qkd_secrecy_master_unless_leak_or_override    verified (5 steps)                            OK
+  OVERRIDE            qkd_secrecy_slave_unless_leak_or_override     verified (6 steps)                            OK
+  OVERRIDE            override_pending_usable                       verified (8 steps)                            OK
+  OVERRIDE            probe_hybrid_secrecy                          verified (63 steps)                           OK
+  OVERRIDE            probe_all_sources_compromised                 verified (15 steps)                           OK
+  REUSE               executable                                    verified (8 steps)                            OK
+  REUSE               probe_executable                              verified (10 steps)                           OK
+  REUSE               multi_tenant_executable                       verified (14 steps)                           OK
+  REUSE               key_id_unique                                 verified (18 steps)                           OK
+  REUSE               delivery_named_slave_only                     verified (10 steps)                           OK
+  REUSE               delivery_at_most_once                         falsified - found trace (10 steps)            OK
+  REUSE               delivery_at_most_once_unless_reuse            verified (22 steps)                           OK
+  REUSE               delivered_key_matches                         verified (10 steps)                           OK
+  REUSE               delivered_key_matches_unless_override         verified (10 steps)                           OK
+  REUSE               qkd_secrecy_master                            verified (7 steps)                            OK
+  REUSE               qkd_secrecy_slave                             verified (10 steps)                           OK
+  REUSE               qkd_secrecy_master_unless_leak_or_override    verified (7 steps)                            OK
+  REUSE               qkd_secrecy_slave_unless_leak_or_override     verified (10 steps)                           OK
+  REUSE               reuse_issue_usable                            verified (7 steps)                            OK
+  REUSE               probe_hybrid_secrecy                          verified (89 steps)                           OK
+  REUSE               probe_all_sources_compromised                 falsified - no trace found (30 steps)         OK
+  M1_SWAPPED_PAIR     executable                                    falsified - no trace found (5 steps)          OK
+  M2_NO_DELETE        delivery_at_most_once                         falsified - found trace (9 steps)             OK
+  M3_ANY_SLAVE        delivery_named_slave_only                     falsified - found trace (5 steps)             OK
+  M4_WRONG_KEY        delivered_key_matches                         falsified - found trace (5 steps)             OK
+  M5_CHANNEL          qkd_secrecy_master                            falsified - found trace (4 steps)             OK
+  M6_NO_QKD_IN_KDF    probe_hybrid_secrecy                          falsified - found trace (16 steps)            OK
+  M7_DEAD_REVEAL      probe_all_sources_compromised                 falsified - no trace found (10 steps)         OK
+  M8_DUP_KID          key_id_unique                                 falsified - found trace (8 steps)             OK
+  M9_NO_MASTER_CHECK  delivery_named_slave_only                     falsified - found trace (5 steps)             OK
+
+RESULT: all 71 verdicts as expected

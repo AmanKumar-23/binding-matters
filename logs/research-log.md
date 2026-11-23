@@ -165,3 +165,7 @@ Never edit an old entry; add a dated correction instead.
 - Finding: ETSI GS QKD 014 clause 5.4 requires only the slave check (the master ID is in the URL but its check is not stated). The model, the emulator and Hövelmanns et al. check both; a KME that ignores the master is mutation M9
 - Finding: ETSI TS 104 146 V1.1.1 (clause 6.5) fetches several keys per Get key and says each key ID shall be used and queried only once
 - Next: rerun on the Mac (`bash tamarin/run_oracle.sh`); S2 (Fig. 5 replay on the oracle)
+
+## 2026-11-23 (Mon) · ~22:50 run by me; committed by Claude · S1 done-when on the M2
+- Done: `bash tamarin/run_oracle.sh` on the M2 (Tamarin 1.12.0, Maude 3.5.1): all 71 verdicts as expected, with the same verdicts and step counts as the cloud run; 13 runs in 34 s, at most 205 MB; no well-formedness warnings (`tamarin/results/oracle_summary_mac.txt`, `tamarin/results/oracle-mac/`). Every sanity lemma holds and fails under its mutation
+- Next: S2 (Fig. 5 replay on the oracle)
