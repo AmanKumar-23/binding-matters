@@ -1,0 +1,4 @@
+part,cells,hours,overhead_s_per_cell
+main: 4 designs x 2 refills x 30 replicates,240,4.041666666666667,0.625
+fault cell: 4 designs x 10 replicates,40,0.6736111111111112,0.625
+fault cell: 4 designs x 30 replicates,120,2.0208333333333335,0.625

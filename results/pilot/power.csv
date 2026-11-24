@@ -1,0 +1,5 @@
+config,n,joint_power_zero_shift,joint_power_pilot_shift,lowest_cell_pass_rate
+"busy-wait 0 ms, re-warm 0",1000,1.0,1.0,1.0
+"busy-wait 0 ms, re-warm 50",1000,1.0,0.951,1.0
+"busy-wait 1 ms, re-warm 0",1000,1.0,1.0,1.0
+"busy-wait 1 ms, re-warm 50",1000,1.0,0.956,1.0

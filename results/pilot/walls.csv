@@ -1,0 +1,15 @@
+step,wall_s
+"E1 pilot: 0 ms, busy-wait 0 ms, re-warm 0",44
+"E1 pilot: 0 ms, busy-wait 1 ms, re-warm 0",45
+"E1 pilot: 0 ms, busy-wait 0 ms, re-warm 50",45
+"E1 pilot: 0 ms, busy-wait 1 ms, re-warm 50",46
+"E1 pilot: 10 ms, busy-wait 1 ms, re-warm 0",99
+"E1 pilot: 10 ms, busy-wait 0 ms, re-warm 50",113
+"E1 pilot: 10 ms, busy-wait 1 ms, re-warm 50",110
+"E1 pilot: 10 ms, busy-wait 0 ms, re-warm 0",98
+"E1 pilot: 50 ms, busy-wait 0 ms, re-warm 50",307
+"E1 pilot: 50 ms, busy-wait 1 ms, re-warm 50",310
+"E1 pilot: 50 ms, busy-wait 0 ms, re-warm 0",270
+"E1 pilot: 50 ms, busy-wait 1 ms, re-warm 0",273
+E2 pilot: 10 and 1 kbit/s,485
+"E2 fault cell: 10 kbit/s, 5% injected failures",242

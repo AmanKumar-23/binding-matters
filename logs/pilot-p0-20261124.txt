@@ -1,0 +1,62 @@
+Pilot P0, 2026-11-24 13:17:53, git 9bb576d
+Now drawing from 'AC Power'
+ lowpowermode         0
+== E1 pilot: 0 ms, busy-wait 0 ms, re-warm 0 (started 13:17:54)
+wrote data/raw/pilot-p0/bench_20261124-131754.csv
+   wall time 44 s
+== E1 pilot: 0 ms, busy-wait 1 ms, re-warm 0 (started 13:18:38)
+wrote data/raw/pilot-p0/bench_20261124-131838.csv
+   wall time 45 s
+== E1 pilot: 0 ms, busy-wait 0 ms, re-warm 50 (started 13:19:23)
+wrote data/raw/pilot-p0/bench_20261124-131923.csv
+   wall time 45 s
+== E1 pilot: 0 ms, busy-wait 1 ms, re-warm 50 (started 13:20:08)
+wrote data/raw/pilot-p0/bench_20261124-132008.csv
+   wall time 46 s
+== E1 pilot: 10 ms, busy-wait 1 ms, re-warm 0 (started 13:20:54)
+wrote data/raw/pilot-p0/bench_20261124-132054.csv
+   wall time 99 s
+== E1 pilot: 10 ms, busy-wait 0 ms, re-warm 50 (started 13:22:33)
+wrote data/raw/pilot-p0/bench_20261124-132233.csv
+   wall time 113 s
+== E1 pilot: 10 ms, busy-wait 1 ms, re-warm 50 (started 13:24:26)
+wrote data/raw/pilot-p0/bench_20261124-132426.csv
+   wall time 110 s
+== E1 pilot: 10 ms, busy-wait 0 ms, re-warm 0 (started 13:26:16)
+wrote data/raw/pilot-p0/bench_20261124-132616.csv
+   wall time 98 s
+== E1 pilot: 50 ms, busy-wait 0 ms, re-warm 50 (started 13:27:54)
+wrote data/raw/pilot-p0/bench_20261124-132754.csv
+   wall time 307 s
+== E1 pilot: 50 ms, busy-wait 1 ms, re-warm 50 (started 13:33:01)
+wrote data/raw/pilot-p0/bench_20261124-133301.csv
+   wall time 310 s
+== E1 pilot: 50 ms, busy-wait 0 ms, re-warm 0 (started 13:38:11)
+wrote data/raw/pilot-p0/bench_20261124-133811.csv
+   wall time 270 s
+== E1 pilot: 50 ms, busy-wait 1 ms, re-warm 0 (started 13:42:41)
+wrote data/raw/pilot-p0/bench_20261124-134242.csv
+   wall time 273 s
+== E2 pilot: 10 and 1 kbit/s (started 13:47:14)
+E2 replicate 1/1: ch_on at 10000 bit/s, 73695 handshakes, 2343 in QKD mode
+E2 replicate 1/1: ch_on at 1000 bit/s, 74635 handshakes, 234 in QKD mode
+E2 replicate 1/1: muckle_pp_off at 1000 bit/s, 78583 handshakes, 234 in QKD mode
+E2 replicate 1/1: muckle_sharp_off at 10000 bit/s, 65588 handshakes, 2343 in QKD mode
+E2 replicate 1/1: hovelmanns_on at 1000 bit/s, 78762 handshakes, 117 in QKD mode
+E2 replicate 1/1: hovelmanns_on at 10000 bit/s, 77472 handshakes, 1171 in QKD mode
+E2 replicate 1/1: muckle_pp_off at 10000 bit/s, 76863 handshakes, 2343 in QKD mode
+E2 replicate 1/1: muckle_sharp_off at 1000 bit/s, 65242 handshakes, 234 in QKD mode
+wrote data/raw/pilot-p0/e2_20261124-134714.csv
+wrote data/raw/pilot-p0/e2_20261124-134714_events.csv
+wrote data/raw/pilot-p0/e2_20261124-134714_replicates.csv
+   wall time 485 s
+== E2 fault cell: 10 kbit/s, 5% injected failures (started 13:55:19)
+E2 replicate 1/1: hovelmanns_on at 10000 bit/s, 77550 handshakes, 1112 in QKD mode
+E2 replicate 1/1: ch_on at 10000 bit/s, 72975 handshakes, 2231 in QKD mode
+E2 replicate 1/1: muckle_pp_off at 10000 bit/s, 76967 handshakes, 2205 in QKD mode
+E2 replicate 1/1: muckle_sharp_off at 10000 bit/s, 64150 handshakes, 2216 in QKD mode
+wrote data/raw/pilot-p0/e2_20261124-135519.csv
+wrote data/raw/pilot-p0/e2_20261124-135519_events.csv
+wrote data/raw/pilot-p0/e2_20261124-135519_replicates.csv
+   wall time 242 s
+Pilot P0 finished 2026-11-24 13:59:21

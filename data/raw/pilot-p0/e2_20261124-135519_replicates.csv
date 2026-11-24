@@ -1,0 +1,5 @@
+run_tag,protocol,design,binding,refill_bps,replicate,seed,handshakes,qkd_mode,pq_mode,failed,elapsed_ns,bits_delivered,pending_bits_end,refused_calls,refusal_runs,thermal_start,thermal_end
+20261124-135519,hovelmanns_on,hovelmanns,on,10000.0,0,2026,77550,1112,76379,59,60000361625,599552,30208,72517,1172,0,0
+20261124-135519,ch_on,clermont_henrich,on,10000.0,0,2026,72975,2231,70632,112,60000609875,599808,28672,66991,2344,0,0
+20261124-135519,muckle_pp_off,muckle_pp,off,10000.0,0,2026,76967,2205,74624,138,60000174292,599808,35328,70816,2344,0,0
+20261124-135519,muckle_sharp_off,muckle_sharp,off,10000.0,0,2026,64150,2216,61807,127,60000389417,599808,32512,58611,2344,0,0

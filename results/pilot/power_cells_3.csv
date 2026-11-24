@@ -1,0 +1,13 @@
+latency_ms,design,pass_rate,config
+0.0,clermont_henrich,1.0,"busy-wait 1 ms, re-warm 50"
+0.0,hovelmanns,1.0,"busy-wait 1 ms, re-warm 50"
+0.0,muckle_pp,1.0,"busy-wait 1 ms, re-warm 50"
+0.0,muckle_sharp,1.0,"busy-wait 1 ms, re-warm 50"
+10.0,clermont_henrich,1.0,"busy-wait 1 ms, re-warm 50"
+10.0,hovelmanns,1.0,"busy-wait 1 ms, re-warm 50"
+10.0,muckle_pp,1.0,"busy-wait 1 ms, re-warm 50"
+10.0,muckle_sharp,1.0,"busy-wait 1 ms, re-warm 50"
+50.0,clermont_henrich,1.0,"busy-wait 1 ms, re-warm 50"
+50.0,hovelmanns,1.0,"busy-wait 1 ms, re-warm 50"
+50.0,muckle_pp,1.0,"busy-wait 1 ms, re-warm 50"
+50.0,muckle_sharp,1.0,"busy-wait 1 ms, re-warm 50"
