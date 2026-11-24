@@ -190,3 +190,8 @@ Never edit an old entry; add a dated correction instead.
 - Finding: in Muckle#, Fig. 1 and Table 2 disagree on labels l6–l8, RATS comes from dAHS, and the responder's encapsulation names pk_R where pk_I is meant. Followed as printed except the last
 - Finding: Clermont & Henrich's Go code is public (GitLab, Section 5) but Claude's workspace cannot reach it, so there is no test vector yet; Muckle#, Muckle++ and Hövelmanns et al. publish no code
 - Next: run `bash scripts/s3_check.sh` on the Mac; S4 (pilot and pre-registration)
+
+## 2026-11-24 (Tue) · ~12:55 run by me; committed by Claude · S3 done-when on the M2
+- Done: `bash scripts/s3_check.sh` on the M2: 158 tests passed and 1 skipped (the Clermont & Henrich test-vector placeholder) in 10.2 s (`logs/pytest-s3-20261124.txt`). Smoke run of the E1 matrix at 0 ms: 1,800 runs, every one completed with equal keys, and in every row the parts add up to the latency (`logs/smoke-s3-20261124.txt`; the CSV stays in `data/smoke/`, not in git). Medians: baseline 0.19 ms; the eight design cells 1.21–1.36 ms, of which about 0.91 ms is the two key-server calls. Binding on against off: +0.2 to +0.4 % (difference of medians, 200 runs per cell; not the H4 test)
+- S3 done-when met: all Step 29 checks pass for the four designs on the Mac. Pushed: origin/main at 6fb725a
+- Next: S4 (pilot P0 and pre-registration)

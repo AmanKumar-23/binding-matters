@@ -1,0 +1,19 @@
+bench_20261124-125458.csv: 1800 runs, git 6fb725a, key-server latency ['0.0'] ms
+protocol          runs   ok same   median   median parts, us (fetch kem dh kdf mac aead other)       bytes  flights qkd_bits
+baseline           200  200  200  0.193 ms       0    56   113    15     0     0     9     2344    2      0
+muckle_sharp_off   200  200  200  1.357 ms     911   135   113    82     5    24    84     7200    6    256
+muckle_sharp_on    200  200  200  1.362 ms     912   135   113    83     5    24    85     7200    6    256
+muckle_pp_off      200  200  200  1.209 ms     912    60   113    65    10     0    46     2510    2    256
+muckle_pp_on       200  200  200  1.211 ms     912    60   113    65    10     0    48     2510    2    256
+hovelmanns_off     200  200  200  1.226 ms     913   129   113     8    17     0    45     4594    2    512
+hovelmanns_on      200  200  200  1.231 ms     916   129   112     8    17     0    47     4594    2    512
+ch_off             200  200  200  1.245 ms     913   128   113    17    18     0    54     4660    4    256
+ch_on              200  200  200  1.248 ms     914   128   113    17    18     0    56     4660    4    256
+
+Binding on against off (difference of medians; a first look, not the H4 test):
+  muckle_sharp     +0.35 %
+  muckle_pp        +0.18 %
+  hovelmanns       +0.42 %
+  ch               +0.25 %
+
+SMOKE OK: every run finished, both sides agreed, parts add up
