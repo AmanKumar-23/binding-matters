@@ -257,3 +257,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written; the pilot data in `data/raw/pilot-p0/` are my own run on the M2
 - Where: the files above (marked AI-BEGIN/END A-026 or `<!-- A-026 -->`) · commits `sprint-s4` (db47a21, 9bb576d, 05ed921) and the pre-registration commit
 - Counted: yes, as code (about 880 lines of Python and shell) and as report text (about 1,550 words in the pre-registration)
+
+### A-027 · 2026-11-24 · Sprints S6 (E1 session 1) and S7 (E2): checks and H5 analysis · Claude Opus 5.5 (claude.ai)
+- Type: review (data checks) + code (session check) + text (deviation, log entries); the runs are mine
+- Prompt: my "completed E1 AND E2" after running `scripts/e1_session.sh 1` and `scripts/e2_run.sh`
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `analysis/e1_check.py` (pre-registered run conditions and data quality of one session, without the H4 test); `results/e1-session1-check.txt`; the pre-registered H5 analysis run on E2 (`results/h5_summary.txt`, `h5_tests.csv`, `h5_replicates.csv`); deviation 1 in `logs/preregistration.md` (fault cell on battery power); research-log entries, including the finding that H5's differences come from handshake speed and key size
+- Kept: all as written
+- Where: the files above (marked AI-BEGIN/END A-027 or `<!-- A-027 -->`) · commits `e1-session-1` (db972e6) and `e2` (2851c8a)
+- Counted: yes, as code (about 50 lines) and as report text (about 450 words)
