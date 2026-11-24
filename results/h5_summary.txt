@@ -1,0 +1,46 @@
+E2 replicates per cell (medians across replicates):
+                                        replicates  success  fallback  recovery_ms  events  wasted_bits  unaccounted_max
+fault_cell refill_bps design                                                                                            
+False      1000.0     clermont_henrich          30 0.003136    0.9969         1.22     234            0                0
+                      hovelmanns                30 0.001504    0.9985        1.223     117            0                0
+                      muckle_pp                 30 0.002983     0.997        1.388     234            0                0
+                      muckle_sharp              30 0.003584    0.9964        1.633     234            0                0
+           10000.0    clermont_henrich          30  0.03221    0.9678        1.215    2343            0                0
+                      hovelmanns                30  0.01527    0.9847        1.214    1171            0                0
+                      muckle_pp                 30  0.03049    0.9695        1.385    2343            0                0
+                      muckle_sharp              30  0.03663    0.9634        1.618    2343            0                0
+True       10000.0    clermont_henrich          10  0.03029    0.9681        1.254    2343    3.174e+04                0
+                      hovelmanns                10  0.01434    0.9849        1.247    1171    3.226e+04                0
+                      muckle_pp                 10  0.02886    0.9697        1.405    2343    2.918e+04                0
+                      muckle_sharp              10   0.0346    0.9637        1.655    2343    2.829e+04                0
+
+Tests (main cells only):
+ refill_bps       metric           test                             pair  statistic         p    p_holm    effect   effect_name  reject
+       1000 success_rate Kruskal-Wallis                              all      110.6 8.147e-24       NaN    0.9294     epsilon^2    True
+       1000 success_rate Mann-Whitney U   clermont_henrich vs hovelmanns        900 3.018e-11 1.811e-10         1 Cliff's delta    True
+       1000 success_rate Mann-Whitney U    clermont_henrich vs muckle_pp        880 2.154e-10 2.154e-10    0.9556 Cliff's delta    True
+       1000 success_rate Mann-Whitney U clermont_henrich vs muckle_sharp          0  3.02e-11 1.811e-10        -1 Cliff's delta    True
+       1000 success_rate Mann-Whitney U          hovelmanns vs muckle_pp          0 3.018e-11 1.811e-10        -1 Cliff's delta    True
+       1000 success_rate Mann-Whitney U       hovelmanns vs muckle_sharp          0 3.018e-11 1.811e-10        -1 Cliff's delta    True
+       1000 success_rate Mann-Whitney U        muckle_pp vs muckle_sharp          0  3.02e-11 1.811e-10        -1 Cliff's delta    True
+       1000  recovery_ms Kruskal-Wallis                              all      100.4 1.266e-21       NaN    0.8438     epsilon^2    True
+       1000  recovery_ms Mann-Whitney U   clermont_henrich vs hovelmanns        447    0.9705    0.9705 -0.006667 Cliff's delta   False
+       1000  recovery_ms Mann-Whitney U    clermont_henrich vs muckle_pp          0  3.02e-11 1.812e-10        -1 Cliff's delta    True
+       1000  recovery_ms Mann-Whitney U clermont_henrich vs muckle_sharp          0  3.02e-11 1.812e-10        -1 Cliff's delta    True
+       1000  recovery_ms Mann-Whitney U          hovelmanns vs muckle_pp          0  3.02e-11 1.812e-10        -1 Cliff's delta    True
+       1000  recovery_ms Mann-Whitney U       hovelmanns vs muckle_sharp          0  3.02e-11 1.812e-10        -1 Cliff's delta    True
+       1000  recovery_ms Mann-Whitney U        muckle_pp vs muckle_sharp          0  3.02e-11 1.812e-10        -1 Cliff's delta    True
+      1e+04 success_rate Kruskal-Wallis                              all      111.5 5.164e-24       NaN    0.9372     epsilon^2    True
+      1e+04 success_rate Mann-Whitney U   clermont_henrich vs hovelmanns        900  3.02e-11 1.811e-10         1 Cliff's delta    True
+      1e+04 success_rate Mann-Whitney U    clermont_henrich vs muckle_pp        899 3.338e-11 1.811e-10    0.9978 Cliff's delta    True
+      1e+04 success_rate Mann-Whitney U clermont_henrich vs muckle_sharp          0 3.018e-11 1.811e-10        -1 Cliff's delta    True
+      1e+04 success_rate Mann-Whitney U          hovelmanns vs muckle_pp          0  3.02e-11 1.811e-10        -1 Cliff's delta    True
+      1e+04 success_rate Mann-Whitney U       hovelmanns vs muckle_sharp          0 3.018e-11 1.811e-10        -1 Cliff's delta    True
+      1e+04 success_rate Mann-Whitney U        muckle_pp vs muckle_sharp          0 3.018e-11 1.811e-10        -1 Cliff's delta    True
+      1e+04  recovery_ms Kruskal-Wallis                              all      100.4 1.258e-21       NaN    0.8439     epsilon^2    True
+      1e+04  recovery_ms Mann-Whitney U   clermont_henrich vs hovelmanns        434    0.8187    0.8187  -0.03556 Cliff's delta   False
+      1e+04  recovery_ms Mann-Whitney U    clermont_henrich vs muckle_pp          0  3.02e-11 1.812e-10        -1 Cliff's delta    True
+      1e+04  recovery_ms Mann-Whitney U clermont_henrich vs muckle_sharp          0  3.02e-11 1.812e-10        -1 Cliff's delta    True
+      1e+04  recovery_ms Mann-Whitney U          hovelmanns vs muckle_pp          0  3.02e-11 1.812e-10        -1 Cliff's delta    True
+      1e+04  recovery_ms Mann-Whitney U       hovelmanns vs muckle_sharp          0  3.02e-11 1.812e-10        -1 Cliff's delta    True
+      1e+04  recovery_ms Mann-Whitney U        muckle_pp vs muckle_sharp          0  3.02e-11 1.812e-10        -1 Cliff's delta    True

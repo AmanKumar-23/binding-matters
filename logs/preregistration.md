@@ -112,5 +112,5 @@ One pilot block (10 ms, re-warm, 13:22–13:24) ran about 10% slower with three 
 
 ## 6. Deviations
 
-None yet.
+1. 24 Nov 2026, E2. The main run started on AC power at 16:21. The fault cell's environment file (20:23) shows battery power, so the charger was disconnected at some point in between. Low Power Mode stayed off and the thermal level was 0 throughout. Section 3 sets no power rule for E2, but Section 2's conditions were meant for every run. The handshake rate per replicate shows no step at any point: the fault cell's rates match the main cells' within 1%. Between replicates 11 and 25 (about 17:50–19:50) some cells ran up to 5% fewer handshakes, most likely because of other activity on the Mac. Cells are shuffled within each replicate, so this affected all designs alike. Nothing is rerun. <!-- A-027 -->
 <!-- AI-END A-026 -->

@@ -1,0 +1,29 @@
+refill_bps,metric,test,pair,statistic,p,p_holm,effect,effect_name,reject
+1000.0,success_rate,Kruskal-Wallis,all,110.60093502188245,8.147161703553818e-24,,0.9294196220326256,epsilon^2,True
+1000.0,success_rate,Mann-Whitney U,clermont_henrich vs hovelmanns,900.0,3.0179667984904466e-11,1.810780079094268e-10,1.0,Cliff's delta,True
+1000.0,success_rate,Mann-Whitney U,clermont_henrich vs muckle_pp,880.0,2.154399276691175e-10,2.154399276691175e-10,0.9555555555555555,Cliff's delta,True
+1000.0,success_rate,Mann-Whitney U,clermont_henrich vs muckle_sharp,0.0,3.019859359162157e-11,1.810780079094268e-10,-1.0,Cliff's delta,True
+1000.0,success_rate,Mann-Whitney U,hovelmanns vs muckle_pp,0.0,3.0179667984904466e-11,1.810780079094268e-10,-1.0,Cliff's delta,True
+1000.0,success_rate,Mann-Whitney U,hovelmanns vs muckle_sharp,0.0,3.0179667984904466e-11,1.810780079094268e-10,-1.0,Cliff's delta,True
+1000.0,success_rate,Mann-Whitney U,muckle_pp vs muckle_sharp,0.0,3.019859359162157e-11,1.810780079094268e-10,-1.0,Cliff's delta,True
+1000.0,recovery_ms,Kruskal-Wallis,all,100.41371900826442,1.2663004858914267e-21,,0.8438127647753313,epsilon^2,True
+1000.0,recovery_ms,Mann-Whitney U,clermont_henrich vs hovelmanns,447.0,0.9705160513002812,0.9705160513002812,-0.00666666666666671,Cliff's delta,False
+1000.0,recovery_ms,Mann-Whitney U,clermont_henrich vs muckle_pp,0.0,3.019859359162157e-11,1.8119156154972944e-10,-1.0,Cliff's delta,True
+1000.0,recovery_ms,Mann-Whitney U,clermont_henrich vs muckle_sharp,0.0,3.019859359162157e-11,1.8119156154972944e-10,-1.0,Cliff's delta,True
+1000.0,recovery_ms,Mann-Whitney U,hovelmanns vs muckle_pp,0.0,3.019859359162157e-11,1.8119156154972944e-10,-1.0,Cliff's delta,True
+1000.0,recovery_ms,Mann-Whitney U,hovelmanns vs muckle_sharp,0.0,3.019859359162157e-11,1.8119156154972944e-10,-1.0,Cliff's delta,True
+1000.0,recovery_ms,Mann-Whitney U,muckle_pp vs muckle_sharp,0.0,3.019859359162157e-11,1.8119156154972944e-10,-1.0,Cliff's delta,True
+10000.0,success_rate,Kruskal-Wallis,all,111.52110350638989,5.163710214883155e-24,,0.9371521303057974,epsilon^2,True
+10000.0,success_rate,Mann-Whitney U,clermont_henrich vs hovelmanns,900.0,3.019859359162157e-11,1.810780079094268e-10,1.0,Cliff's delta,True
+10000.0,success_rate,Mann-Whitney U,clermont_henrich vs muckle_pp,899.0,3.3383888204288e-11,1.810780079094268e-10,0.9977777777777779,Cliff's delta,True
+10000.0,success_rate,Mann-Whitney U,clermont_henrich vs muckle_sharp,0.0,3.0179667984904466e-11,1.810780079094268e-10,-1.0,Cliff's delta,True
+10000.0,success_rate,Mann-Whitney U,hovelmanns vs muckle_pp,0.0,3.019859359162157e-11,1.810780079094268e-10,-1.0,Cliff's delta,True
+10000.0,success_rate,Mann-Whitney U,hovelmanns vs muckle_sharp,0.0,3.0179667984904466e-11,1.810780079094268e-10,-1.0,Cliff's delta,True
+10000.0,success_rate,Mann-Whitney U,muckle_pp vs muckle_sharp,0.0,3.0179667984904466e-11,1.810780079094268e-10,-1.0,Cliff's delta,True
+10000.0,recovery_ms,Kruskal-Wallis,all,100.42732782369143,1.257796885242294e-21,,0.8439271245688356,epsilon^2,True
+10000.0,recovery_ms,Mann-Whitney U,clermont_henrich vs hovelmanns,434.0,0.8187456534765797,0.8187456534765797,-0.03555555555555556,Cliff's delta,False
+10000.0,recovery_ms,Mann-Whitney U,clermont_henrich vs muckle_pp,0.0,3.019859359162157e-11,1.8119156154972944e-10,-1.0,Cliff's delta,True
+10000.0,recovery_ms,Mann-Whitney U,clermont_henrich vs muckle_sharp,0.0,3.019859359162157e-11,1.8119156154972944e-10,-1.0,Cliff's delta,True
+10000.0,recovery_ms,Mann-Whitney U,hovelmanns vs muckle_pp,0.0,3.019859359162157e-11,1.8119156154972944e-10,-1.0,Cliff's delta,True
+10000.0,recovery_ms,Mann-Whitney U,hovelmanns vs muckle_sharp,0.0,3.019859359162157e-11,1.8119156154972944e-10,-1.0,Cliff's delta,True
+10000.0,recovery_ms,Mann-Whitney U,muckle_pp vs muckle_sharp,0.0,3.019859359162157e-11,1.8119156154972944e-10,-1.0,Cliff's delta,True
