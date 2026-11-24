@@ -1,0 +1,325 @@
+=================== nomac_2p__dependent_key_alice
+trace_Hovelmanns_Fig5_Replay_SL2-AS0-CL0-A1-C1-NB_dependent_key_alice-A_2-KME_GetKeyWithIDs-B_2_case_1-B_2-A_1-coerce-Reveal_Key-B_2-d_xor_case_1-Xor-A_1-A_1-coerce-Reveal_Key-A_3-d_xor_case_2-Xor-A_1-coerce-Reveal_Key-B_2-Xor-B_2-B_2-A_1-B_2-B_2-A_1
+  AE4 = aenc(~ra,pk(~sk.1))
+  AE3 = aenc(~rb,pk(~sk))
+  AE5 = aenc(~re,pk(~ske))
+  AE2 = aenc(~ra.1,pk(~sk.1))
+  AE1 = aenc(~rb.1,pk(~sk))
+  AE6 = aenc(~re.1,pk(~ske.1))
+  KD1 = kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pk(~ske)))))
+  KD2 = kdf(pair(kemkey(~rb.1,pk(~sk)),pair(kemkey(~ra.1,pk(~sk.1)),kemkey(~re.1,pk(~ske.1)))))
+  KE4 = kemkey(~ra,pk(~sk.1))
+  KE2 = kemkey(~rb,pk(~sk))
+  KE5 = kemkey(~re,pk(~ske))
+  KE3 = kemkey(~ra.1,pk(~sk.1))
+  KE1 = kemkey(~rb.1,pk(~sk))
+  KE6 = kemkey(~re.1,pk(~ske.1))
+  PK1 = pk(~ske.1)
+  XO1 = Xor(~q.1,kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pk(~ske))))))
+  XO2 = Xor(~q.1,kdf(pair(kemkey(~rb.1,pk(~sk)),pair(kemkey(~ra.1,pk(~sk.1)),kemkey(~re.1,pk(~ske.1))))))
+ 1. Register
+      act Register( 'Alice' )
+      out !Ltk( 'Alice', ~sk.1 )
+      out !Pk( 'Alice', pk(~sk.1) )
+      out Out( pk(~sk.1) )
+ 2. Register
+      act Register( 'Bob' )
+      out !Ltk( 'Bob', ~sk )
+      out !Pk( 'Bob', pk(~sk) )
+      out Out( pk(~sk) )
+ 3. A_1
+      act A_Start( ~sid, 'Alice', 'Bob' )
+      out Out( <aenc(~rb, pk(~sk)), pk(~ske)> )
+ 4. A_1
+      act A_Start( ~sid.3, 'Alice', 'Bob' )
+      out Out( <aenc(~rb.1, pk(~sk)), pk(~ske.1)> )
+ 5. B_1
+      in  In( <aenc(~rb, pk(~sk)), pk(~ske)> )
+      act B_Start( ~sid.2, 'Bob', 'Alice' )
+      out GetKeyReq( ~sid.2, 'Bob', 'Alice' )
+ 6. B_1
+      in  In( <aenc(~rb.1, pk(~sk)), pk(~ske.1)> )
+      act B_Start( ~sid.1, 'Bob', 'Alice' )
+      out GetKeyReq( ~sid.1, 'Bob', 'Alice' )
+ 7. KME_GetKey
+      in  GetKeyReq( ~sid.2, 'Bob', 'Alice' )
+      act MasterGot( 'Bob', 'Alice', ~kid.1, ~q.1 )
+      out GetKeyResp( ~sid.2, 'Bob', 'Alice', ~kid.1, ~q.1 )
+      out KMEPending( 'Bob', 'Alice', ~kid.1, ~q.1, 'honest' )
+      out !KMELog( 'Bob', 'Alice', ~kid.1, ~q.1 )
+      out !KMEFresh( ~q.1 )
+      out Out( ~kid.1 )
+ 8. KME_GetKey
+      in  GetKeyReq( ~sid.1, 'Bob', 'Alice' )
+      act MasterGot( 'Bob', 'Alice', ~kid, ~q )
+      out GetKeyResp( ~sid.1, 'Bob', 'Alice', ~kid, ~q )
+      out KMEPending( 'Bob', 'Alice', ~kid, ~q, 'honest' )
+      out !KMELog( 'Bob', 'Alice', ~kid, ~q )
+      out !KMEFresh( ~q )
+      out Out( ~kid )
+ 9. B_2
+      in  GetKeyResp( ~sid.2, 'Bob', 'Alice', ~kid.1, ~q.1 )
+      act B_Accept( ~sid.2, 'Bob', 'Alice', <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid.1>, (~q.1 XOR  kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>) ))
+      out !SessKey( ~sid.2, (~q.1 XOR  kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>) ))
+      out Out( <aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid.1> )
+10. B_2
+      in  GetKeyResp( ~sid.1, 'Bob', 'Alice', ~kid, ~q )
+      act B_Accept( ~sid.1, 'Bob', 'Alice', <aenc(~rb.1, pk(~sk)), pk(~ske.1), aenc(~ra.1, pk(~sk.1)), aenc(~re.1, pk(~ske.1)), ~kid>, (~q XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+      out !SessKey( ~sid.1, (~q XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+      out Out( <aenc(~ra.1, pk(~sk.1)), aenc(~re.1, pk(~ske.1)), ~kid> )
+11. Reveal_Key
+      in  !SessKey( ~sid.2, (~q.1 XOR  kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>) ))
+      act RevealKey( ~sid.2 )
+      out Out( (~q.1 XOR  kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>) ))
+12. Reveal_Key
+      in  !SessKey( ~sid.1, (~q XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+      act RevealKey( ~sid.1 )
+      out Out( (~q XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+13. A_2
+      in  In( <aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid> )
+      out GetKeyWithIDReq( ~sid, 'Alice', 'Bob', ~kid )
+14. A_2
+      in  In( <aenc(~ra.1, pk(~sk.1)), aenc(~re.1, pk(~ske.1)), ~kid.1> )
+      out GetKeyWithIDReq( ~sid.3, 'Alice', 'Bob', ~kid.1 )
+15. KME_GetKeyWithIDs
+      in  GetKeyWithIDReq( ~sid, 'Alice', 'Bob', ~kid )
+      in  KMEPending( 'Bob', 'Alice', ~kid, ~q, 'honest' )
+      act SlaveGot( 'Bob', 'Alice', ~kid, ~q )
+      out GetKeyWithIDResp( ~sid, 'Alice', 'Bob', ~kid, ~q )
+16. KME_GetKeyWithIDs
+      in  GetKeyWithIDReq( ~sid.3, 'Alice', 'Bob', ~kid.1 )
+      in  KMEPending( 'Bob', 'Alice', ~kid.1, ~q.1, 'honest' )
+      act SlaveGot( 'Bob', 'Alice', ~kid.1, ~q.1 )
+      out GetKeyWithIDResp( ~sid.3, 'Alice', 'Bob', ~kid.1, ~q.1 )
+17. A_3
+      in  GetKeyWithIDResp( ~sid, 'Alice', 'Bob', ~kid, ~q )
+      act A_Accept( ~sid, 'Alice', 'Bob', <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, (~q XOR  kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>) ))
+      out !SessKey( ~sid, (~q XOR  kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>) ))
+18. A_3
+      in  GetKeyWithIDResp( ~sid.3, 'Alice', 'Bob', ~kid.1, ~q.1 )
+      act A_Accept( ~sid.3, 'Alice', 'Bob', <aenc(~rb.1, pk(~sk)), pk(~ske.1), aenc(~ra.1, pk(~sk.1)), aenc(~re.1, pk(~ske.1)), ~kid.1>, (~q.1 XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+      out !SessKey( ~sid.3, (~q.1 XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+19. Reveal_Key
+      in  !SessKey( ~sid.3, (~q.1 XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+      act RevealKey( ~sid.3 )
+      out Out( (~q.1 XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+
+=================== nomac__fig5_attack_trace
+trace_Hovelmanns_Fig5_Replay_SL2-AS0-CL0-A1-C1-NB_fig5_attack_trace-A_2-KME_GetKeyWithIDs-A_2-KME_GetKeyWithIDs-B_1-KME_GetKey-B_1-KME_GetKey-A_3-B_2-B_2-coerce-Reveal_Key-B_2-d_xor_case_1-Xor-coerce-Reveal_Key-A_3-d_xor_case_2-Xor-B_2-B_2-B_2-B_2-A_1-B_2-B_2-A_1-A_1-A_1-coerce-Reveal_Key-B_2-Xor
+  AE4 = aenc(~ra,pk(~sk.1))
+  AE3 = aenc(~rb,pk(~sk))
+  AE5 = aenc(~re,pk(~ske))
+  AE2 = aenc(~ra.1,pk(~sk.1))
+  AE1 = aenc(~rb.1,pk(~sk))
+  AE6 = aenc(~re.1,pk(~ske.1))
+  KD1 = kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pk(~ske)))))
+  KD2 = kdf(pair(kemkey(~rb.1,pk(~sk)),pair(kemkey(~ra.1,pk(~sk.1)),kemkey(~re.1,pk(~ske.1)))))
+  KE4 = kemkey(~ra,pk(~sk.1))
+  KE2 = kemkey(~rb,pk(~sk))
+  KE5 = kemkey(~re,pk(~ske))
+  KE3 = kemkey(~ra.1,pk(~sk.1))
+  KE1 = kemkey(~rb.1,pk(~sk))
+  KE6 = kemkey(~re.1,pk(~ske.1))
+  PK1 = pk(~ske.1)
+  XO1 = Xor(~q.1,kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pk(~ske))))))
+  XO2 = Xor(~q.1,kdf(pair(kemkey(~rb.1,pk(~sk)),pair(kemkey(~ra.1,pk(~sk.1)),kemkey(~re.1,pk(~ske.1))))))
+ 1. Register
+      act Register( $A )
+      out !Ltk( $A, ~sk.1 )
+      out !Pk( $A, pk(~sk.1) )
+      out Out( pk(~sk.1) )
+ 2. Register
+      act Register( $B )
+      out !Ltk( $B, ~sk )
+      out !Pk( $B, pk(~sk) )
+      out Out( pk(~sk) )
+ 3. A_1
+      act A_Start( ~sid, $A, $B )
+      out Out( <aenc(~rb, pk(~sk)), pk(~ske)> )
+ 4. A_1
+      act A_Start( ~sid.1, $A, $B )
+      out Out( <aenc(~rb.1, pk(~sk)), pk(~ske.1)> )
+ 5. B_1
+      in  In( <aenc(~rb, pk(~sk)), pk(~ske)> )
+      act B_Start( ~sid.2, $B, $A )
+      out GetKeyReq( ~sid.2, $B, $A )
+ 6. B_1
+      in  In( <aenc(~rb.1, pk(~sk)), pk(~ske.1)> )
+      act B_Start( ~sid.3, $B, $A )
+      out GetKeyReq( ~sid.3, $B, $A )
+ 7. KME_GetKey
+      in  GetKeyReq( ~sid.2, $B, $A )
+      act MasterGot( $B, $A, ~kid.1, ~q.1 )
+      out GetKeyResp( ~sid.2, $B, $A, ~kid.1, ~q.1 )
+      out KMEPending( $B, $A, ~kid.1, ~q.1, 'honest' )
+      out !KMELog( $B, $A, ~kid.1, ~q.1 )
+      out !KMEFresh( ~q.1 )
+      out Out( ~kid.1 )
+ 8. KME_GetKey
+      in  GetKeyReq( ~sid.3, $B, $A )
+      act MasterGot( $B, $A, ~kid, ~q )
+      out GetKeyResp( ~sid.3, $B, $A, ~kid, ~q )
+      out KMEPending( $B, $A, ~kid, ~q, 'honest' )
+      out !KMELog( $B, $A, ~kid, ~q )
+      out !KMEFresh( ~q )
+      out Out( ~kid )
+ 9. B_2
+      in  GetKeyResp( ~sid.2, $B, $A, ~kid.1, ~q.1 )
+      act B_Accept( ~sid.2, $B, $A, <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid.1>, (~q.1 XOR  kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>) ))
+      out !SessKey( ~sid.2, (~q.1 XOR  kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>) ))
+      out Out( <aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid.1> )
+10. B_2
+      in  GetKeyResp( ~sid.3, $B, $A, ~kid, ~q )
+      act B_Accept( ~sid.3, $B, $A, <aenc(~rb.1, pk(~sk)), pk(~ske.1), aenc(~ra.1, pk(~sk.1)), aenc(~re.1, pk(~ske.1)), ~kid>, (~q XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+      out !SessKey( ~sid.3, (~q XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+      out Out( <aenc(~ra.1, pk(~sk.1)), aenc(~re.1, pk(~ske.1)), ~kid> )
+11. Reveal_Key
+      in  !SessKey( ~sid.2, (~q.1 XOR  kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>) ))
+      act RevealKey( ~sid.2 )
+      out Out( (~q.1 XOR  kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>) ))
+12. Reveal_Key
+      in  !SessKey( ~sid.3, (~q XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+      act RevealKey( ~sid.3 )
+      out Out( (~q XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+13. A_2
+      in  In( <aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid> )
+      out GetKeyWithIDReq( ~sid, $A, $B, ~kid )
+14. A_2
+      in  In( <aenc(~ra.1, pk(~sk.1)), aenc(~re.1, pk(~ske.1)), ~kid.1> )
+      out GetKeyWithIDReq( ~sid.1, $A, $B, ~kid.1 )
+15. KME_GetKeyWithIDs
+      in  GetKeyWithIDReq( ~sid, $A, $B, ~kid )
+      in  KMEPending( $B, $A, ~kid, ~q, 'honest' )
+      act SlaveGot( $B, $A, ~kid, ~q )
+      out GetKeyWithIDResp( ~sid, $A, $B, ~kid, ~q )
+16. KME_GetKeyWithIDs
+      in  GetKeyWithIDReq( ~sid.1, $A, $B, ~kid.1 )
+      in  KMEPending( $B, $A, ~kid.1, ~q.1, 'honest' )
+      act SlaveGot( $B, $A, ~kid.1, ~q.1 )
+      out GetKeyWithIDResp( ~sid.1, $A, $B, ~kid.1, ~q.1 )
+17. A_3
+      in  GetKeyWithIDResp( ~sid, $A, $B, ~kid, ~q )
+      act A_Accept( ~sid, $A, $B, <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, (~q XOR  kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>) ))
+      out !SessKey( ~sid, (~q XOR  kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>) ))
+18. A_3
+      in  GetKeyWithIDResp( ~sid.1, $A, $B, ~kid.1, ~q.1 )
+      act A_Accept( ~sid.1, $A, $B, <aenc(~rb.1, pk(~sk)), pk(~ske.1), aenc(~ra.1, pk(~sk.1)), aenc(~re.1, pk(~ske.1)), ~kid.1>, (~q.1 XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+      out !SessKey( ~sid.1, (~q.1 XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+19. Reveal_Key
+      in  !SessKey( ~sid.1, (~q.1 XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+      act RevealKey( ~sid.1 )
+      out Out( (~q.1 XOR  kdf(<kemkey(~rb.1, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re.1, pk(~ske.1))>) ))
+
+=================== nomac_nobind__dependent_key_alice
+trace_Hovelmanns_Fig5_Replay_SL2-AS0-CL0-A1-C1-NB_dependent_key_alice-A_2-KME_GetKeyWithIDs-B_2_case_1-c_aenc-A_1-coerce-Reveal_Key-B_2-Xor-B_2-c_pk-B_2-A_1
+  AE2 = aenc(~ra,pk(~sk.1))
+  AE1 = aenc(~rb,pk(~sk))
+  AE3 = aenc(~re,pk(~ske))
+  AE4 = aenc(~re,pk(x))
+  KD1 = kdf(pair(~rb,pair(~ra,~re)))
+  XO1 = Xor(~q,kdf(pair(~rb,pair(~ra,~re))))
+ 1. Register
+      act Register( $A )
+      out !Ltk( $A, ~sk.1 )
+      out !Pk( $A, pk(~sk.1) )
+      out Out( pk(~sk.1) )
+ 2. Register
+      act Register( $B )
+      out !Ltk( $B, ~sk )
+      out !Pk( $B, pk(~sk) )
+      out Out( pk(~sk) )
+ 3. A_1
+      act A_Start( ~sid, $A, $B )
+      out Out( <aenc(~rb, pk(~sk)), pk(~ske)> )
+ 4. B_1
+      in  In( <aenc(~rb, pk(~sk)), pk(x)> )
+      act B_Start( ~sid.1, $B, $A )
+      out GetKeyReq( ~sid.1, $B, $A )
+ 5. KME_GetKey
+      in  GetKeyReq( ~sid.1, $B, $A )
+      act MasterGot( $B, $A, ~kid, ~q )
+      out GetKeyResp( ~sid.1, $B, $A, ~kid, ~q )
+      out KMEPending( $B, $A, ~kid, ~q, 'honest' )
+      out !KMELog( $B, $A, ~kid, ~q )
+      out !KMEFresh( ~q )
+      out Out( ~kid )
+ 6. B_2
+      in  GetKeyResp( ~sid.1, $B, $A, ~kid, ~q )
+      act B_Accept( ~sid.1, $B, $A, <aenc(~rb, pk(~sk)), pk(x), aenc(~ra, pk(~sk.1)), aenc(~re, pk(x)), ~kid>, (~q XOR kdf(<~rb, ~ra, ~re>)))
+      out !SessKey( ~sid.1, (~q XOR kdf(<~rb, ~ra, ~re>)) )
+      out Out( <aenc(~ra, pk(~sk.1)), aenc(~re, pk(x)), ~kid> )
+ 7. Reveal_Key
+      in  !SessKey( ~sid.1, (~q XOR kdf(<~rb, ~ra, ~re>)) )
+      act RevealKey( ~sid.1 )
+      out Out( (~q XOR kdf(<~rb, ~ra, ~re>)) )
+ 8. A_2
+      in  In( <aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid> )
+      out GetKeyWithIDReq( ~sid, $A, $B, ~kid )
+ 9. KME_GetKeyWithIDs
+      in  GetKeyWithIDReq( ~sid, $A, $B, ~kid )
+      in  KMEPending( $B, $A, ~kid, ~q, 'honest' )
+      act SlaveGot( $B, $A, ~kid, ~q )
+      out GetKeyWithIDResp( ~sid, $A, $B, ~kid, ~q )
+10. A_3
+      in  GetKeyWithIDResp( ~sid, $A, $B, ~kid, ~q )
+      act A_Accept( ~sid, $A, $B, <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, (~q XOR kdf(<~rb, ~ra, ~re>)))
+      out !SessKey( ~sid, (~q XOR kdf(<~rb, ~ra, ~re>)) )
+
+=================== macs__executable
+trace_Hovelmanns_Fig5_Replay_SL2-AS0-CL0-A1-C1-NB_executable-A_2-KME_GetKeyWithIDs-B_1-KME_GetKey-B_2-B_2-B_2-B_2-B_2-A_1-A_1
+  AE1 = aenc(~ra,pk(~sk.1))
+  AE2 = aenc(~rb,pk(~sk))
+  AE3 = aenc(~re,pk(~ske))
+  KE2 = kemkey(~ra,pk(~sk.1))
+  KE1 = kemkey(~rb,pk(~sk))
+  KE3 = kemkey(~re,pk(~ske))
+  MA1 = macp(pm(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pk(~ske)))))),pair(pair(aenc(~rb,pk(~sk)),pair(pk(~ske),pair(aenc(~ra,pk(~sk.1)),pair(aenc(~re,pk(~ske)),~kid)))),pair(macq(qm(~q),pair(pair(aenc(~rb,pk(~sk)),pair(pk(~ske),pair(aenc(~ra,pk(~sk.1)),pair(aenc(~re,pk(~ske)),~kid)))),pair($A,$B))),pair($A,$B))))
+  MA2 = macq(qm(~q),pair(pair(aenc(~rb,pk(~sk)),pair(pk(~ske),pair(aenc(~ra,pk(~sk.1)),pair(aenc(~re,pk(~ske)),~kid)))),pair($A,$B)))
+  PM1 = pm(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pk(~ske))))))
+  PS1 = ps(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pk(~ske))))))
+  XO1 = Xor(ps(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pk(~ske)))))),qs(~q))
+ 1. Register
+      act Register( $A )
+      out !Ltk( $A, ~sk.1 )
+      out !Pk( $A, pk(~sk.1) )
+      out Out( pk(~sk.1) )
+ 2. Register
+      act Register( $B )
+      out !Ltk( $B, ~sk )
+      out !Pk( $B, pk(~sk) )
+      out Out( pk(~sk) )
+ 3. A_1
+      act A_Start( ~sid, $A, $B )
+      out Out( <aenc(~rb, pk(~sk)), pk(~ske)> )
+ 4. B_1
+      in  In( <aenc(~rb, pk(~sk)), pk(~ske)> )
+      act B_Start( ~sid.1, $B, $A )
+      out GetKeyReq( ~sid.1, $B, $A )
+ 5. KME_GetKey
+      in  GetKeyReq( ~sid.1, $B, $A )
+      act MasterGot( $B, $A, ~kid, ~q )
+      out GetKeyResp( ~sid.1, $B, $A, ~kid, ~q )
+      out KMEPending( $B, $A, ~kid, ~q, 'honest' )
+      out !KMELog( $B, $A, ~kid, ~q )
+      out !KMEFresh( ~q )
+      out Out( ~kid )
+ 6. B_2
+      in  GetKeyResp( ~sid.1, $B, $A, ~kid, ~q )
+      act B_Accept( ~sid.1, $B, $A, < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, macq(qm(~q), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, $A, $B>), macp(pm(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>)), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, macq(qm(~q), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, $A, $B>), $A, $B>) >, ( ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>)) XOR  qs(~q)))
+      out !SessKey( ~sid.1, ( ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>)) XOR  qs(~q)))
+      out Out( <aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid, macq(qm(~q), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, $A, $B>), macp(pm(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>)), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, macq(qm(~q), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, $A, $B>), $A, $B>) >)
+ 7. A_2
+      in  In( <aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid, macq(qm(~q), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, $A, $B>), macp(pm(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>)), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, macq(qm(~q), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, $A, $B>), $A, $B>) >)
+      out GetKeyWithIDReq( ~sid, $A, $B, ~kid )
+ 8. KME_GetKeyWithIDs
+      in  GetKeyWithIDReq( ~sid, $A, $B, ~kid )
+      in  KMEPending( $B, $A, ~kid, ~q, 'honest' )
+      act SlaveGot( $B, $A, ~kid, ~q )
+      out GetKeyWithIDResp( ~sid, $A, $B, ~kid, ~q )
+ 9. A_3
+      in  GetKeyWithIDResp( ~sid, $A, $B, ~kid, ~q )
+      act Eq( macq(qm(~q), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, $A, $B>), macq(qm(~q), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, $A, $B>))
+      act Eq( macp(pm(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>)), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, macq(qm(~q), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, $A, $B>), $A, $B>), macp(pm(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>)), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, macq(qm(~q), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, $A, $B>), $A, $B>))
+      act A_Accept( ~sid, $A, $B, < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, macq(qm(~q), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, $A, $B>), macp(pm(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>)), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, macq(qm(~q), < <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ra, pk(~sk.1)), aenc(~re, pk(~ske)), ~kid>, $A, $B>), $A, $B>) >, ( ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>)) XOR  qs(~q)))
+      out !SessKey( ~sid, ( ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pk(~ske))>)) XOR  qs(~q)))
+

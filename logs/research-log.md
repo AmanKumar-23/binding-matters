@@ -169,3 +169,11 @@ Never edit an old entry; add a dated correction instead.
 ## 2026-11-23 (Mon) · ~22:50 run by me; committed by Claude · S1 done-when on the M2
 - Done: `bash tamarin/run_oracle.sh` on the M2 (Tamarin 1.12.0, Maude 3.5.1): all 71 verdicts as expected, with the same verdicts and step counts as the cloud run; 13 runs in 34 s, at most 205 MB; no well-formedness warnings (`tamarin/results/oracle_summary_mac.txt`, `tamarin/results/oracle-mac/`). Every sanity lemma holds and fails under its mutation
 - Next: S2 (Fig. 5 replay on the oracle)
+
+## 2026-11-24 (Tue) · Claude session, 23 Nov night to 24 Nov · Sprint S2 (Step 24, Fig. 5 replay)
+- Done: VA2 passes in the cloud (A-024). Without the MACs Tamarin finds the Fig. 5 attack: unaided by the all-traces lemma with a two-party search aid (30 steps, 279 s, 4.8 GB), and as an exists-trace replay of the exact shape (47 s). With the two MACs it disappears: Alice never accepts a key ID from another exchange, executability holds, and both dependent-key lemmas are verified, with both KEM models and with a leaking oracle. All 21 checks as expected
+- Finding: the first model (KEM key = the encapsulated value) gave a different first attack: one reveal and no key-ID swap, by encapsulating Bob's ephemeral key again to Alice (key replication). It needs a KEM whose key does not depend on the public key; ML-KEM's does. The model now uses the binding KEM by default and keeps the other as -D=KEM_NOBIND
+- Finding: with the binding KEM, three reveals are the minimum (`no_key_replication` verified, plus an XOR argument), and a three-reveal attack must have the Fig. 5 shape. The all-traces lemma that would check this directly ran out of memory at 5.8 GB
+- Finding: memory is the limit. The unguided searches need about 5–5.6 GB; the MAC version under OVERRIDE (Bob side), REUSE and OVERRIDE+REUSE ran out of memory at 5.8 GB with no verdict. S5 needs helper lemmas or the Mac's memory for these settings
+- Decision (Claude's, for me to confirm): the binding KEM (as ML-KEM) is the default KEM model for all four designs; the non-binding KEM stays as a sensitivity setting
+- Next: rerun on the Mac (`bash tamarin/run_oracle.sh && bash tamarin/run_fig5.sh`); S3 (the four implementations)

@@ -1,18 +1,18 @@
-Oracle sanity check, 2026-11-22 13:53 UTC, Linux x86_64
+Oracle sanity check, 2026-11-23 17:26 UTC, Linux x86_64
 tamarin-prover 1.12.0; maude 3.5.1
-== honest: 7 s, peak memory 99 MB; tamarin-prover --prove models/oracle.spthy
-== LEAK: 9 s, peak memory 109 MB; tamarin-prover --prove -D=LEAK models/oracle.spthy
-== OVERRIDE: 17 s, peak memory 156 MB; tamarin-prover --prove -D=OVERRIDE models/oracle.spthy
-== REUSE: 24 s, peak memory 164 MB; tamarin-prover --prove -D=REUSE models/oracle.spthy
-== M1_SWAPPED_PAIR: 4 s, peak memory 56 MB; tamarin-prover --prove=executable -D=MUT_SWAPPED_PAIR models/oracle.spthy
-== M2_NO_DELETE: 4 s, peak memory 65 MB; tamarin-prover --prove=delivery_at_most_once -D=MUT_NO_DELETE models/oracle.spthy
-== M3_ANY_SLAVE: 4 s, peak memory 56 MB; tamarin-prover --prove=delivery_named_slave_only -D=MUT_ANY_SLAVE models/oracle.spthy
-== M4_WRONG_KEY: 3 s, peak memory 54 MB; tamarin-prover --prove=delivered_key_matches -D=MUT_WRONG_KEY models/oracle.spthy
+== honest: 4 s, peak memory 97 MB; tamarin-prover --prove models/oracle.spthy
+== LEAK: 7 s, peak memory 111 MB; tamarin-prover --prove -D=LEAK models/oracle.spthy
+== OVERRIDE: 13 s, peak memory 136 MB; tamarin-prover --prove -D=OVERRIDE models/oracle.spthy
+== REUSE: 18 s, peak memory 153 MB; tamarin-prover --prove -D=REUSE models/oracle.spthy
+== M1_SWAPPED_PAIR: 3 s, peak memory 54 MB; tamarin-prover --prove=executable -D=MUT_SWAPPED_PAIR models/oracle.spthy
+== M2_NO_DELETE: 3 s, peak memory 62 MB; tamarin-prover --prove=delivery_at_most_once -D=MUT_NO_DELETE models/oracle.spthy
+== M3_ANY_SLAVE: 3 s, peak memory 58 MB; tamarin-prover --prove=delivery_named_slave_only -D=MUT_ANY_SLAVE models/oracle.spthy
+== M4_WRONG_KEY: 3 s, peak memory 57 MB; tamarin-prover --prove=delivered_key_matches -D=MUT_WRONG_KEY models/oracle.spthy
 == M5_CHANNEL: 3 s, peak memory 56 MB; tamarin-prover --prove=qkd_secrecy_master -D=MUT_CHANNEL models/oracle.spthy
-== M6_NO_QKD_IN_KDF: 5 s, peak memory 83 MB; tamarin-prover --prove=probe_hybrid_secrecy -D=MUT_NO_QKD_IN_KDF models/oracle.spthy
-== M7_DEAD_REVEAL: 5 s, peak memory 62 MB; tamarin-prover --prove=probe_all_sources_compromised -D=LEAK -D=MUT_DEAD_REVEAL models/oracle.spthy
-== M8_DUP_KID: 3 s, peak memory 67 MB; tamarin-prover --prove=key_id_unique -D=MUT_DUP_KID models/oracle.spthy
-== M9_NO_MASTER_CHECK: 4 s, peak memory 56 MB; tamarin-prover --prove=delivery_named_slave_only -D=MUT_NO_MASTER_CHECK models/oracle.spthy
+== M6_NO_QKD_IN_KDF: 4 s, peak memory 86 MB; tamarin-prover --prove=probe_hybrid_secrecy -D=MUT_NO_QKD_IN_KDF models/oracle.spthy
+== M7_DEAD_REVEAL: 3 s, peak memory 62 MB; tamarin-prover --prove=probe_all_sources_compromised -D=LEAK -D=MUT_DEAD_REVEAL models/oracle.spthy
+== M8_DUP_KID: 3 s, peak memory 69 MB; tamarin-prover --prove=key_id_unique -D=MUT_DUP_KID models/oracle.spthy
+== M9_NO_MASTER_CHECK: 3 s, peak memory 56 MB; tamarin-prover --prove=delivery_named_slave_only -D=MUT_NO_MASTER_CHECK models/oracle.spthy
 
 Verdicts against the expected table:
   honest              executable                                    verified (6 steps)                            OK

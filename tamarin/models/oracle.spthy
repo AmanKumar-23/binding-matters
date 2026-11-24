@@ -24,6 +24,9 @@ macros: probeKey(k, dh, q, A, B, kid, pkI, X, c, Y) = kdf(<k, dh, A, B, kid, pkI
 macros: probeKey(k, dh, q, A, B, kid, pkI, X, c, Y) = kdf(<k, dh, q, A, B, kid, pkI, X, c, Y>)
 #endif
 
+#define USES_KEM_SECRETS
+#define USES_DH_SECRETS
+#define USES_SESSION_KEYS
 #include "oracle.splib"
 
 /* ---- Probe: initiator A is the master SAE, responder B the slave SAE -----------------------

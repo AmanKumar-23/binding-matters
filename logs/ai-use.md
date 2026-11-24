@@ -230,3 +230,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written
 - Where: the files above (marked AI-BEGIN/END A-023); `tamarin/results/oracle-cloud/`, `tamarin/results/oracle_summary_cloud.txt` · commit `sprint-s1`
 - Counted: yes, as code (about 500 lines of Tamarin and shell) and as report text (about 2,500 words in the two notes)
+
+### A-024 · 2026-11-24 · Sprint S2 (Step 24: Fig. 5 replay) · Claude Opus 5.5 (claude.ai)
+- Type: Tamarin model + run script + trace printer + result note; a small change to the shared oracle library
+- Prompt: sprint pack v3, S2 (started after my "done" on S1; resumed with "Try again" after the link to my Mac dropped overnight)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `tamarin/models/hovelmanns_fig5_replay.spthy` (Hövelmanns et al. Fig. 4 / Fig. 9 protocol without its MACs, as in Section 3.3, and with them under -D=MACS; on the shared oracle; static KEM keys as the responder authentication their model assumes; a KEM whose key depends on the public key by default, -D=KEM_NOBIND for one whose key does not; seven lemmas; a two-party search aid); `tamarin/run_fig5.sh` (21 checks against an expected table, QUICK=1 skips the two heavy runs); `tamarin/trace_steps.py`; `tamarin/results/fig5-replay.md` (verdict, results, two walkthroughs, why the MACs work, a minimality argument, an S5 preview, Step 24 answers, modelling-choices table); traces in `tamarin/results/fig5-cloud/` and drawn in `tamarin/results/fig5-traces/`; `oracle.splib`: reveal rules switched on per model with #define (S1 rerun in the cloud: identical verdicts and step counts). Cloud run: all 21 verdicts as expected
+- Kept: all as written
+- Where: the files above (marked AI-BEGIN/END A-024; the oracle.splib change sits inside its A-023 block) · commit `sprint-s2`
+- Counted: yes, as code (about 350 lines of Tamarin, shell and Python) and as report text (about 2,700 words in the note)

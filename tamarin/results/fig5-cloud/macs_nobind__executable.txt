@@ -1,0 +1,388 @@
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory Hovelmanns_Fig5_Replay] Theory loaded
+[Theory Hovelmanns_Fig5_Replay] Theory translated
+[Theory Hovelmanns_Fig5_Replay] Derivation checks started
+[Theory Hovelmanns_Fig5_Replay] Derivation checks ended
+[Theory Hovelmanns_Fig5_Replay] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory Hovelmanns_Fig5_Replay
+
+begin
+
+// Function signature and definition of the equational theory E
+
+builtins: xor
+functions: adec/2, aenc/2, fst/1, kdf/1, kemkey/2, macp/2, macq/2,
+           pair/2, pk/1, pm/1, ps/1, qm/1, qs/1, snd/1
+equations:
+    adec(aenc(x.1, pk(x.2)), x.2) = x.1,
+    fst(<x.1, x.2>) = x.1,
+    snd(<x.1, x.2>) = x.2
+
+macros: kemK( r, pkey ) =  r
+
+rule (modulo E) KME_GetKey:
+   [ GetKeyReq( sid, A, B ), Fr( ~kid ), Fr( ~q ) ]
+  --[ MasterGot( A, B, ~kid, ~q ) ]->
+   [
+   GetKeyResp( sid, A, B, ~kid, ~q ),
+   KMEPending( A, B, ~kid, ~q, 'honest' ), !KMELog( A, B, ~kid, ~q ),
+   !KMEFresh( ~q ), Out( ~kid )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) KME_GetKeyWithIDs:
+   [ GetKeyWithIDReq( sid, B, A, kid ), KMEPending( A, B, kid, q, st ) ]
+  --[ SlaveGot( A, B, kid, q ) ]->
+   [ GetKeyWithIDResp( sid, B, A, kid, q ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_Key:
+   [ !SessKey( sid, k ) ] --[ RevealKey( sid ) ]-> [ Out( k ) ]
+
+  /* has exactly the trivial AC variant */
+
+restriction Eq:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  */
+
+restriction OneStaticKeyPerParty:
+  "∀ P #i #j. ((Register( P ) @ #i) ∧ (Register( P ) @ #j)) ⇒ (#i = #j)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ P #i #j. ((Register( P ) @ #i) ∧ (Register( P ) @ #j)) ⇒ (#i = #j)"
+  */
+
+rule (modulo E) Register:
+   [ Fr( ~sk ) ]
+  --[ Register( $P ) ]->
+   [ !Ltk( $P, ~sk ), !Pk( $P, pk(~sk) ), Out( pk(~sk) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) A_1:
+   [ Fr( ~sid ), Fr( ~rb ), Fr( ~ske ), !Pk( $B, pkB ) ]
+  --[ A_Start( ~sid, $A, $B ) ]->
+   [
+   A_St1( ~sid, $A, $B, kemK(~rb, pkB), ~ske, aenc(~rb, pkB), pk(~ske) ),
+   Out( <aenc(~rb, pkB), pk(~ske)> )
+   ]
+
+  /*
+  rule (modulo AC) A_1:
+     [ Fr( ~sid ), Fr( ~rb ), Fr( ~ske ), !Pk( $B, pkB ) ]
+    --[ A_Start( ~sid, $A, $B ) ]->
+     [
+     A_St1( ~sid, $A, $B, ~rb, ~ske, aenc(~rb, pkB), pk(~ske) ),
+     Out( <aenc(~rb, pkB), pk(~ske)> )
+     ]
+  */
+
+rule (modulo E) B_1:
+   [
+   Fr( ~sid ), In( <aenc(rb, pk(skB)), pke> ), !Ltk( $B, skB ),
+   !Pk( $A, pkA )
+   ]
+  --[ B_Start( ~sid, $B, $A ) ]->
+   [
+   B_St1( ~sid, $B, $A, kemK(rb, pk(skB)), aenc(rb, pk(skB)), pke, pkA ),
+   GetKeyReq( ~sid, $B, $A )
+   ]
+
+  /*
+  rule (modulo AC) B_1:
+     [
+     Fr( ~sid ), In( <aenc(rb, pk(skB)), pke> ), !Ltk( $B, skB ),
+     !Pk( $A, pkA )
+     ]
+    --[ B_Start( ~sid, $B, $A ) ]->
+     [
+     B_St1( ~sid, $B, $A, rb, aenc(rb, pk(skB)), pke, pkA ),
+     GetKeyReq( ~sid, $B, $A )
+     ]
+  */
+
+rule (modulo E) B_2:
+   [
+   B_St1( sid, B, A, kb, cb, pke, pkA ), GetKeyResp( sid, B, A, kid, q ),
+   Fr( ~ra ), Fr( ~re )
+   ]
+  --[
+  B_Accept( sid, B, A,
+            <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, 
+             macq(qm(q), <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, A, B>), 
+             macp(pm(kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>)),
+                  <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, 
+                   macq(qm(q), <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, A, B>), A, B
+                  >)
+            >,
+            (ps(kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>))⊕qs(q))
+  )
+  ]->
+   [
+   !SessKey( sid, (ps(kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>))⊕qs(q)) ),
+   Out( <aenc(~ra, pkA), aenc(~re, pke), kid, 
+         macq(qm(q), <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, A, B>), 
+         macp(pm(kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>)),
+              <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, 
+               macq(qm(q), <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, A, B>), A, B
+              >)
+        >
+   )
+   ]
+
+  /*
+  rule (modulo AC) B_2:
+     [
+     B_St1( sid, B, A, kb, cb, pke, pkA ), GetKeyResp( sid, B, A, kid, q ),
+     Fr( ~ra ), Fr( ~re )
+     ]
+    --[
+    B_Accept( sid, B, A,
+              <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, 
+               macq(qm(q), <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, A, B>), 
+               macp(pm(kdf(<kb, ~ra, ~re>)),
+                    <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, 
+                     macq(qm(q), <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, A, B>), A, B
+                    >)
+              >,
+              (ps(kdf(<kb, ~ra, ~re>))⊕qs(q))
+    )
+    ]->
+     [
+     !SessKey( sid, (ps(kdf(<kb, ~ra, ~re>))⊕qs(q)) ),
+     Out( <aenc(~ra, pkA), aenc(~re, pke), kid, 
+           macq(qm(q), <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, A, B>), 
+           macp(pm(kdf(<kb, ~ra, ~re>)),
+                <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, 
+                 macq(qm(q), <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, A, B>), A, B
+                >)
+          >
+     )
+     ]
+  */
+
+rule (modulo E) A_2:
+   [
+   A_St1( sid, A, B, kb, ske, cb, pke ), !Ltk( A, skA ),
+   In( <aenc(ra, pk(skA)), aenc(re, pk(ske)), kid, tau1, tau2> )
+   ]
+  -->
+   [
+   A_St2( sid, A, B, kb, cb, pke, aenc(ra, pk(skA)), aenc(re, pk(ske)),
+          kemK(ra, pk(skA)), kemK(re, pk(ske)), kid, tau1, tau2
+   ),
+   GetKeyWithIDReq( sid, A, B, kid )
+   ]
+
+  /*
+  rule (modulo AC) A_2:
+     [
+     A_St1( sid, A, B, kb, ske, cb, pke ), !Ltk( A, skA ),
+     In( <aenc(ra, pk(skA)), aenc(re, pk(ske)), kid, tau1, tau2> )
+     ]
+    -->
+     [
+     A_St2( sid, A, B, kb, cb, pke, aenc(ra, pk(skA)), aenc(re, pk(ske)), ra,
+            re, kid, tau1, tau2
+     ),
+     GetKeyWithIDReq( sid, A, B, kid )
+     ]
+  */
+
+rule (modulo E) A_3:
+   [
+   A_St2( sid, A, B, kb, cb, pke, ca, ce, ka, ke, kid, tau1, tau2 ),
+   GetKeyWithIDResp( sid, A, B, kid, q )
+   ]
+  --[
+  Eq( tau1, macq(qm(q), <<cb, pke, ca, ce, kid>, A, B>) ),
+  Eq( tau2,
+      macp(pm(kdf(<kb, ka, ke>)), <<cb, pke, ca, ce, kid>, tau1, A, B>)
+  ),
+  A_Accept( sid, A, B, <<cb, pke, ca, ce, kid>, tau1, tau2>,
+            (ps(kdf(<kb, ka, ke>))⊕qs(q))
+  )
+  ]->
+   [ !SessKey( sid, (ps(kdf(<kb, ka, ke>))⊕qs(q)) ) ]
+
+  /* has exactly the trivial AC variant */
+
+lemma executable:
+  exists-trace
+  "∃ sa sb A B t k #i #j.
+    (((A_Accept( sa, A, B, t, k ) @ #i) ∧
+      (B_Accept( sb, B, A, t, k ) @ #j)) ∧
+     (¬(A = B))) ∧
+    (¬(∃ s #r. RevealKey( s ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B t k #i #j.
+  (A_Accept( sa, A, B, t, k ) @ #i) ∧ (B_Accept( sb, B, A, t, k ) @ #j)
+ ∧
+  (¬(A = B)) ∧ (∀ s #r. (RevealKey( s ) @ #r) ⇒ ⊥)"
+*/
+simplify
+solve( A_St2( sa, A, B, kb, cb, pke, aenc(~ka, pkA), aenc(~ke, pke), ~ka,
+              ~ke, kid,
+              macq(qm(q), <<cb, pke, aenc(~ka, pkA), aenc(~ke, pke), kid>, A, B>),
+              macp(pm(kdf(<kb, ~ka, ~ke>)),
+                   <<cb, pke, aenc(~ka, pkA), aenc(~ke, pke), kid>, 
+                    macq(qm(q), <<cb, pke, aenc(~ka, pkA), aenc(~ke, pke), kid>, A, B>), A, B
+                   >)
+       ) ▶₀ #i )
+  case A_2
+  solve( GetKeyWithIDResp( ~sid, $A, $B, kid, q ) ▶₁ #i )
+    case KME_GetKeyWithIDs
+    solve( B_St1( sb, $B, $A, ~rb, aenc(~rb, pk(~sk)), pk(~ske), pk(~sk.1)
+           ) ▶₀ #j )
+      case B_1
+      solve( GetKeyResp( ~sid.1, $B, $A, ~kid, ~q ) ▶₁ #j )
+        case KME_GetKey
+        solve( !KU( ~kid ) @ #vk.5 )
+          case B_2
+          solve( !KU( aenc(~ka, pk(~sk.1)) ) @ #vk.2 )
+            case B_2
+            solve( !KU( aenc(~ke, pk(~ske)) ) @ #vk.5 )
+              case B_2
+              solve( !KU( macq(qm(~q),
+                               <
+                                <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ka, pk(~sk.1)), 
+                                 aenc(~ke, pk(~ske)), ~kid>, 
+                                $A, $B>)
+                     ) @ #vk.7 )
+                case B_2
+                solve( !KU( macp(pm(kdf(<~rb, ~ka, ~ke>)),
+                                 <
+                                  <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ka, pk(~sk.1)), 
+                                   aenc(~ke, pk(~ske)), ~kid>, 
+                                  macq(qm(~q),
+                                       <
+                                        <aenc(~rb, pk(~sk)), pk(~ske), aenc(~ka, pk(~sk.1)), 
+                                         aenc(~ke, pk(~ske)), ~kid>, 
+                                        $A, $B>), 
+                                  $A, $B>)
+                       ) @ #vk.8 )
+                  case B_2
+                  solve( !KU( aenc(~rb, pk(~sk)) ) @ #vk.10 )
+                    case A_1
+                    solve( !KU( pk(~ske) ) @ #vk.11 )
+                      case A_1
+                      SOLVED // trace found
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma dependent_key_alice:
+  all-traces
+  "∀ sid A B t k #i #j.
+    ((A_Accept( sid, A, B, t, k ) @ #i) ∧ (K( k ) @ #j)) ⇒
+    ((∃ #r. RevealKey( sid ) @ #r) ∨
+     (∃ sb kb #a #r.
+       (B_Accept( sb, B, A, t, kb ) @ #a) ∧ (RevealKey( sb ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sid A B t k #i #j.
+  (A_Accept( sid, A, B, t, k ) @ #i) ∧ (K( k ) @ #j)
+ ∧
+  (∀ #r. (RevealKey( sid ) @ #r) ⇒ ⊥) ∧
+  (∀ sb kb #a #r.
+    (B_Accept( sb, B, A, t, kb ) @ #a) ∧ (RevealKey( sb ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma dependent_key_bob:
+  all-traces
+  "∀ sid B A t k #i #j.
+    ((B_Accept( sid, B, A, t, k ) @ #i) ∧ (K( k ) @ #j)) ⇒
+    ((∃ #r. RevealKey( sid ) @ #r) ∨
+     (∃ sa ka #a #r.
+       (A_Accept( sa, A, B, t, ka ) @ #a) ∧ (RevealKey( sa ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sid B A t k #i #j.
+  (B_Accept( sid, B, A, t, k ) @ #i) ∧ (K( k ) @ #j)
+ ∧
+  (∀ #r. (RevealKey( sid ) @ #r) ⇒ ⊥) ∧
+  (∀ sa ka #a #r.
+    (A_Accept( sa, A, B, t, ka ) @ #a) ∧ (RevealKey( sa ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma no_key_replication:
+  all-traces
+  "∀ sa sb A B ta tb k #i #j.
+    ((A_Accept( sa, A, B, ta, k ) @ #i) ∧
+     (B_Accept( sb, B, A, tb, k ) @ #j)) ⇒
+    (ta = tb)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa sb A B ta tb k #i #j.
+  (A_Accept( sa, A, B, ta, k ) @ #i) ∧ (B_Accept( sb, B, A, tb, k ) @ #j)
+ ∧
+  ¬(ta = tb)"
+*/
+by sorry
+
+lemma swapped_kid_accepted:
+  exists-trace
+  "∃ sa sb A B cb pke ca ce kid t1 t2 k cb2 pke2 ca2 ce2 u1 u2 k2 #i #j.
+    ((A_Accept( sa, A, B, <<cb, pke, ca, ce, kid>, t1, t2>, k ) @ #i) ∧
+     (B_Accept( sb, B, A, <<cb2, pke2, ca2, ce2, kid>, u1, u2>, k2 ) @ #j)) ∧
+    (¬(<cb, pke, ca, ce> = <cb2, pke2, ca2, ce2>))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B cb pke ca ce kid t1 t2 k cb2 pke2 ca2 ce2 u1 u2 k2 #i #j.
+  (A_Accept( sa, A, B, <<cb, pke, ca, ce, kid>, t1, t2>, k ) @ #i) ∧
+  (B_Accept( sb, B, A, <<cb2, pke2, ca2, ce2, kid>, u1, u2>, k2 ) @ #j)
+ ∧
+  ¬(<cb, pke, ca, ce> = <cb2, pke2, ca2, ce2>)"
+*/
+by sorry
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.5.1
+Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+Compiled at: 2026-03-07 14:22:39.174278293 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: models/hovelmanns_fig5_replay.spthy
+
+  processing time: 6.32s
+  
+  executable (exists-trace): verified (13 steps)
+  dependent_key_alice (all-traces): analysis incomplete (1 steps)
+  dependent_key_bob (all-traces): analysis incomplete (1 steps)
+  no_key_replication (all-traces): analysis incomplete (1 steps)
+  swapped_kid_accepted (exists-trace): analysis incomplete (1 steps)
+
+==============================================================================

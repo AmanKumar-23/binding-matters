@@ -1,0 +1,219 @@
+/* AI-BEGIN A-024 */
+theory Hovelmanns_Fig5_Replay
+begin
+
+/*
+  Validation VA2 (Step 24, sprint S2): replay of the Dependent-Key attack of Hovelmanns, Planken,
+  Schaffner, Verschoor, "QKD Oracles for Authenticated Key Exchange", ePrint 2025/1671 (version of
+  15 Sep 2025), Section 3.3 and Fig. 5, on the shared ETSI 014 oracle (oracle.splib).
+
+    default    the protocol of Fig. 4 WITHOUT its MAC tags (Section 3.3): the session key
+               k_sess = k_pqc XOR k_qkd is output once Bob has sent, and Alice received, (c_a, c_e, kID)
+    -D=MACS    the protocol of Fig. 4, as formalised in Fig. 9: m2 = (c_a, c_e, kID, tau1, tau2),
+               t = (m1, (c_a, c_e, kID)), tau1 = MAC^(qkd)_{k_qkd,m}(t, i_I, i_R),
+               tau2 = MAC^(pqc)_{k_pqc,m}(t, tau1, i_I, i_R), k_sess = k_qkd,s XOR k_pqc,s
+               (Fig. 9, lines 12-14, 23-25 and 27-32)
+
+  Responder authentication as in their model: static KEM key pairs with known public keys (Fig. 4:
+  Alice holds sk_A and pk_B, Bob holds sk_B and pk_A), so k_pqc = KDF(k_b, k_a, k_e) depends on
+  both parties' static keys (triple-KEM handshake). Bob is the master SAE (he calls QKD-GET-KEY),
+  Alice the slave (QKD-GET-KEY-WITH-ID). Attacker: Dolev-Yao network plus session-key reveals
+  (REVEAL in their model). No long-term-key or state reveals here, so every attack found uses only
+  session-key reveals. Oracle setting: honest unless a -D flag says otherwise.
+
+  Modelling choices: a KEM ciphertext is aenc(r, pk) for fresh r, decapsulated by pattern
+  matching. The shared key is kemK(r, pk):
+    default         kemK(r, pk) = kemkey(r, pk): the key depends on the recipient's public key,
+                    as in ML-KEM (FIPS 203: K = G(m || H(ek))), so nobody can make two different
+                    public keys decapsulate to the same key
+    -D=KEM_NOBIND   kemK(r, pk) = r: the encapsulator effectively chooses the key, as in a KEM built
+                    by encrypting a random key with an IND-CCA public-key scheme; an attacker who
+                    learns such a key can encapsulate it again to any other public key
+  KDF and both MACs are free functions; the split of a key into MAC part and session part
+  (k_m || k_s) is two free functions of the key (qm/qs for the QKD key, pm/ps for k_pqc); XOR uses
+  Tamarin's built-in theory.
+*/
+
+builtins: asymmetric-encryption, xor
+functions: kdf/1, pm/1, ps/1, qm/1, qs/1, macq/2, macp/2, kemkey/2
+
+#ifdef KEM_NOBIND
+macros: kemK(r, pkey) = r
+#else
+macros: kemK(r, pkey) = kemkey(r, pkey)
+#endif
+
+#define USES_SESSION_KEYS
+#include "oracle.splib"
+
+restriction Eq:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+restriction OneStaticKeyPerParty:
+  "All P #i #j. Register(P) @ #i & Register(P) @ #j ==> #i = #j"
+
+#ifdef TWO_PARTIES
+/* Search aid for finding attacks only (never for a verified result): one initiator Alice and one
+   responder Bob. Any attack found under it is an attack without it. */
+restriction TwoParties:
+  "(All s A B #i. A_Start(s, A, B) @ #i ==> A = 'Alice' & B = 'Bob')
+ & (All s B A #i. B_Start(s, B, A) @ #i ==> B = 'Bob' & A = 'Alice')"
+#endif
+
+/* Static KEM key pairs; public keys are known to everyone (PKI). */
+rule Register:
+  [ Fr(~sk) ] --[ Register($P) ]-> [ !Ltk($P, ~sk), !Pk($P, pk(~sk)), Out(pk(~sk)) ]
+
+/* Alice, initiator: (c_b, k_b) <- Encaps_stat(pk_B); (pk_e, sk_e) <- KeyGen_eph(); send c_b, pk_e. */
+rule A_1:
+  let cb  = aenc(~rb, pkB)
+      kb  = kemK(~rb, pkB)
+      pke = pk(~ske)
+  in
+  [ Fr(~sid), Fr(~rb), Fr(~ske), !Pk($B, pkB) ]
+--[ A_Start(~sid, $A, $B) ]->
+  [ A_St1(~sid, $A, $B, kb, ~ske, cb, pke), Out(<cb, pke>) ]
+
+/* Bob, responder and master SAE: k_b' <- Decaps_stat(sk_B, c_b); then he asks the KME for a key. */
+rule B_1:
+  [ Fr(~sid), In(<aenc(rb, pk(skB)), pke>), !Ltk($B, skB), !Pk($A, pkA) ]
+--[ B_Start(~sid, $B, $A) ]->
+  [ B_St1(~sid, $B, $A, kemK(rb, pk(skB)), aenc(rb, pk(skB)), pke, pkA), GetKeyReq(~sid, $B, $A) ]
+
+#ifdef MACS
+/* Bob: (c_a, k_a) <- Encaps_stat(pk_A); (c_e, k_e) <- Encaps_eph(pk_e); k_pqc := KDF(k_b', k_a, k_e);
+   (kID, k_qkd) from the KME; t = (c_b, pk_e, c_a, c_e, kID); tau1, tau2; send c_a, c_e, kID, tau1, tau2. */
+rule B_2:
+  let ca   = aenc(~ra, pkA)
+      ce   = aenc(~re, pke)
+      kpqc = kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>)
+      t    = <cb, pke, ca, ce, kid>
+      tau1 = macq(qm(q), <t, A, B>)
+      tau2 = macp(pm(kpqc), <t, tau1, A, B>)
+      k    = qs(q) XOR ps(kpqc)
+  in
+  [ B_St1(sid, B, A, kb, cb, pke, pkA), GetKeyResp(sid, B, A, kid, q), Fr(~ra), Fr(~re) ]
+--[ B_Accept(sid, B, A, <t, tau1, tau2>, k) ]->                 /* full transcript, tags included */
+  [ !SessKey(sid, k), Out(<ca, ce, kid, tau1, tau2>) ]
+
+/* Alice: k_a' <- Decaps_stat(sk_A, c_a); k_e' <- Decaps(sk_e, c_e); fetch k_qkd by kID. */
+rule A_2:
+  [ A_St1(sid, A, B, kb, ske, cb, pke), !Ltk(A, skA)
+  , In(<aenc(ra, pk(skA)), aenc(re, pk(ske)), kid, tau1, tau2>) ]
+-->
+  [ A_St2(sid, A, B, kb, cb, pke, aenc(ra, pk(skA)), aenc(re, pk(ske)), kemK(ra, pk(skA)),
+          kemK(re, pk(ske)), kid, tau1, tau2)
+  , GetKeyWithIDReq(sid, A, B, kid) ]
+
+/* Alice: verify both tags (abort otherwise) and output k_sess := k_qkd,s XOR k_pqc,s. */
+rule A_3:
+  let kpqc = kdf(<kb, ka, ke>)
+      t    = <cb, pke, ca, ce, kid>
+      k    = qs(q) XOR ps(kpqc)
+  in
+  [ A_St2(sid, A, B, kb, cb, pke, ca, ce, ka, ke, kid, tau1, tau2), GetKeyWithIDResp(sid, A, B, kid, q) ]
+--[ Eq(tau1, macq(qm(q), <t, A, B>)), Eq(tau2, macp(pm(kpqc), <t, tau1, A, B>))
+  , A_Accept(sid, A, B, <t, tau1, tau2>, k) ]->
+  [ !SessKey(sid, k) ]
+#else
+/* Without MACs (Section 3.3): k_sess = k_pqc XOR k_qkd, output once (c_a, c_e, kID) is sent. */
+rule B_2:
+  let ca   = aenc(~ra, pkA)
+      ce   = aenc(~re, pke)
+      kpqc = kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>)
+      t    = <cb, pke, ca, ce, kid>
+      k    = kpqc XOR q
+  in
+  [ B_St1(sid, B, A, kb, cb, pke, pkA), GetKeyResp(sid, B, A, kid, q), Fr(~ra), Fr(~re) ]
+--[ B_Accept(sid, B, A, t, k) ]->
+  [ !SessKey(sid, k), Out(<ca, ce, kid>) ]
+
+rule A_2:
+  [ A_St1(sid, A, B, kb, ske, cb, pke), !Ltk(A, skA), In(<aenc(ra, pk(skA)), aenc(re, pk(ske)), kid>) ]
+-->
+  [ A_St2(sid, A, B, kb, cb, pke, aenc(ra, pk(skA)), aenc(re, pk(ske)), kemK(ra, pk(skA)),
+          kemK(re, pk(ske)), kid)
+  , GetKeyWithIDReq(sid, A, B, kid) ]
+
+rule A_3:
+  let kpqc = kdf(<kb, ka, ke>)
+      t    = <cb, pke, ca, ce, kid>
+      k    = kpqc XOR q
+  in
+  [ A_St2(sid, A, B, kb, cb, pke, ca, ce, ka, ke, kid), GetKeyWithIDResp(sid, A, B, kid, q) ]
+--[ A_Accept(sid, A, B, t, k) ]->
+  [ !SessKey(sid, k) ]
+#endif
+
+/* ---- Lemmas -------------------------------------------------------------------------------- */
+
+/* An honest run completes: matching transcripts, the same key, no reveal (so a verified secrecy
+   lemma below cannot come from a model that does not run). */
+lemma executable:
+  exists-trace
+  "Ex sa sb A B t k #i #j.
+      A_Accept(sa, A, B, t, k) @ #i & B_Accept(sb, B, A, t, k) @ #j & not (A = B)
+    & not (Ex s #r. RevealKey(s) @ #r)"
+
+/* P5 for Alice's sessions (the test session of Fig. 5): her key stays secret unless it, or the key
+   of a matching Bob session, was revealed. Matching as in Hovelmanns et al. Section 4.3 (p. 23):
+   intended partners, different roles, and the same messages sent and received, i.e. the same
+   transcript (c_b, pk_e, c_a, c_e, kID), plus (tau1, tau2) with -D=MACS. Sessions that only
+   share a key ID are never partners.
+   Expected: falsified without MACs (Fig. 5), verified with MACs.                               */
+lemma dependent_key_alice:
+  "All sid A B t k #i #j.
+      A_Accept(sid, A, B, t, k) @ #i & K(k) @ #j
+   ==> (Ex #r. RevealKey(sid) @ #r)
+     | (Ex sb kb #a #r. B_Accept(sb, B, A, t, kb) @ #a & RevealKey(sb) @ #r)"
+
+/* The same property for Bob's sessions. */
+lemma dependent_key_bob:
+  "All sid B A t k #i #j.
+      B_Accept(sid, B, A, t, k) @ #i & K(k) @ #j
+   ==> (Ex #r. RevealKey(sid) @ #r)
+     | (Ex sa ka #a #r. A_Accept(sa, A, B, t, ka) @ #a & RevealKey(sa) @ #r)"
+
+/* No key replication: an Alice session and a Bob session that end with the same key have the same
+   transcript, so no session key can be learnt by revealing a non-matching session that holds the
+   same key. With this, a dependent-key attack needs XOR relations between several keys. */
+lemma no_key_replication:
+  "All sa sb A B ta tb k #i #j.
+      A_Accept(sa, A, B, ta, k) @ #i & B_Accept(sb, B, A, tb, k) @ #j ==> ta = tb"
+
+/* The precondition of Fig. 5: Alice accepts a key ID that Bob issued in a different exchange.
+   Expected: found without the MACs; not found with them, so the attack disappears because Alice
+   rejects the swap, not because she can no longer run. */
+#ifdef MACS
+lemma swapped_kid_accepted:
+  exists-trace
+  "Ex sa sb A B cb pke ca ce kid t1 t2 k cb2 pke2 ca2 ce2 u1 u2 k2 #i #j.
+      A_Accept(sa, A, B, <<cb, pke, ca, ce, kid>, t1, t2>, k) @ #i
+    & B_Accept(sb, B, A, <<cb2, pke2, ca2, ce2, kid>, u1, u2>, k2) @ #j
+    & not (<cb, pke, ca, ce> = <cb2, pke2, ca2, ce2>)"
+#else
+lemma swapped_kid_accepted:
+  exists-trace
+  "Ex sa sb A B cb pke ca ce kid k cb2 pke2 ca2 ce2 k2 #i #j.
+      A_Accept(sa, A, B, <cb, pke, ca, ce, kid>, k) @ #i
+    & B_Accept(sb, B, A, <cb2, pke2, ca2, ce2, kid>, k2) @ #j
+    & not (<cb, pke, ca, ce> = <cb2, pke2, ca2, ce2>)"
+#endif
+
+#ifdef not MACS
+/* Fig. 5 itself: two Alice and two Bob sessions; Mallory swaps the key IDs on the way to Alice;
+   she reveals Alice's other session and both Bob sessions and learns the test key. */
+lemma fig5_attack_trace:
+  exists-trace
+  "Ex sa sa2 sb sb2 A B cb pke ca ce cb2 pke2 ca2 ce2 kid kid2 k k2 k3 k4 #i #i2 #j #j2 #x #r1 #r2 #r3.
+      A_Accept(sa,  A, B, <cb,  pke,  ca,  ce,  kid2>, k)  @ #i
+    & A_Accept(sa2, A, B, <cb2, pke2, ca2, ce2, kid>,  k2) @ #i2
+    & B_Accept(sb,  B, A, <cb,  pke,  ca,  ce,  kid>,  k3) @ #j
+    & B_Accept(sb2, B, A, <cb2, pke2, ca2, ce2, kid2>, k4) @ #j2
+    & K(k) @ #x
+    & RevealKey(sa2) @ #r1 & RevealKey(sb) @ #r2 & RevealKey(sb2) @ #r3
+    & not (Ex #r. RevealKey(sa) @ #r)"
+#endif
+
+end
+/* AI-END A-024 */

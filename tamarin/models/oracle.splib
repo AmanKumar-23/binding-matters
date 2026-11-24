@@ -19,7 +19,10 @@
 
   Reveal interface: a protocol rule that holds a KEM secret, a Diffie-Hellman secret or a session
   key emits !KEMSecret(sid, s), !DHSecret(sid, x) or !SessKey(sid, k); the rules at the end let the
-  attacker reveal them (RevealKEM, RevealDH, RevealKey).
+  attacker reveal them (RevealKEM, RevealDH, RevealKey). A model switches each reveal rule on with
+  #define USES_KEM_SECRETS, USES_DH_SECRETS or USES_SESSION_KEYS before the #include, and only
+  if it emits that fact (a premise fact that no rule produces fails Tamarin's well-formedness
+  check, and then every result is reported as incomplete).
 
   Actions: MasterGot(A, B, kid, q), SlaveGot(A, B, kid, q), and one per attacker power:
   OracleLeak(kid, q), OracleOverride(kid, k), OracleReuse(kid, q).
@@ -143,18 +146,23 @@ rule Oracle_Reuse_Issue:
   , Out(~kid) ]
 #endif
 
-/* ---- Reveal rules for P1 (hybrid secrecy) and P5 (dependent keys) -------------------------- */
-#ifdef MUT_DEAD_REVEAL
+/* ---- Reveal rules for P1 (hybrid secrecy) and P5 (dependent keys); see the header --------- */
+#ifdef USES_KEM_SECRETS & MUT_DEAD_REVEAL
 rule Reveal_KEM:                             /* mutation: the reveal gives the attacker nothing useful */
   [ !KEMSecret(sid, s), Fr(~junk) ] --[ RevealKEM(sid) ]-> [ Out(~junk) ]
-#else
+#endif
+#ifdef USES_KEM_SECRETS & not MUT_DEAD_REVEAL
 rule Reveal_KEM:
   [ !KEMSecret(sid, s) ] --[ RevealKEM(sid) ]-> [ Out(s) ]
 #endif
 
+#ifdef USES_DH_SECRETS
 rule Reveal_DH:
   [ !DHSecret(sid, x) ] --[ RevealDH(sid) ]-> [ Out(x) ]
+#endif
 
+#ifdef USES_SESSION_KEYS
 rule Reveal_Key:
   [ !SessKey(sid, k) ] --[ RevealKey(sid) ]-> [ Out(k) ]
+#endif
 /* AI-END A-023 */

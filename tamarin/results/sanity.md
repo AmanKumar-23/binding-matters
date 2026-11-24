@@ -1,7 +1,7 @@
 <!-- AI-BEGIN A-023 -->
 # Oracle sanity check (VA1, Step 23, sprint S1)
 
-Model: `tamarin/models/oracle.spthy`, with the oracle in `tamarin/models/oracle.splib`. Run: `bash tamarin/run_oracle.sh`. Tamarin 1.12.0, Maude 3.5.1. First run in Claude's cloud workspace on 22 Nov 2026 (2 vCPUs, 7 GB RAM). All 71 verdicts were as expected, there were no well-formedness warnings, and the 13 runs took about 90 s in total with at most 164 MB of memory. Raw output and traces are in `tamarin/results/oracle-cloud/` and the summary is `tamarin/results/oracle_summary_cloud.txt`. The Mac rerun writes `oracle-mac/` and `oracle_summary_mac.txt`.
+Model: `tamarin/models/oracle.spthy`, with the oracle in `tamarin/models/oracle.splib`. Run: `bash tamarin/run_oracle.sh`. Tamarin 1.12.0, Maude 3.5.1. First run in Claude's cloud workspace on 22 Nov 2026 (2 vCPUs, 7 GB RAM). All 71 verdicts were as expected, there were no well-formedness warnings, and the 13 runs took about 90 s in total with at most 164 MB of memory. On 23 Nov the reveal rules in `oracle.splib` were made switchable per model (`#define USES_KEM_SECRETS` and so on; S2 needed this). The cloud rerun after that change gave the same 71 verdicts and step counts (70 s, at most 153 MB); `oracle-cloud/` and `oracle_summary_cloud.txt` now hold that rerun. Raw output and traces are in `tamarin/results/oracle-cloud/` and the summary is `tamarin/results/oracle_summary_cloud.txt`. The Mac rerun writes `oracle-mac/` and `oracle_summary_mac.txt`.
 
 Verdicts are symbolic (Dolev–Yao, under A1–A5). They say nothing about computational or information-theoretic security.
 
