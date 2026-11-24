@@ -39,3 +39,9 @@ lit/**/*.pdf
 
 # Third-party papers: local copies only, not redistributed
 lit/pdfs/
+
+# Third-party code: local copies only, not redistributed (A-025)
+lit/code/
+
+# Smoke-run output (A-025)
+data/smoke/

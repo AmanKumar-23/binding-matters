@@ -155,7 +155,7 @@ def test_harness_writes_the_fields_h4_needs(tmp_path):
         rows = list(csv.DictReader(f))
     assert len(rows) == 10
     for r in rows:
-        assert r["schema"] == "3" and r["session"] == "1" and r["seed"] == "2026" and r["git_commit"]  # A-022
+        assert r["schema"] == "4" and r["session"] == "1" and r["seed"] == "2026" and r["git_commit"]  # A-025: was 3
         assert (r["design"], r["binding"]) in {("baseline", "na"), ("generic", "on")} and r["mode"]   # A-022
         assert r["ok"] == "True" and 0 < int(r["latency_ns"]) <= int(r["call_ns"])
     env = json.loads(next(tmp_path.glob("bench_*_env.json")).read_text())

@@ -239,3 +239,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written
 - Where: the files above (marked AI-BEGIN/END A-024; the oracle.splib change sits inside its A-023 block) · commit `sprint-s2`
 - Counted: yes, as code (about 350 lines of Tamarin, shell and Python) and as report text (about 2,700 words in the note)
+
+### A-025 · 2026-11-24 · Sprint S3 (Step 29: the four designs in code) · Claude Opus 5.5 (claude.ai)
+- Type: code + tests + design note; small changes to the harness, `hybrid.py` and the methodology
+- Prompt: sprint pack v3, S3 (started after my "done" on S2)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `bench/protocols/framework.py` (shared party class with timed primitives, ETSI 014 master and slave calls, uniform PQ-only fallback, a driver that runs any design and reports per-component times); one module per design from its paper's figure: `muckle_sharp.py` (Muckle# Fig. 1 with the Section 4 key ID; Muckle#+B), `muckle_pp.py` (Muckle++-style, Fig. 2 PSK branch over ETSI 014), `hovelmanns.py` (Fig. 4 / Fig. 9, Poly1305 one-time MACs), `clermont_henrich.py` (Fig. 3 with the Section 4 combiner); `registry.py` (names, E1 matrix, describe, run_handshake); `bench/protocols/DESIGNS.md` (what runs, binding fields and encoding, PQ-only mode per design, fidelity differences per paper, test results, Step 29 review, open items); `tests/test_designs.py` (93 cases); `scripts/smoke_summary.py`, `scripts/s3_check.sh`; `hybrid.py`: component timers and new Result fields; `bench/harness.py`: registry, `--protocols e1`, schema 4 rows with flights and timers; `tests/test_protocols.py`: schema 4; methodology: Clermont & Henrich row and two notes. Cloud: 158 tests passed, 1 skipped (test-vector placeholder); smoke run of the E1 matrix, 1,800 runs, all completed with equal keys
+- Kept: all as written
+- Where: the files above (marked AI-BEGIN/END A-025 or `# A-025`; `.gitignore` adds `lit/code/` and `data/smoke/`) · commit `sprint-s3`
+- Counted: yes, as code (about 1,500 lines of Python and shell, tests included) and as report text (about 2,600 words in DESIGNS.md and 120 in the methodology)

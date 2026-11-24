@@ -32,6 +32,7 @@ from .common import (HandshakeAbort, MLKEMKeyPair, hkdf, mac, mac_ok, mlkem_enca
                      unpack, x25519_keypair, x25519_shared, xor)
 
 QKD_KEY_BITS = 256
+_pc = time.perf_counter_ns   # A-025: component timers
 
 # AI-BEGIN A-018
 # X25519MLKEM768 share sizes: RFC 10024 (draft-ietf-tls-ecdhe-mlkem-05), sections 4.1-4.2
@@ -108,10 +109,15 @@ class Initiator:
         self.kid = b""
         self.q: bytes | None = None
         self.mode, self.cause = ("qkd" if cfg.use_qkd else "none"), ""   # A-022
+        self.ns = [0] * 5   # A-025: kem, dh, kdf, mac, aead (ns), as in framework.PARTS
 
     def start(self) -> bytes:
+        t = _pc()                                    # A-025: component timers
         self.kem = MLKEMKeyPair()
+        t1 = _pc()
         self.x_sk, self.x_pk = x25519_keypair()
+        self.ns[0] += t1 - t
+        self.ns[1] += _pc() - t1
         fields = [self.kem.pk, self.x_pk]
         if self.cfg.use_qkd:
             # AI-BEGIN A-022: uniform fallback (methodology, Section 2). If the key server cannot
@@ -133,20 +139,33 @@ class Initiator:
         try:
             f = _fields(m2, (MLKEM768_CT, X25519_LEN), extra=1 if self.cfg.key_confirmation else 0)
             ct, x_pk_r = f[0], f[1]
-            ss = self.kem.decaps(ct) + x25519_shared(self.x_sk, x_pk_r)
+            t = _pc()                                # A-025
+            ss = self.kem.decaps(ct)
+            t1 = _pc()
+            ss += x25519_shared(self.x_sk, x_pk_r)
+            self.ns[0] += t1 - t
+            self.ns[1] += _pc() - t1
         except PEER_ERRORS as e:
             raise HandshakeAbort(f"illegal_parameter: {e}") from e
         finally:
             self.kem.free()
         # AI-END A-018
+        t = _pc()                                    # A-025
         tkem = th(self.kem.pk, self.x_pk, ct, x_pk_r)
         key, kc, ctx = _derive(self.cfg, ss, self.q, tkem, self.kid, self.id.encode(), self.peer.encode())
+        self.ns[2] += _pc() - t
         if self.cfg.key_confirmation:
+            t = _pc()                                # A-025
             full = th(ctx, self.m1, pack(ct, x_pk_r))
-            if not mac_ok(kc, b"responder" + full, f[2]):
+            t1 = _pc()
+            ok = mac_ok(kc, b"responder" + full, f[2])
+            tag = mac(kc, b"initiator" + full) if ok else b""
+            self.ns[2] += t1 - t
+            self.ns[3] += _pc() - t1
+            if not ok:
                 raise HandshakeAbort("initiator: responder's key-confirmation tag is wrong")
             self.session_key = key
-            return pack(mac(kc, b"initiator" + full))
+            return pack(tag)
         self.session_key = key
         return None
 
@@ -159,6 +178,7 @@ class Responder:
         self.session_key: bytes | None = None
         self.kid = b""
         self.q: bytes | None = None
+        self.ns = [0] * 5   # A-025: kem, dh, kdf, mac, aead (ns)
 
     def respond(self, m1: bytes) -> bytes:
         self.m1 = m1
@@ -166,9 +186,13 @@ class Responder:
         f = _fields(m1, (MLKEM768_EK, X25519_LEN), extra=(0, 1) if self.cfg.use_qkd else 0)  # A-022
         kem_pk, x_pk_i = f[0], f[1]
         try:
+            t = _pc()                                  # A-025
             ct, ss_kem = mlkem_encaps(kem_pk)          # liboqs runs the FIPS 203 sec. 7.2 key check
+            t1 = _pc()
+            self.ns[0] += t1 - t
             x_sk, x_pk_r = x25519_keypair()
             ss = ss_kem + x25519_shared(x_sk, x_pk_i)  # cryptography refuses an all-zero secret
+            self.ns[1] += _pc() - t1
         except PEER_ERRORS as e:
             raise HandshakeAbort(f"illegal_parameter: {e}") from e
         if self.cfg.use_qkd and len(f) == 3:           # A-022: two fields = PQ-only fallback
@@ -179,18 +203,28 @@ class Responder:
                 raise HandshakeAbort(f"kme_error: {e}") from e
             self.q = q
         # AI-END A-018
+        t = _pc()                                      # A-025
         tkem = th(kem_pk, x_pk_i, ct, x_pk_r)
         key, kc, ctx = _derive(self.cfg, ss, self.q, tkem, self.kid, self.peer.encode(), self.id.encode())
+        self.ns[2] += _pc() - t
         self._key, self._kc = key, kc
         if self.cfg.key_confirmation:
+            t = _pc()                                  # A-025
             self._full = th(ctx, m1, pack(ct, x_pk_r))
-            return pack(ct, x_pk_r, mac(kc, b"responder" + self._full))
+            t1 = _pc()
+            tag = mac(kc, b"responder" + self._full)
+            self.ns[2] += t1 - t
+            self.ns[3] += _pc() - t1
+            return pack(ct, x_pk_r, tag)
         self.session_key = key
         return pack(ct, x_pk_r)
 
     def finish(self, m3: bytes) -> None:
         (tag,) = unpack(m3)
-        if not mac_ok(self._kc, b"initiator" + self._full, tag):
+        t = _pc()                                      # A-025
+        ok = mac_ok(self._kc, b"initiator" + self._full, tag)
+        self.ns[3] += _pc() - t
+        if not ok:
             raise HandshakeAbort("responder: initiator's key-confirmation tag is wrong")
         self.session_key = self._key
 
@@ -210,6 +244,16 @@ class Result:
     handshake_ns: int = 0   # A-018: Step 11 interval, handshake start to both keys derived
     mode: str = ""          # A-022: qkd, pq (fallback) or none (baseline)
     cause: str = ""         # A-022: why it fell back or failed (empty_pool, kme_error, kc_failure, ...)
+    # AI-BEGIN A-025: Step 29 per-component timers (ns) and network flights. kme_ns is the key-fetch
+    # part; t_other_ns is the rest (framing, parsing, Python), so kme_ns + all t_* = handshake_ns.
+    flights: int = 0
+    t_kem_ns: int = 0
+    t_dh_ns: int = 0
+    t_kdf_ns: int = 0
+    t_mac_ns: int = 0
+    t_aead_ns: int = 0
+    t_other_ns: int = 0
+    # AI-END A-025
 
 
 def run_handshake(name: str, alice_kme: KMEClient | None, bob_kme: KMEClient | None,
@@ -236,13 +280,19 @@ def run_handshake(name: str, alice_kme: KMEClient | None, bob_kme: KMEClient | N
     t1 = time.perf_counter_ns()          # A-018: both session keys derived, or the abort
     kmes = [k for k in (alice_kme, bob_kme) if k]
     ok = not abort and a.session_key is not None and b.session_key is not None
+    parts = [x + y for x, y in zip(a.ns, b.ns)]                  # A-025
+    kme_ns = sum(k.ns for k in kmes)
     return Result(
         protocol=name, ok=ok, keys_match=ok and a.session_key == b.session_key,
         bytes_i2r=i2r, bytes_r2i=r2i, messages=msgs,
         qkd_bytes=len(a.q) if a.q else 0,
-        kme_calls=sum(k.calls for k in kmes), kme_ns=sum(k.ns for k in kmes), abort=abort,
+        kme_calls=sum(k.calls for k in kmes), kme_ns=kme_ns, abort=abort,
         handshake_ns=t1 - t0,  # A-018
         mode=a.mode,           # A-022
         cause=("kc_failure" if "key-confirmation" in abort else abort.split(":")[0]) if abort else a.cause,
+        # AI-BEGIN A-025
+        flights=msgs, t_kem_ns=parts[0], t_dh_ns=parts[1], t_kdf_ns=parts[2], t_mac_ns=parts[3],
+        t_aead_ns=parts[4], t_other_ns=(t1 - t0) - kme_ns - sum(parts),
+        # AI-END A-025
     )
 # AI-END A-013

@@ -26,12 +26,12 @@ flowchart LR
 | Muckle# | [@battarbee2025quantumsafe] | Sent in the first message (Section 4), not in the transcript (Fig. 1) | Off = as published, modelled on the Section 4 version because the responder needs the key ID to fetch the key. On = my extension, which adds the key ID and SAE IDs to the KDF input. It is labelled "Muckle#+B" and is not the published protocol |
 | Muckle++-style | [@garms2024experimental], adapted to ETSI 014 | Index into the QKD key material | Off = index only. On = the key ID and SAE IDs added to the KDF input |
 | Hövelmanns et al. | [@hovelmanns2025qkd] | Two one-time MACs over the transcript; session key = XOR of the remaining material | On = as published. Off = the key ID (and SAE IDs, if present) left out of the MAC input; the MACs stay |
-| Clermont & Henrich | [@clermont2026best] | Multi-input KDF (key-ID handling to confirm from the full text) | On = as published. Off = the key ID (and SAE IDs, if present) left out of the KDF input |
+| Clermont & Henrich | [@clermont2026best] | Key ID in both MAC tags τ2 and τ3 and in the combiner context c_QKD = A‖B‖qkdKeyId (Fig. 3, Section 4) <!-- A-025: was "Multi-input KDF (key-ID handling to confirm from the full text)" --> | On = as published. Off = the key ID left out of τ2, τ3 and c_QKD, and the SAE IDs out of c_QKD <!-- A-025: was "left out of the KDF input"; τ2 and τ3 would keep the binding --> |
 | Baseline | X25519 + ML-KEM-768, ML-KEM secret first; key agreement only, with no authentication | No QKD | — |
 
 Four generic variants already exist from the Semester VII prototype (A-013): unbound, bound (key ID and SAE IDs in HKDF), bound with key confirmation, and XOR (the Fig. 5 pattern). They serve as validation controls, not as results about published designs.
 
-**Fallback policy.** One policy applies to every design. If a key request fails, the handshake continues without the QKD share and sets a PQ-only mode flag. This is my choice, not the papers', so RQ5 results describe this policy, not the designs as published. For a design that keys its authentication with QKD material, what PQ-only mode means is fixed per design in Step 29.
+**Fallback policy.** One policy applies to every design. If a key request fails, the handshake continues without the QKD share and sets a PQ-only mode flag. This is my choice, not the papers', so RQ5 results describe this policy, not the designs as published. For a design that keys its authentication with QKD material, what PQ-only mode means is fixed per design in Step 29 (done in S3: `bench/protocols/DESIGNS.md`, Section 4). <!-- A-025 -->
 
 ## 3. Track A: symbolic verification
 
@@ -233,4 +233,7 @@ This removes the April overload found in the Step 10 review.
 
 ### Changes after the review
 - 21 Nov 2026, during Step 13: P1 now tests the hybrid guarantee, with reveal rules for the KEM and Diffie–Hellman secrets (missed in the review above). The baseline is named as key agreement only, with per-component timers. E2 adds the refill-to-demand ratio and a fault-injection cell.
+<!-- AI-BEGIN A-025 -->
+- 24 Nov 2026, sprint S3: PQ-only mode per design (item 1) and the exact fields and encoding of every binding-on and binding-off variant (item 16) are fixed in `bench/protocols/DESIGNS.md`. Clermont & Henrich's key-ID carriage is confirmed from the full text (item 2): the key ID is in τ2, τ3 and c_QKD, so their binding-off variant removes it from all three.
+<!-- AI-END A-025 -->
 <!-- AI-END A-014 -->

@@ -23,6 +23,10 @@ PQ-only mode (about 50,000 per 60 s replicate); these are counted in the
 replicates file but get no row of their own unless --e2-all-rows is given. On the
 M2 this keeps the full E2 run (240 cells of 60 s) near 80 MB instead of about 2 GB.
 
+A-025: the four published designs (bench/protocols/registry.py), each with binding off and on, can
+be run by name or all at once with --protocols e1 (the E1 matrix); E1 rows (schema 4) add the
+network flights and the per-component times.
+
 Run:  python -m bench.harness --runs 1000 --warmup 50 --latencies 0,10
       python -m bench.harness --e2 --protocols unbound,bound --refills 10000,1000 --replicates 30
 """
@@ -48,16 +52,21 @@ import oqs
 
 from .clock import clock_ns  # A-022
 from .kme.client import KMEClient
-from .protocols.hybrid import PROTOCOLS, describe, run_handshake  # A-022: PROTOCOLS, describe
+from .protocols.registry import E1_PROTOCOLS, PROTOCOLS, describe, run_handshake  # A-025: all designs
 
-DEFAULT_PROTOCOLS = ["baseline", "unbound", "bound", "bound_kc"]
+DEFAULT_PROTOCOLS = ["baseline", "unbound", "bound", "bound_kc"]   # analysis.analyze still expects these
 # AI-BEGIN A-018: schema 2. latency_ns is now the Step 11 interval; call_ns is the whole call
 # A-022: schema 3 adds design, binding, rewarm, the key server's per-sub-block delay, mode and cause
 FIELDS = ["schema", "run_tag", "session", "seed", "git_commit", "env_sha", "block", "retries",
           "order_idx", "latency_cfg_ms", "protocol", "design", "binding", "run_id", "ok", "keys_match",
           "mode", "cause", "latency_ns", "call_ns", "cpu_ns", "kme_ns", "kme_calls", "bytes_i2r", "bytes_r2i",
           "bytes_total", "messages", "qkd_bytes", "thermal_level", "thermal_end", "rewarm",
-          "kme_sleeps_blk", "kme_sleep_ns_blk", "t_start_ns", "abort"]
+          "kme_sleeps_blk", "kme_sleep_ns_blk", "t_start_ns", "abort",
+          # AI-BEGIN A-025: schema 4 adds network flights and the Step 29 per-component timers
+          # (kme_ns + t_kem_ns + t_dh_ns + t_kdf_ns + t_mac_ns + t_aead_ns + t_other_ns = latency_ns)
+          "flights", "t_kem_ns", "t_dh_ns", "t_kdf_ns", "t_mac_ns", "t_aead_ns", "t_other_ns"]
+PART_FIELDS = ["flights", "t_kem_ns", "t_dh_ns", "t_kdf_ns", "t_mac_ns", "t_aead_ns", "t_other_ns"]
+# AI-END A-025
 E2_FIELDS = ["schema", "run_tag", "seed", "git_commit", "env_sha", "protocol", "design", "binding",
              "refill_bps", "replicate", "hs_idx", "t_start_ns", "t_end_ns", "ok", "keys_match", "mode",
              "cause", "latency_ns", "kme_calls", "qkd_bytes", "bytes_total", "abort"]   # A-022
@@ -242,7 +251,8 @@ def run_e2(a, protocols: list[str], env: dict, env_sha: str, tag: str) -> list[s
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--protocols", default=",".join(DEFAULT_PROTOCOLS))
+    ap.add_argument("--protocols", default=",".join(DEFAULT_PROTOCOLS),
+                    help="comma-separated names, or e1 for the E1 matrix (baseline + 4 designs x binding off/on)")  # A-025
     ap.add_argument("--latencies", default="0,10", help="injected key-server latency per request, ms")
     ap.add_argument("--runs", type=int, default=1000)
     ap.add_argument("--warmup", type=int, default=50)
@@ -266,7 +276,10 @@ def main() -> None:
     # AI-END A-022
     a = ap.parse_args()
 
-    protocols = a.protocols.split(",")
+    protocols = E1_PROTOCOLS if a.protocols == "e1" else a.protocols.split(",")   # A-025
+    unknown = [p for p in protocols if p not in PROTOCOLS]                          # A-025
+    if unknown:
+        sys.exit(f"unknown protocol(s): {', '.join(unknown)}; known: {', '.join(PROTOCOLS)}")
     latencies = [float(x) for x in a.latencies.split(",")]
     rng = random.Random(a.seed)
     tag = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -322,7 +335,7 @@ def main() -> None:
                             r, ns, cpu = one(p, alice, bob)
                             design, binding = describe(p)       # A-022
                             rows.append({
-                                "schema": 3, "run_tag": tag, "session": a.session, "seed": a.seed,
+                                "schema": 4, "run_tag": tag, "session": a.session, "seed": a.seed,  # A-025
                                 "git_commit": env["git_commit"], "env_sha": env_sha,
                                 "block": blk // a.block, "retries": attempt, "order_idx": blk + j,
                                 "latency_cfg_ms": lat, "protocol": p, "design": design, "binding": binding,
@@ -333,7 +346,7 @@ def main() -> None:
                                 "bytes_r2i": r["bytes_r2i"], "bytes_total": r["bytes_i2r"] + r["bytes_r2i"],
                                 "messages": r["messages"], "qkd_bytes": r["qkd_bytes"],
                                 "thermal_level": therm, "rewarm": a.rewarm, "t_start_ns": t_start,
-                                "abort": r["abort"],
+                                "abort": r["abort"], **{k: r[k] for k in PART_FIELDS},   # A-025
                             })
                         gc.enable()
                         s1 = kme_json(url, "/stats")             # A-022: after the timed runs
