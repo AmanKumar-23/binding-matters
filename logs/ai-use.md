@@ -248,3 +248,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written
 - Where: the files above (marked AI-BEGIN/END A-025 or `# A-025`; `.gitignore` adds `lit/code/` and `data/smoke/`) · commit `sprint-s3`
 - Counted: yes, as code (about 1,500 lines of Python and shell, tests included) and as report text (about 2,600 words in DESIGNS.md and 120 in the methodology)
+
+### A-026 · 2026-11-24 · Sprint S4 (pilot P0 and pre-registration) · Claude Opus 5.5 (claude.ai)
+- Type: code (run scripts, pre-registered analyses, pilot analysis, tests) + pilot tables + pre-registration text; small notes in the hypotheses and methodology documents
+- Prompt: sprint pack v3, S4 (started after my "done" on S3; continued after my "done" on the pilot run)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `scripts/pilot_p0.sh` (pilot P0: 9 cells x 200 runs at 0, 10 and 50 ms in four busy-wait/re-warm configurations, E2 pilot, fault-cell candidate); `analysis/h4.py` (H4: TOST on the Hodges-Lehmann shift with the rank-based interval, 36 cells, intersection-union, exclusions, run-condition checks, sensitivity analyses) and `analysis/h5.py` (H5: Kruskal-Wallis, Mann-Whitney U with Holm), both committed before the pilot data existed; `analysis/pilot.py` (spread, busy-wait and re-warm rules fixed before the data, joint-power simulation, E1 and E2 run times, E2 pilot table); `analysis/interval_compare.py`; `tests/test_analysis_prereg.py` (10 tests); `scripts/e1_session.sh` and `scripts/e2_run.sh`; `results/pilot/` (tables from my pilot run); `logs/preregistration.md`; notes in `design/05-hypotheses.ai-draft.md` (interval method) and `design/06-methodology.ai-draft.md` (busy-wait decision)
+- Kept: all as written; the pilot data in `data/raw/pilot-p0/` are my own run on the M2
+- Where: the files above (marked AI-BEGIN/END A-026 or `<!-- A-026 -->`) · commits `sprint-s4` (db47a21, 9bb576d, 05ed921) and the pre-registration commit
+- Counted: yes, as code (about 880 lines of Python and shell) and as report text (about 1,550 words in the pre-registration)
