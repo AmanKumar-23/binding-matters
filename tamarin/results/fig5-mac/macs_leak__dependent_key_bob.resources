@@ -1,0 +1,28 @@
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory Hovelmanns_Fig5_Replay] Theory loaded
+[Theory Hovelmanns_Fig5_Replay] Theory translated
+[Theory Hovelmanns_Fig5_Replay] Derivation checks started
+[Theory Hovelmanns_Fig5_Replay] Derivation checks ended
+[Theory Hovelmanns_Fig5_Replay] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+       21.15 real        30.33 user         2.73 sys
+           495665152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               35884  page reclaims
+                  45  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               16932  voluntary context switches
+              393368  involuntary context switches
+        339083176201  instructions retired
+         99213193333  cycles elapsed
+           475661176  peak memory footprint

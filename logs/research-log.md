@@ -177,3 +177,8 @@ Never edit an old entry; add a dated correction instead.
 - Finding: memory is the limit. The unguided searches need about 5–5.6 GB; the MAC version under OVERRIDE (Bob side), REUSE and OVERRIDE+REUSE ran out of memory at 5.8 GB with no verdict. S5 needs helper lemmas or the Mac's memory for these settings
 - Decision (Claude's, for me to confirm): the binding KEM (as ML-KEM) is the default KEM model for all four designs; the non-binding KEM stays as a sensitivity setting
 - Next: rerun on the Mac (`bash tamarin/run_oracle.sh && bash tamarin/run_fig5.sh`); S3 (the four implementations)
+
+## 2026-11-24 (Tue) · ~11:00 run by me; committed by Claude · S1 and S2 rerun on the M2
+- Done: `bash tamarin/run_oracle.sh`: 71 of 71 verdicts as expected, with the same verdicts and step counts as the cloud (34 s, at most 195 MB). `bash tamarin/run_fig5.sh`: a full run and then a `QUICK=1` run; the saved summary (`tamarin/results/fig5_summary_mac.txt`, 19 rows) is from the second. Every verdict and step count matches the cloud, including the two heavy runs, which finished on the M2 (two-party search: 30 steps, 126 s, 1.9 GB; non-binding KEM: 15 steps, 144 s, 3.4 GB; outputs in `tamarin/results/fig5-mac/`)
+- S2 done-when met: the attack appears without the MACs, disappears with them, and both traces are saved
+- Next: S3 (the four implementations)

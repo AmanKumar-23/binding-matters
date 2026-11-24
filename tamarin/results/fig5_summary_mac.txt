@@ -1,0 +1,44 @@
+Fig. 5 replay, 2026-11-24 05:32 UTC, Darwin arm64
+tamarin-prover 1.12.0; maude 3.5.1
+== nomac executable: 2 s, peak memory 121 MB; tamarin-prover --prove=executable  models/hovelmanns_fig5_replay.spthy
+== nomac swapped_kid_accepted: 2 s, peak memory 144 MB; tamarin-prover --prove=swapped_kid_accepted  models/hovelmanns_fig5_replay.spthy
+== nomac fig5_attack_trace: 18 s, peak memory 420 MB; tamarin-prover --prove=fig5_attack_trace  models/hovelmanns_fig5_replay.spthy
+== nomac no_key_replication: 2 s, peak memory 120 MB; tamarin-prover --prove=no_key_replication  models/hovelmanns_fig5_replay.spthy
+== nomac_nobind executable: 2 s, peak memory 121 MB; tamarin-prover --prove=executable -D=KEM_NOBIND models/hovelmanns_fig5_replay.spthy
+== nomac_nobind no_key_replication: 1 s, peak memory 120 MB; tamarin-prover --prove=no_key_replication -D=KEM_NOBIND models/hovelmanns_fig5_replay.spthy
+== nomac_nobind dependent_key_bob: 7 s, peak memory 280 MB; tamarin-prover --prove=dependent_key_bob -D=KEM_NOBIND models/hovelmanns_fig5_replay.spthy
+== macs executable: 2 s, peak memory 140 MB; tamarin-prover --prove=executable -D=MACS models/hovelmanns_fig5_replay.spthy
+== macs swapped_kid_accepted: 3 s, peak memory 142 MB; tamarin-prover --prove=swapped_kid_accepted -D=MACS models/hovelmanns_fig5_replay.spthy
+== macs dependent_key_alice: 5 s, peak memory 194 MB; tamarin-prover --prove=dependent_key_alice -D=MACS models/hovelmanns_fig5_replay.spthy
+== macs dependent_key_bob: 8 s, peak memory 267 MB; tamarin-prover --prove=dependent_key_bob -D=MACS models/hovelmanns_fig5_replay.spthy
+== macs no_key_replication: 2 s, peak memory 126 MB; tamarin-prover --prove=no_key_replication -D=MACS models/hovelmanns_fig5_replay.spthy
+== macs_nobind executable: 3 s, peak memory 136 MB; tamarin-prover --prove=executable -D=MACS,-D=KEM_NOBIND models/hovelmanns_fig5_replay.spthy
+== macs_nobind swapped_kid_accepted: 3 s, peak memory 140 MB; tamarin-prover --prove=swapped_kid_accepted -D=MACS,-D=KEM_NOBIND models/hovelmanns_fig5_replay.spthy
+== macs_nobind dependent_key_alice: 5 s, peak memory 191 MB; tamarin-prover --prove=dependent_key_alice -D=MACS,-D=KEM_NOBIND models/hovelmanns_fig5_replay.spthy
+== macs_nobind dependent_key_bob: 9 s, peak memory 258 MB; tamarin-prover --prove=dependent_key_bob -D=MACS,-D=KEM_NOBIND models/hovelmanns_fig5_replay.spthy
+== macs_nobind no_key_replication: 2 s, peak memory 129 MB; tamarin-prover --prove=no_key_replication -D=MACS,-D=KEM_NOBIND models/hovelmanns_fig5_replay.spthy
+== macs_leak dependent_key_alice: 11 s, peak memory 295 MB; tamarin-prover --prove=dependent_key_alice -D=MACS,-D=LEAK models/hovelmanns_fig5_replay.spthy
+== macs_leak dependent_key_bob: 21 s, peak memory 473 MB; tamarin-prover --prove=dependent_key_bob -D=MACS,-D=LEAK models/hovelmanns_fig5_replay.spthy
+
+Verdicts against the expected table:
+  nomac         executable                         verified (11 steps)                        OK
+  nomac         swapped_kid_accepted               verified (12 steps)                        OK
+  nomac         fig5_attack_trace                  verified (37 steps)                        OK
+  nomac         no_key_replication                 verified (6 steps)                         OK
+  nomac_nobind  executable                         verified (11 steps)                        OK
+  nomac_nobind  no_key_replication                 falsified - found trace (13 steps)         OK
+  nomac_nobind  dependent_key_bob                  falsified - found trace (15 steps)         OK
+  macs          executable                         verified (13 steps)                        OK
+  macs          swapped_kid_accepted               falsified - no trace found (38 steps)      OK
+  macs          dependent_key_alice                verified (109 steps)                       OK
+  macs          dependent_key_bob                  verified (206 steps)                       OK
+  macs          no_key_replication                 verified (6 steps)                         OK
+  macs_nobind   executable                         verified (13 steps)                        OK
+  macs_nobind   swapped_kid_accepted               falsified - no trace found (38 steps)      OK
+  macs_nobind   dependent_key_alice                verified (123 steps)                       OK
+  macs_nobind   dependent_key_bob                  verified (232 steps)                       OK
+  macs_nobind   no_key_replication                 verified (12 steps)                        OK
+  macs_leak     dependent_key_alice                verified (237 steps)                       OK
+  macs_leak     dependent_key_bob                  verified (461 steps)                       OK
+
+RESULT: all 19 verdicts as expected

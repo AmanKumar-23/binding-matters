@@ -1295,7 +1295,7 @@ summary of summaries:
 
 analyzed: models/oracle.spthy
 
-  processing time: 5.15s
+  processing time: 5.07s
   
   executable (exists-trace): verified (6 steps)
   probe_executable (exists-trace): verified (10 steps)

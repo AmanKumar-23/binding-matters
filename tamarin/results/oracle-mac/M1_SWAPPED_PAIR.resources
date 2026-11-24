@@ -8,12 +8,12 @@ maude tool: 'maude'
 [Theory ETSI014_Oracle] Theory closed
 [Saturating Sources] Step 1 (Max 5)
 [Saturating Sources] Done
-        1.74 real         2.12 user         0.22 sys
-           102350848  maximum resident set size
+        1.74 real         2.15 user         0.22 sys
+           100237312  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               10382  page reclaims
+               10255  page reclaims
                   32  page faults
                    0  swaps
                    0  block input operations
@@ -21,8 +21,8 @@ maude tool: 'maude'
                    0  messages sent
                    0  messages received
                    0  signals received
-                  21  voluntary context switches
-               32084  involuntary context switches
-         20887070984  instructions retired
-          6869240752  cycles elapsed
-            82248304  peak memory footprint
+                  19  voluntary context switches
+               32992  involuntary context switches
+         21100058510  instructions retired
+          6949871446  cycles elapsed
+            80101952  peak memory footprint
