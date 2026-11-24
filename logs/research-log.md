@@ -204,3 +204,9 @@ Never edit an old entry; add a dated correction instead.
 - Finding: at n = 200 every H4 cell already lies inside the 2% margin; shifts were between -0.4% and +1.2%. The baseline is 4-7.5x slower in the 10 and 50 ms blocks than at 0 ms, so cross-block numbers stay descriptive. One block (10 ms, re-warm) ran about 10% slower with three times the spread, probably because of other activity on the Mac
 - Estimates: E1 about 31 minutes per session; E2 about 4.7 hours (4.0 main and 0.7 fault cell)
 - Next: send the pre-registration email; S5 (Tamarin, Hövelmanns et al. first); E2 overnight (S7); E1 session 1 (S6)
+
+## 2026-11-24 (Tue) · 15:46–16:18 run by me; checked and committed by Claude · E1 session 1 (S6)
+- Done: `bash scripts/e1_session.sh 1` on the M2 at commit e65d115 (the pre-registration commit): 27,000 runs, 1,000 per cell and latency (`data/raw/e1/bench_20261124-154614.csv`, `logs/e1-session1-20261124.txt`)
+- Check (`python -m analysis.e1_check`, no H4 test before all three sessions): AC power, Low Power Mode off, clean tree; no exclusions; thermal level 0 at the start and end of all 135 sub-blocks, no sub-block reruns; every design run in QKD mode; constant bytes and QKD bits per protocol. Session valid, no rerun (`results/e1-session1-check.txt`)
+- Note: the 10 ms block ran slower than in the pilot (designs about 31.3 ms against 27.4 ms), a reminder that sessions are analysed separately
+- Next: sessions 2 and 3 on Wed 25 and Thu 26
