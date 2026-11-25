@@ -302,3 +302,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written, pending my review of the model and of `clermont_henrich.md`
 - Where: the files above (marked AI-BEGIN/END A-031) · commit `s5-clermont-henrich`
 - Counted: yes, as code (about 280 lines: the model; the plans are configuration) and as report text (about 3,200 words in `clermont_henrich.md`, without the generated tables)
+
+### A-033 · 2026-11-25 · Sprint S6, E1 session 2 aborted start: check, log-name fix, deviation 2 · Claude Opus 5.5 (claude.ai)
+- Type: review (data check with the A-027 script) + code (log-name fix in `scripts/e1_session.sh`) + text (deviation 2, research-log entry); the run and its stop are mine
+- Prompt: my "I STOP IT BY USING Ctrl-C COMMAND", after Claude found the extra start
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `results/e1-session2-attempt2-check.txt`; this start's log kept as `logs/e1-session2-20261125-1008.txt` and attempt 1's log restored from git; the fix in `scripts/e1_session.sh`; deviation 2 in `logs/preregistration.md`; research-log entry
+- Kept: all as written; whether the start counts as session 2's rerun is for me and my supervisor
+- Where: the files above (`A-033` on the changed lines) · commit `e1-session-2-aborted-start`
+- Counted: yes, as code (2 lines) and as report text (about 400 words)

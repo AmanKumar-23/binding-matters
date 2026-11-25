@@ -1,0 +1,8 @@
+data/raw/e1/bench_20261125-100824.csv: session 2, started 2026-11-25T04:38:24+00:00, git 5840ad2
+Run conditions: bench_20261125-100824.csv: uncommitted changes (git_dirty = True)
+Rows: 2400; runs per cell and latency: [231, 234, 251, 271, 273, 281, 284, 285, 290] (expected [1000])
+Excluded rows: 0 {}; cells above 1%: 0
+Thermal level at sub-block start: {'0': 2400}; at end: {'0': 2400}; sub-blocks rerun: 0 rows
+Design runs not in QKD mode: 0
+Bytes and QKD bits constant per protocol: True
+RERUN this session (pre-registered rule)
