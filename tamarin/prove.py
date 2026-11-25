@@ -43,9 +43,19 @@ def peak_mb() -> float:
 
 def child(limit: int, outfile: str, args: list[str]) -> None:
     """Run one Tamarin call in this fresh process, so RUSAGE_CHILDREN is that call's own peak. Tamarin
-    runs in its own process group, so that at the time limit its Maude processes stop with it."""
+    runs in its own process group, so that at the time limit its Maude processes stop with it, and so
+    that Ctrl-C, a closed terminal or a kill stops Tamarin too instead of leaving it running."""
     with open(outfile, "a") as out:
         p = subprocess.Popen(args, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+
+        def stop(*_):
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            sys.exit(130)
+        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            signal.signal(sig, stop)
         try:
             rc = p.wait(timeout=limit)
         except subprocess.TimeoutExpired:
