@@ -1,0 +1,9 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P2_agreement_alice --output-json=results/clermont_henrich-cloud/reuse_off_ltk__P2_agreement_alice.json --output-dot=results/clermont_henrich-cloud/reuse_off_ltk__P2_agreement_alice.dot -D=BIND_OFF -D=REUSE -D=LTK /home/claude/bm/tamarin/models/clermont_henrich.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory ClermontHenrich] Theory loaded
+[Theory ClermontHenrich] Theory translated
+[Theory ClermontHenrich] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done

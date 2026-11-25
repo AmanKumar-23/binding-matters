@@ -1,0 +1,9 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P1_secrecy_bob --output-json=results/clermont_henrich-cloud/reuse_off_ltk_kem__P1_secrecy_bob.json --output-dot=results/clermont_henrich-cloud/reuse_off_ltk_kem__P1_secrecy_bob.dot -D=BIND_OFF -D=REUSE -D=LTK -D=KEMREV /home/claude/bm/tamarin/models/clermont_henrich.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory ClermontHenrich] Theory loaded
+[Theory ClermontHenrich] Theory translated
+[Theory ClermontHenrich] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done

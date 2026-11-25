@@ -245,3 +245,12 @@ Never edit an old entry; add a dated correction instead.
 - Decision (Claude's, for me to confirm): no PSK for an SAE with itself (no benchmark run has one; without the restriction Tamarin's first override counterexample was such a run, and `P4_same_kid_same_key` got no verdict in 5 min); the receiver checks the header, as the implementation does; P1's PSK exception also needs the QKD key broken, because k2 needs it
 - Disclosure: not triggered (every trace is on our ETSI 014 adaptation; Fig. 2 has no key ID on the wire)
 - Next: the Mac run of the final proofs (`caffeinate -dimsu bash tamarin/run_final.sh`, all designs, resumable); S5 for Clermont & Henrich and Muckle# (cloud triage running) <!-- A-030 -->
+
+## 2026-11-25 (Wed) · Claude session (~13:45–15:55 IST) · Sprint S5 (Steps 25–26), Clermont and Henrich
+- Done: Tamarin model of Π_HAKE (Fig. 3, combiner inputs of Section 3.1) on the S1 oracle, message by message, with the modelling-choices table; P1–P5 in the honest, leak, override and reuse settings, binding on (as published) and off (our variant), plus override and reuse together for P4 and P5. Cloud triage: 92 runs, 5–15 min each, heap capped at 5.4 GB (A-031). Note: `tamarin/results/clermont_henrich.md`; verdicts: `tamarin/results/verdicts.csv`
+- Result: published protocol. P4 and P5 verified in all four settings and with override and reuse together; P2 for Alice verified everywhere; P1 and P3 verified everywhere except for Bob under override (no verdict in 10 min). P2 for Bob fails everywhere: the key confirmation runs one way, Bob to Alice, as the paper says (p. 15)
+- Result: binding off (key ID out of τ2, τ3 and c_QKD). P4 and P5 hold in honest and leak and fail under override and reuse (one QKD key under two key IDs, then a non-partner's reveal gives Alice's key), and P1, P2 for Alice and P3 fail with them; the same pattern as Hövelmanns et al. with binding off
+- H1: holds for this design (every P4 and P5 lemma of the published protocol verified, none open)
+- Decision (Claude's, for me to confirm): P1's KEM clause is left out because c_KEM carries the static KEM keys k1 and k2, so only the peer's long-term key (with the QKD key broken) lets the attacker in; the hybrid ephemeral KEM is one KEM, as in the Hövelmanns model
+- Disclosure: not triggered
+- Next: S5 for Muckle# (cloud triage running); the Mac run of the final proofs covers this design too (`tamarin/run_final.sh`) <!-- A-031 -->

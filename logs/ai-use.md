@@ -293,3 +293,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written, pending my review of the model and of `muckle_pp.md`
 - Where: the files above (marked AI-BEGIN/END A-030) · commit `s5-muckle-pp`
 - Counted: yes, as code (about 380 lines: model, final-run script and script changes; the plans are configuration) and as report text (about 4,850 words in `muckle_pp.md`, without the generated tables)
+
+### A-031 · 2026-11-25 · Sprint S5 (Steps 25–26), Clermont and Henrich · Claude Opus 5.5 (claude.ai)
+- Type: model (Tamarin) + review (Step 25 comparison with Fig. 3 and Section 3.1) + text (results note, log entries); the cloud triage runs are Claude's, the Mac rerun is mine
+- Prompt: Sprint S5 for Clermont and Henrich (`logs/prompt-pack-v3-sprint.md`)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `tamarin/models/clermont_henrich.spthy`; `tamarin/plans/clermont_henrich.txt` and `clermont_henrich-triage.txt`; `tamarin/results/clermont_henrich-cloud/` (92 runs, outputs, traces); `tamarin/results/clermont_henrich-traces/`; `tamarin/results/clermont_henrich.md`; `tamarin/results/verdicts.csv`; research-log entry
+- Kept: all as written, pending my review of the model and of `clermont_henrich.md`
+- Where: the files above (marked AI-BEGIN/END A-031) · commit `s5-clermont-henrich`
+- Counted: yes, as code (about 280 lines: the model; the plans are configuration) and as report text (about 3,200 words in `clermont_henrich.md`, without the generated tables)
