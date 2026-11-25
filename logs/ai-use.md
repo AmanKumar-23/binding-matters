@@ -266,3 +266,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written
 - Where: the files above (marked AI-BEGIN/END A-027 or `<!-- A-027 -->`) · commits `e1-session-1` (db972e6) and `e2` (2851c8a)
 - Counted: yes, as code (about 50 lines) and as report text (about 450 words)
+
+### A-029 · 2026-11-25 · Sprint S6, E1 session 2 attempt 1: check · Claude Opus 5.5 (claude.ai)
+- Type: review (data check with the A-027 script) + text (research-log entry); the run is mine
+- Prompt: my "E1 SESSION 2 COMPLETED, WHAT I HAVE TO DO NEXT"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `results/e1-session2-attempt1-check.txt` (output of `analysis/e1_check.py`: session invalid, battery power); research-log entry with the rerun plan
+- Kept: all as written
+- Where: the files above (`<!-- A-029 -->` in the log) · commit `e1-session-2-attempt-1`
+- Counted: yes, as report text (about 200 words)

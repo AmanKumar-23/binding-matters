@@ -1,0 +1,8 @@
+data/raw/e1/bench_20261125-060153.csv: session 2, started 2026-11-25T00:31:53+00:00, git 3396147
+Run conditions: bench_20261125-060153.csv: not on AC power (Now drawing from 'Battery Power')
+Rows: 27000; runs per cell and latency: [1000] (expected [1000])
+Excluded rows: 0 {}; cells above 1%: 0
+Thermal level at sub-block start: {'0': 27000}; at end: {'0': 27000}; sub-blocks rerun: 0 rows
+Design runs not in QKD mode: 0
+Bytes and QKD bits constant per protocol: True
+RERUN this session (pre-registered rule)
