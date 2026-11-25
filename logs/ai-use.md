@@ -303,6 +303,15 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Where: the files above (marked AI-BEGIN/END A-031) · commit `s5-clermont-henrich`
 - Counted: yes, as code (about 280 lines: the model; the plans are configuration) and as report text (about 3,200 words in `clermont_henrich.md`, without the generated tables)
 
+### A-032 · 2026-11-25 · Sprint S5 (Steps 25–26), Muckle# · Claude Opus 5.5 (claude.ai)
+- Type: model (Tamarin) + review (Step 25 comparison with Fig. 1 and Section 4) + text (results note, log entries); the cloud triage runs are Claude's, the Mac rerun is mine
+- Prompt: Sprint S5 for Muckle# (`logs/prompt-pack-v3-sprint.md`)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `tamarin/models/muckle_sharp.spthy`; `tamarin/plans/muckle_sharp.txt` and `muckle_sharp-triage.txt`; `tamarin/results/muckle_sharp-cloud/` (76 runs, outputs, traces); `tamarin/results/muckle_sharp-traces/`; `tamarin/results/muckle_sharp.md`; `tamarin/results/verdicts.csv`; `tamarin/trace_steps.py` now reads gzip-compressed traces (`A-032` on the changed lines; this model's traces reach about 54 MB uncompressed); research-log entry
+- Kept: all as written, pending my review of the model and of `muckle_sharp.md`
+- Where: the files above (marked AI-BEGIN/END A-032) · commit `s5-muckle-sharp`
+- Counted: yes, as code (about 380 lines: the model; the plans are configuration) and as report text (about 5,500 words in `muckle_sharp.md`, without the generated tables)
+
 ### A-033 · 2026-11-25 · Sprint S6, E1 session 2 aborted start: check, log-name fix, deviation 2 · Claude Opus 5.5 (claude.ai)
 - Type: review (data check with the A-027 script) + code (log-name fix in `scripts/e1_session.sh`) + text (deviation 2, research-log entry); the run and its stop are mine
 - Prompt: my "I STOP IT BY USING Ctrl-C COMMAND", after Claude found the extra start

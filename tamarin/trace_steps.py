@@ -2,8 +2,9 @@
 """Print a Tamarin trace (from --output-json) as a numbered list of protocol, key-server and reveal
 steps in an order consistent with the trace, leaving out the attacker's own deduction steps.
 
-Usage:  python3 tamarin/trace_steps.py <trace.json> [> steps.txt]
+Usage:  python3 tamarin/trace_steps.py <trace.json or trace.json.gz> [> steps.txt]
 """
+import gzip   # A-032: large traces are kept gzip-compressed
 import json
 import sys
 from collections import defaultdict
@@ -17,7 +18,7 @@ def show(fact: str) -> str:
 
 
 def main(path: str) -> None:
-    g = json.load(open(path))["graphs"][0]
+    g = json.load(gzip.open(path, "rt") if path.endswith(".gz") else open(path))["graphs"][0]   # A-032
     nodes = {n["jgnId"]: n for n in g["jgNodes"]}
     deps = defaultdict(set)
     for e in g["jgEdges"]:

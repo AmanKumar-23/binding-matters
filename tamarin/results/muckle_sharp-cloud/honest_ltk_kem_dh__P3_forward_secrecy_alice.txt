@@ -1,0 +1,9 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P3_forward_secrecy_alice --output-json=results/muckle_sharp-cloud/honest_ltk_kem_dh__P3_forward_secrecy_alice.json --output-dot=results/muckle_sharp-cloud/honest_ltk_kem_dh__P3_forward_secrecy_alice.dot -D=BIND_OFF -D=LTK -D=KEMREV -D=DHREV /home/claude/bm/tamarin/models/muckle_sharp.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory MuckleSharp] Theory loaded
+[Theory MuckleSharp] Theory translated
+[Theory MuckleSharp] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
