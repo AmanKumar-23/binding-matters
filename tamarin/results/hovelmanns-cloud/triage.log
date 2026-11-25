@@ -1,0 +1,199 @@
+well-formedness  (no flags)                               ok
+well-formedness  -D=LTK -D=KEMREV                         ok
+well-formedness  -D=LTK                                   ok
+honest                 executable                   verified         13 steps      3.0 s    110 MB  verified (13 steps)
+honest_ltk_kem         P1_secrecy_alice             verified        238 steps     14.6 s    319 MB  verified (238 steps)
+honest_ltk_kem         P1_secrecy_bob               verified       1206 steps    108.7 s   1421 MB  verified (1206 steps)
+honest_ltk_kem         P3_forward_secrecy_alice     verified        238 steps     14.4 s    321 MB  verified (238 steps)
+honest_ltk_kem         P3_forward_secrecy_bob       verified       1206 steps    110.3 s   1435 MB  verified (1206 steps)
+honest_ltk             P2_agreement_alice           verified         92 steps      5.5 s    183 MB  verified (92 steps)
+honest_ltk             P2_agreement_bob             falsified         5 steps      1.5 s    101 MB  falsified - found trace (5 steps)
+honest                 P4_same_key_same_kid         verified          6 steps      1.6 s    101 MB  verified (6 steps)
+honest                 P4_same_kid_same_key         verified         38 steps      3.6 s    120 MB  verified (38 steps)
+honest                 P5_dependent_key_alice       verified        109 steps      6.4 s    171 MB  verified (109 steps)
+honest                 P5_dependent_key_bob         verified        206 steps     14.3 s    240 MB  verified (206 steps)
+well-formedness  -D=LEAK                                  ok
+leak                   executable                   verified         13 steps      2.8 s    122 MB  verified (13 steps)
+leak                   P4_same_key_same_kid         verified          6 steps      1.6 s    101 MB  verified (6 steps)
+leak                   P4_same_kid_same_key         verified         90 steps      7.9 s    166 MB  verified (90 steps)
+leak                   P5_dependent_key_alice       verified        237 steps     18.0 s    278 MB  verified (237 steps)
+leak                   P5_dependent_key_bob         verified        461 steps     38.6 s    460 MB  verified (461 steps)
+well-formedness  -D=OVERRIDE                              ok
+override               executable                   verified         13 steps     46.9 s   1892 MB  verified (13 steps)
+override               P4_same_key_same_kid         inconclusive        steps    192.1 s   6083 MB  no verdict: out of memory
+override               P4_same_kid_same_key         inconclusive        steps    236.4 s   6082 MB  no verdict: out of memory
+override               P5_dependent_key_alice       inconclusive        steps    132.5 s   6083 MB  no verdict: out of memory
+override               P5_dependent_key_bob         inconclusive        steps    100.4 s   6083 MB  no verdict: out of memory
+well-formedness  -D=REUSE                                 ok
+reuse                  executable                   verified         13 steps      4.6 s    205 MB  exists-trace: verified (13 steps)
+reuse                  P4_same_key_same_kid         verified         33 steps      5.1 s    203 MB  all-traces: verified (33 steps)
+reuse                  P4_same_kid_same_key         verified        271 steps     34.7 s    441 MB  all-traces: verified (271 steps)
+reuse                  P5_dependent_key_alice       inconclusive        steps    381.6 s   6082 MB  no verdict: out of memory
+reuse                  P5_dependent_key_bob         inconclusive        steps    412.1 s   6081 MB  no verdict: out of memory
+well-formedness  -D=REUSE -D=HELPERS                      ok
+reuse_h                kp_secret                    verified         32 steps      5.0 s    187 MB  all-traces: verified (32 steps)
+reuse_h                kp_at_most_two               verified        362 steps     11.2 s    564 MB  all-traces: verified (362 steps)
+reuse_h                kp_shared_means_partners     verified        220 steps     14.3 s    377 MB  all-traces: verified (220 steps)
+reuse_h                P5_dependent_key_alice       inconclusive        steps    366.3 s   6083 MB  no verdict: out of memory
+reuse_h                P5_dependent_key_bob         inconclusive        steps    457.5 s   6083 MB  no verdict: out of memory
+well-formedness  -D=OVERRIDE                              ok
+override               executable                   verified         13 steps      4.4 s    173 MB  exists-trace: verified (13 steps)
+override               P4_same_key_same_kid         verified         29 steps      4.4 s    146 MB  all-traces: verified (29 steps)
+override               P4_same_kid_same_key         verified        356 steps     45.8 s    451 MB  all-traces: verified (356 steps)
+override               P5_dependent_key_alice       verified       3552 steps    491.4 s   4863 MB  all-traces: verified (3552 steps)
+override               P5_dependent_key_bob         inconclusive        steps    371.1 s   6080 MB  no verdict: out of memory
+well-formedness  -D=OVERRIDE -D=HELPERS                   ok
+override_h             kp_secret                    verified         28 steps      3.8 s    144 MB  all-traces: verified (28 steps)
+override_h             kp_at_most_two               verified        291 steps      8.5 s    407 MB  all-traces: verified (291 steps)
+override_h             kp_shared_means_partners     verified        185 steps     11.3 s    299 MB  all-traces: verified (185 steps)
+override_h             P5_dependent_key_alice       verified       3413 steps    453.9 s   5007 MB  all-traces: verified (3413 steps)
+override_h             P5_dependent_key_bob         inconclusive        steps    490.9 s   6081 MB  no verdict: out of memory
+well-formedness  -D=REUSE -D=HELPERS                      ok
+reuse_h                kp_secret                    verified         32 steps      4.7 s    189 MB  all-traces: verified (32 steps)
+reuse_h                kp_at_most_two               verified        362 steps     12.1 s    592 MB  all-traces: verified (362 steps)
+reuse_h                kp_shared_means_partners     verified        220 steps     13.5 s    373 MB  all-traces: verified (220 steps)
+reuse_h                P5_dependent_key_alice       inconclusive        steps    900.2 s   6064 MB  no verdict: time limit
+reuse_h                P5_dependent_key_bob         inconclusive        steps    900.2 s   5980 MB  no verdict: time limit
+well-formedness  -D=OVERRIDE -D=HELPERS                   ok
+override_h             kp_secret                    verified         28 steps      3.5 s    142 MB  all-traces: verified (28 steps)
+override_h             kp_at_most_two               verified        291 steps      7.9 s    425 MB  all-traces: verified (291 steps)
+override_h             kp_shared_means_partners     verified        185 steps     10.5 s    307 MB  all-traces: verified (185 steps)
+override_h             P5_dependent_key_alice       verified       3413 steps    450.1 s   4470 MB  all-traces: verified (3413 steps)
+override_h             P5_dependent_key_bob         inconclusive        steps    900.3 s   5863 MB  no verdict: time limit
+well-formedness  -D=REUSE                                 ok
+reuse                  executable                   verified         13 steps      4.5 s    206 MB  exists-trace: verified (13 steps)
+reuse                  P4_same_key_same_kid         verified         33 steps      5.0 s    201 MB  all-traces: verified (33 steps)
+reuse                  P4_same_kid_same_key         verified        271 steps     37.6 s    449 MB  all-traces: verified (271 steps)
+reuse                  P5_dependent_key_alice       inconclusive        steps    900.2 s   6056 MB  no verdict: time limit
+reuse                  P5_dependent_key_bob         inconclusive        steps    900.2 s   6055 MB  no verdict: time limit
+well-formedness  -D=REUSE -D=LEAK                         ok
+well-formedness  -D=OVERRIDE -D=LEAK                      ok
+reuse_leak             P5_dependent_key_alice       inconclusive        steps    900.2 s   6057 MB  no verdict: time limit
+reuse_leak             P5_dependent_key_bob         inconclusive        steps    900.2 s   6057 MB  no verdict: time limit
+skipping 17 runs already in results/hovelmanns-cloud/runs.csv
+well-formedness  -D=OVERRIDE -D=LEAK                      ok
+override_leak          P5_dependent_key_alice       inconclusive        steps    900.2 s   6057 MB  no verdict: time limit
+override_leak          P5_dependent_key_bob         inconclusive        steps    900.2 s   6057 MB  no verdict: time limit
+skipping 19 runs already in results/hovelmanns-cloud/runs.csv
+well-formedness  -D=MAC_REVERSED                          ok
+well-formedness  -D=OVERRIDE -D=SPLIT_KEYS -D=MAC_REVERSED ok
+honest_rev             executable                   verified         13 steps      2.9 s    124 MB  exists-trace: verified (13 steps)
+honest_rev             P5_dependent_key_alice       verified        109 steps      7.3 s    185 MB  all-traces: verified (109 steps)
+honest_rev             P5_dependent_key_bob         verified        206 steps     15.0 s    262 MB  all-traces: verified (206 steps)
+override_rev           executable                   verified         13 steps     49.4 s   2053 MB  exists-trace: verified (13 steps)
+override_rev           nonpartners_same_key         inconclusive        steps    600.2 s   4444 MB  no verdict: time limit
+skipping 24 runs already in results/hovelmanns-cloud/runs.csv
+well-formedness  -D=OVERRIDE -D=SPLIT_KEYS -D=MAC_REVERSED ok
+well-formedness  -D=OVERRIDE -D=SPLIT_KEYS                ok
+override_rev           rev_nonpartners_same_key_pinned verified         16 steps     24.7 s   1182 MB  exists-trace: verified (16 steps)
+override_split         split_partners_differ_pinned inconclusive        steps    600.2 s   6057 MB  no verdict: time limit
+skipping 26 runs already in results/hovelmanns-cloud/runs.csv
+well-formedness  -D=OVERRIDE -D=SPLIT_KEYS                ok
+override_split         executable                   verified         13 steps     49.9 s   1921 MB  exists-trace: verified (13 steps)
+override_split         split_key_partners_differ    verified         16 steps     37.0 s   1513 MB  exists-trace: verified (16 steps)
+override_split         nonpartners_same_key         inconclusive        steps    600.2 s   6042 MB  no verdict: time limit
+override_split         P4_same_key_same_kid         inconclusive        steps    600.2 s   5979 MB  no verdict: time limit
+override_split         P4_same_kid_same_key         inconclusive        steps    600.2 s   5897 MB  no verdict: time limit
+override_split         P5_dependent_key_alice       inconclusive        steps    600.2 s   6041 MB  no verdict: time limit
+override_split         P5_dependent_key_bob         inconclusive        steps    600.3 s   6041 MB  no verdict: time limit
+skipping 33 runs already in results/hovelmanns-cloud/runs.csv
+well-formedness  -D=OVERRIDE -D=SPLIT_KEYS -D=MAC_REVERSED ok
+override_rev           P5_dependent_key_alice       inconclusive        steps    600.2 s   6041 MB  no verdict: time limit
+override_rev           P5_dependent_key_bob         inconclusive        steps    600.2 s   6042 MB  no verdict: time limit
+skipping 35 runs already in results/hovelmanns-cloud/runs.csv
+well-formedness  -D=BIND_OFF                              ok
+well-formedness  -D=BIND_OFF -D=LEAK                      ok
+well-formedness  -D=BIND_OFF -D=OVERRIDE                  ok
+well-formedness  -D=BIND_OFF -D=REUSE                     ok
+honest_off             P4_same_key_same_kid         verified          6 steps      1.7 s     96 MB  all-traces: verified (6 steps)
+honest_off             P4_same_kid_same_key         verified         38 steps      3.6 s    114 MB  all-traces: verified (38 steps)
+honest_off             P5_dependent_key_alice       verified        109 steps      6.8 s    154 MB  all-traces: verified (109 steps)
+honest_off             P5_dependent_key_bob         verified        206 steps     13.8 s    220 MB  all-traces: verified (206 steps)
+leak_off               P4_same_key_same_kid         verified          6 steps      1.6 s     95 MB  all-traces: verified (6 steps)
+leak_off               P4_same_kid_same_key         verified         90 steps      7.5 s    143 MB  all-traces: verified (90 steps)
+leak_off               P5_dependent_key_alice       verified        237 steps     16.1 s    255 MB  all-traces: verified (237 steps)
+leak_off               P5_dependent_key_bob         verified        461 steps     35.9 s    417 MB  all-traces: verified (461 steps)
+override_off           P4_same_key_same_kid         falsified        14 steps     20.7 s    877 MB  all-traces: falsified - found trace (14 steps)
+override_off           P4_same_kid_same_key         falsified        14 steps     21.2 s    397 MB  all-traces: falsified - found trace (14 steps)
+override_off           P5_dependent_key_alice       falsified        15 steps     41.9 s    784 MB  all-traces: falsified - found trace (15 steps)
+override_off           P5_dependent_key_bob         falsified        15 steps     80.5 s    867 MB  all-traces: falsified - found trace (15 steps)
+reuse_off              P4_same_key_same_kid         falsified        14 steps     61.0 s   3170 MB  all-traces: falsified - found trace (14 steps)
+reuse_off              P4_same_kid_same_key         falsified        14 steps     16.8 s    517 MB  all-traces: falsified - found trace (14 steps)
+reuse_off              P5_dependent_key_alice       inconclusive        steps    600.2 s   5055 MB  no verdict: time limit
+reuse_off              P5_dependent_key_bob         inconclusive        steps    600.3 s   4562 MB  no verdict: time limit
+skipping 51 runs already in results/hovelmanns-cloud/runs.csv
+well-formedness  -D=LEAK -D=LTK                           ok
+well-formedness  -D=OVERRIDE -D=LTK                       ok
+well-formedness  -D=REUSE -D=LTK                          ok
+leak_ltk               P2_agreement_alice           verified        160 steps     10.0 s    292 MB  all-traces: verified (160 steps)
+leak_ltk               P2_agreement_bob             falsified         5 steps      1.6 s    106 MB  all-traces: falsified - found trace (5 steps)
+override_ltk           P2_agreement_alice           verified        488 steps     42.2 s    780 MB  all-traces: verified (488 steps)
+override_ltk           P2_agreement_bob             falsified         5 steps      2.4 s    144 MB  all-traces: falsified - found trace (5 steps)
+reuse_ltk              P2_agreement_alice           verified        570 steps     57.7 s    828 MB  all-traces: verified (570 steps)
+reuse_ltk              P2_agreement_bob             falsified         5 steps      2.9 s    188 MB  all-traces: falsified - found trace (5 steps)
+skipping 57 runs already in results/hovelmanns-cloud/runs.csv
+well-formedness  (no flags)                               ok
+well-formedness  -D=LTK -D=KEMREV                         ok
+well-formedness  -D=LTK                                   ok
+well-formedness  -D=LEAK                                  ok
+honest                 executable                   verified         13 steps      2.8 s    125 MB  exists-trace: verified (13 steps)
+honest_ltk_kem         P1_secrecy_alice             verified        238 steps     13.5 s    317 MB  all-traces: verified (238 steps)
+honest_ltk_kem         P1_secrecy_bob               verified       1206 steps    101.8 s   1405 MB  all-traces: verified (1206 steps)
+honest_ltk_kem         P3_forward_secrecy_alice     verified        238 steps     13.6 s    315 MB  all-traces: verified (238 steps)
+honest_ltk_kem         P3_forward_secrecy_bob       verified       1206 steps    103.6 s   1436 MB  all-traces: verified (1206 steps)
+honest_ltk             P2_agreement_alice           verified         92 steps      5.6 s    181 MB  all-traces: verified (92 steps)
+honest_ltk             P2_agreement_bob             falsified         5 steps      1.5 s    103 MB  all-traces: falsified - found trace (5 steps)
+honest                 P4_same_key_same_kid         verified          6 steps      1.5 s    103 MB  all-traces: verified (6 steps)
+honest                 P4_same_kid_same_key         verified         38 steps      3.5 s    119 MB  all-traces: verified (38 steps)
+honest                 P5_dependent_key_alice       verified        109 steps      6.6 s    169 MB  all-traces: verified (109 steps)
+honest                 P5_dependent_key_bob         verified        206 steps     14.1 s    253 MB  all-traces: verified (206 steps)
+leak                   executable                   verified         13 steps      2.8 s    113 MB  exists-trace: verified (13 steps)
+leak                   P4_same_key_same_kid         verified          6 steps      1.7 s     98 MB  all-traces: verified (6 steps)
+leak                   P4_same_kid_same_key         verified         90 steps      7.6 s    166 MB  all-traces: verified (90 steps)
+leak                   P5_dependent_key_alice       verified        237 steps     16.3 s    284 MB  all-traces: verified (237 steps)
+leak                   P5_dependent_key_bob         verified        461 steps     37.1 s    464 MB  all-traces: verified (461 steps)
+skipping 73 runs already in results/hovelmanns-cloud/runs.csv
+well-formedness  -D=OVERRIDE                              ok
+override               executable                   verified         13 steps      4.3 s    170 MB  exists-trace: verified (13 steps)
+override               P4_same_key_same_kid         verified         29 steps      3.8 s    151 MB  all-traces: verified (29 steps)
+override               P4_same_kid_same_key         verified        356 steps     37.5 s    451 MB  all-traces: verified (356 steps)
+skipping 76 runs already in results/hovelmanns-cloud/runs.csv
+well-formedness  -D=OVERRIDE                              ok
+override               P5_dependent_key_alice       verified       3552 steps    453.4 s   4412 MB  all-traces: verified (3552 steps)
+override               P5_dependent_key_bob         inconclusive        steps    900.3 s   6036 MB  no verdict: time limit
+skipping 78 runs already in results/hovelmanns-cloud/runs.csv
+well-formedness  -D=LEAK -D=LTK -D=KEMREV                 ok
+well-formedness  -D=OVERRIDE -D=LTK -D=KEMREV             ok
+well-formedness  -D=REUSE -D=LTK -D=KEMREV                ok
+leak_ltk_kem           P1_secrecy_alice             inconclusive        steps    300.2 s   5105 MB  no verdict: time limit
+leak_ltk_kem           P1_secrecy_bob               inconclusive        steps    300.2 s   4534 MB  no verdict: time limit
+leak_ltk_kem           P3_forward_secrecy_alice     inconclusive        steps    300.2 s   5057 MB  no verdict: time limit
+leak_ltk_kem           P3_forward_secrecy_bob       inconclusive        steps    300.2 s   4535 MB  no verdict: time limit
+override_ltk_kem       P1_secrecy_alice             inconclusive        steps    300.2 s   4488 MB  no verdict: time limit
+override_ltk_kem       P1_secrecy_bob               inconclusive        steps    300.1 s   2653 MB  no verdict: time limit
+override_ltk_kem       P3_forward_secrecy_alice     inconclusive        steps    300.2 s   4715 MB  no verdict: time limit
+override_ltk_kem       P3_forward_secrecy_bob       inconclusive        steps    300.1 s   2800 MB  no verdict: time limit
+reuse_ltk_kem          P1_secrecy_alice             inconclusive        steps    300.2 s   4509 MB  no verdict: time limit
+reuse_ltk_kem          P1_secrecy_bob               inconclusive        steps    300.2 s   4511 MB  no verdict: time limit
+reuse_ltk_kem          P3_forward_secrecy_alice     inconclusive        steps    300.2 s   4504 MB  no verdict: time limit
+reuse_ltk_kem          P3_forward_secrecy_bob       falsified        13 steps    300.2 s   4490 MB  all-traces: falsified - found trace (13 steps)
+skipping 90 runs already in results/hovelmanns-cloud/runs.csv
+well-formedness  -D=OVERRIDE -D=REUSE                     ok
+override_reuse         P5_dependent_key_alice       inconclusive        steps    300.2 s   4221 MB  no verdict: time limit
+override_reuse         P5_dependent_key_bob         inconclusive        steps    300.2 s   4529 MB  no verdict: time limit
+skipping 92 runs already in results/hovelmanns-cloud/runs.csv
+well-formedness  -D=REUSE -D=HELPERS -D=BOUND2            ok
+well-formedness  -D=OVERRIDE -D=HELPERS -D=BOUND2         ok
+reuse_b                kp_secret                    verified         32 steps      4.9 s    215 MB  all-traces: verified (32 steps)
+reuse_b                kp_at_most_two               verified        398 steps     12.8 s    663 MB  all-traces: verified (398 steps)
+reuse_b                kp_shared_means_partners     verified        204 steps     12.0 s    389 MB  all-traces: verified (204 steps)
+reuse_b                P5_dependent_key_alice       inconclusive        steps    300.2 s   4109 MB  no verdict: time limit
+reuse_b                P5_dependent_key_bob         inconclusive        steps    300.1 s   3747 MB  no verdict: time limit
+override_b             kp_secret                    verified         28 steps      3.7 s    158 MB  all-traces: verified (28 steps)
+override_b             kp_at_most_two               verified        291 steps      7.9 s    454 MB  all-traces: verified (291 steps)
+override_b             kp_shared_means_partners     verified        185 steps     11.2 s    327 MB  all-traces: verified (185 steps)
+override_b             P5_dependent_key_alice       inconclusive        steps    300.2 s   3958 MB  no verdict: time limit
+override_b             P5_dependent_key_bob         inconclusive        steps    300.2 s   3480 MB  no verdict: time limit
+skipping 102 runs already in results/hovelmanns-cloud/runs.csv
+skipping 102 runs already in results/hovelmanns-cloud/runs.csv
+QUEUE10 FINISHED 00:16

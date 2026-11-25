@@ -1,0 +1,9 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P4_same_kid_same_key --output-json=results/hovelmanns-cloud/override_split__P4_same_kid_same_key.json --output-dot=results/hovelmanns-cloud/override_split__P4_same_kid_same_key.dot -D=OVERRIDE -D=SPLIT_KEYS /home/claude/bm/tamarin/models/hovelmanns.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory Hovelmanns] Theory loaded
+[Theory Hovelmanns] Theory translated
+[Theory Hovelmanns] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done

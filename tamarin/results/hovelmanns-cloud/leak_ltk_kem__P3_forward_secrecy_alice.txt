@@ -1,0 +1,9 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P3_forward_secrecy_alice --output-json=results/hovelmanns-cloud/leak_ltk_kem__P3_forward_secrecy_alice.json --output-dot=results/hovelmanns-cloud/leak_ltk_kem__P3_forward_secrecy_alice.dot -D=LEAK -D=LTK -D=KEMREV /home/claude/bm/tamarin/models/hovelmanns.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory Hovelmanns] Theory loaded
+[Theory Hovelmanns] Theory translated
+[Theory Hovelmanns] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done

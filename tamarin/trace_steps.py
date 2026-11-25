@@ -27,7 +27,8 @@ def main(path: str) -> None:
     order = list(TopologicalSorter({n: deps[n] for n in nodes}).static_order())
     print(g["jgLabel"])
     for a in g.get("jgAbbrevs", []):
-        print(f'  {a["jgaAbbrev"]["jgnConst"]} = {show(a["jgaTerm"]["jgnShow"])}')
+        term = a["jgaTerm"].get("jgnShow") or a["jgaTerm"].get("jgnConst", "?")   # constants have no jgnShow (A-028)
+        print(f'  {a["jgaAbbrev"]["jgnConst"]} = {show(term)}')
     step, seen = 0, set()
     for nid in order:
         n = nodes[nid]

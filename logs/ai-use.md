@@ -267,6 +267,15 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Where: the files above (marked AI-BEGIN/END A-027 or `<!-- A-027 -->`) · commits `e1-session-1` (db972e6) and `e2` (2851c8a)
 - Counted: yes, as code (about 50 lines) and as report text (about 450 words)
 
+### A-028 · 2026-11-24/25 · Sprint S5 (Steps 25–26), Hövelmanns et al. · Claude Opus 5.5 (claude.ai)
+- Type: model (Tamarin) + code (proof runner, verdict and table scripts) + review (Step 25 comparison, Step 26 answers) + text (results note, log entries); the cloud triage runs are Claude's, the Mac rerun is mine
+- Prompt: Sprint S5 for Hövelmanns et al. (`logs/prompt-pack-v3-sprint.md`)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `tamarin/models/hovelmanns.spthy`; `tamarin/plans/hovelmanns.txt` and `hovelmanns-final.txt`; `tamarin/prove.py`; `tamarin/verdicts.py`; `tamarin/tables.py`; a two-line fix in `tamarin/trace_steps.py`; `tamarin/results/hovelmanns-cloud/` (102 runs, outputs, traces); `tamarin/results/hovelmanns-traces/`; `tamarin/results/hovelmanns.md`; `tamarin/results/verdicts.csv`; research-log entry
+- Kept: all as written, pending my review of the model and of `hovelmanns.md`
+- Where: the files above (marked AI-BEGIN/END A-028) · commit `s5-hovelmanns`
+- Counted: yes, as code (about 690 lines: model, runner and scripts; the plans are configuration) and as report text (about 6,800 words in `hovelmanns.md`, without the generated tables)
+
 ### A-029 · 2026-11-25 · Sprint S6, E1 session 2 attempt 1: check · Claude Opus 5.5 (claude.ai)
 - Type: review (data check with the A-027 script) + text (research-log entry); the run is mine
 - Prompt: my "E1 SESSION 2 COMPLETED, WHAT I HAVE TO DO NEXT"

@@ -1,0 +1,9 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P5_dependent_key_bob --output-json=results/hovelmanns-cloud/reuse__P5_dependent_key_bob.json --output-dot=results/hovelmanns-cloud/reuse__P5_dependent_key_bob.dot -D=REUSE /home/claude/bm/tamarin/models/hovelmanns.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory Hovelmanns] Theory loaded
+[Theory Hovelmanns] Theory translated
+[Theory Hovelmanns] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done

@@ -1,0 +1,94 @@
+# Final proofs for the Mac (S5, Hovelmanns et al.): tamarin/plans/hovelmanns.txt without the search aids
+# (HELPERS, BOUND2 and the LEAK-added runs were tried in the cloud triage; see tamarin/results/hovelmanns.md, Section 9).
+# Regenerate: grep -v -E '^(reuse_h|override_h|reuse_b|override_b|reuse_leak|override_leak) ' tamarin/plans/hovelmanns.txt
+# Sprint S5, Hovelmanns et al. (tamarin/models/hovelmanns.spthy): <run_id> <flags|none> <lemma> [limit_s]
+# Limits: 4 h per lemma, 8 h for P4 and P5 (methodology, Section 3)
+honest none executable 14400
+honest_ltk_kem -D=LTK,-D=KEMREV P1_secrecy_alice 14400
+honest_ltk_kem -D=LTK,-D=KEMREV P1_secrecy_bob 14400
+honest_ltk_kem -D=LTK,-D=KEMREV P3_forward_secrecy_alice 14400
+honest_ltk_kem -D=LTK,-D=KEMREV P3_forward_secrecy_bob 14400
+honest_ltk -D=LTK P2_agreement_alice 14400
+honest_ltk -D=LTK P2_agreement_bob 14400
+honest none P4_same_key_same_kid 28800
+honest none P4_same_kid_same_key 28800
+honest none P5_dependent_key_alice 28800
+honest none P5_dependent_key_bob 28800
+leak -D=LEAK executable 14400
+leak_ltk_kem -D=LEAK,-D=LTK,-D=KEMREV P1_secrecy_alice 14400
+leak_ltk_kem -D=LEAK,-D=LTK,-D=KEMREV P1_secrecy_bob 14400
+leak_ltk_kem -D=LEAK,-D=LTK,-D=KEMREV P3_forward_secrecy_alice 14400
+leak_ltk_kem -D=LEAK,-D=LTK,-D=KEMREV P3_forward_secrecy_bob 14400
+leak_ltk -D=LEAK,-D=LTK P2_agreement_alice 14400
+leak_ltk -D=LEAK,-D=LTK P2_agreement_bob 14400
+leak -D=LEAK P4_same_key_same_kid 28800
+leak -D=LEAK P4_same_kid_same_key 28800
+leak -D=LEAK P5_dependent_key_alice 28800
+leak -D=LEAK P5_dependent_key_bob 28800
+override -D=OVERRIDE executable 14400
+override_ltk_kem -D=OVERRIDE,-D=LTK,-D=KEMREV P1_secrecy_alice 14400
+override_ltk_kem -D=OVERRIDE,-D=LTK,-D=KEMREV P1_secrecy_bob 14400
+override_ltk_kem -D=OVERRIDE,-D=LTK,-D=KEMREV P3_forward_secrecy_alice 14400
+override_ltk_kem -D=OVERRIDE,-D=LTK,-D=KEMREV P3_forward_secrecy_bob 14400
+override_ltk -D=OVERRIDE,-D=LTK P2_agreement_alice 14400
+override_ltk -D=OVERRIDE,-D=LTK P2_agreement_bob 14400
+override -D=OVERRIDE P4_same_key_same_kid 28800
+override -D=OVERRIDE P4_same_kid_same_key 28800
+override -D=OVERRIDE P5_dependent_key_alice 28800
+override -D=OVERRIDE P5_dependent_key_bob 28800
+reuse -D=REUSE executable 14400
+reuse_ltk_kem -D=REUSE,-D=LTK,-D=KEMREV P1_secrecy_alice 14400
+reuse_ltk_kem -D=REUSE,-D=LTK,-D=KEMREV P1_secrecy_bob 14400
+reuse_ltk_kem -D=REUSE,-D=LTK,-D=KEMREV P3_forward_secrecy_alice 14400
+reuse_ltk_kem -D=REUSE,-D=LTK,-D=KEMREV P3_forward_secrecy_bob 14400
+reuse_ltk -D=REUSE,-D=LTK P2_agreement_alice 14400
+reuse_ltk -D=REUSE,-D=LTK P2_agreement_bob 14400
+reuse -D=REUSE P4_same_key_same_kid 28800
+reuse -D=REUSE P4_same_kid_same_key 28800
+reuse -D=REUSE P5_dependent_key_alice 28800
+reuse -D=REUSE P5_dependent_key_bob 28800
+# Binding off (key ID and SAE IDs out of both MAC inputs): P4 and P5, for H1 and S8
+honest_off -D=BIND_OFF P4_same_key_same_kid 28800
+honest_off -D=BIND_OFF P4_same_kid_same_key 28800
+honest_off -D=BIND_OFF P5_dependent_key_alice 28800
+honest_off -D=BIND_OFF P5_dependent_key_bob 28800
+leak_off -D=BIND_OFF,-D=LEAK P4_same_key_same_kid 28800
+leak_off -D=BIND_OFF,-D=LEAK P4_same_kid_same_key 28800
+leak_off -D=BIND_OFF,-D=LEAK P5_dependent_key_alice 28800
+leak_off -D=BIND_OFF,-D=LEAK P5_dependent_key_bob 28800
+override_off -D=BIND_OFF,-D=OVERRIDE P4_same_key_same_kid 28800
+override_off -D=BIND_OFF,-D=OVERRIDE P4_same_kid_same_key 28800
+override_off -D=BIND_OFF,-D=OVERRIDE P5_dependent_key_alice 28800
+override_off -D=BIND_OFF,-D=OVERRIDE P5_dependent_key_bob 28800
+reuse_off -D=BIND_OFF,-D=REUSE P4_same_key_same_kid 28800
+reuse_off -D=BIND_OFF,-D=REUSE P4_same_kid_same_key 28800
+reuse_off -D=BIND_OFF,-D=REUSE P5_dependent_key_alice 28800
+reuse_off -D=BIND_OFF,-D=REUSE P5_dependent_key_bob 28800
+# Positive control (RQ2): the reversed MAC order of the paper's p. 28, which the paper shows to be
+# insecure under QKD-OVERRIDE; P5 should be falsified there and verified without override
+honest_rev -D=MAC_REVERSED executable 14400
+honest_rev -D=MAC_REVERSED P5_dependent_key_alice 28800
+honest_rev -D=MAC_REVERSED P5_dependent_key_bob 28800
+override_rev -D=OVERRIDE,-D=SPLIT_KEYS,-D=MAC_REVERSED executable 14400
+override_rev -D=OVERRIDE,-D=SPLIT_KEYS,-D=MAC_REVERSED nonpartners_same_key 14400
+override_rev -D=OVERRIDE,-D=SPLIT_KEYS,-D=MAC_REVERSED rev_nonpartners_same_key_pinned 14400
+override_rev -D=OVERRIDE,-D=SPLIT_KEYS,-D=MAC_REVERSED P5_dependent_key_alice 28800
+override_rev -D=OVERRIDE,-D=SPLIT_KEYS,-D=MAC_REVERSED P5_dependent_key_bob 28800
+# Override with split keys on the published protocol (the attacker sets each part of a key)
+override_split -D=OVERRIDE,-D=SPLIT_KEYS executable 14400
+override_split -D=OVERRIDE,-D=SPLIT_KEYS split_key_partners_differ 14400
+override_split -D=OVERRIDE,-D=SPLIT_KEYS split_partners_differ_pinned 14400
+override_split -D=OVERRIDE,-D=SPLIT_KEYS nonpartners_same_key 14400
+override_split -D=OVERRIDE,-D=SPLIT_KEYS P4_same_key_same_kid 28800
+override_split -D=OVERRIDE,-D=SPLIT_KEYS P4_same_kid_same_key 28800
+override_split -D=OVERRIDE,-D=SPLIT_KEYS P5_dependent_key_alice 28800
+override_split -D=OVERRIDE,-D=SPLIT_KEYS P5_dependent_key_bob 28800
+# Override and reuse together: the paper's QKD-OVERRIDE may deliver a corrupt key more than once
+# (Sec. 4.1, p. 20), which needs both powers here (oracle-mismatch.md, row 5)
+override_reuse -D=OVERRIDE,-D=REUSE P5_dependent_key_alice 28800
+override_reuse -D=OVERRIDE,-D=REUSE P5_dependent_key_bob 28800
+# P5 with helper lemmas (-D=HELPERS): each helper is proved in the same configuration, and a P5
+# result that uses them counts only if all three helpers are verified there
+# P5 under the BOUND2 search aid (at most two Alice and two Bob sessions; results labelled "bounded")
+# P5 against a stronger attacker: the setting plus QKD-LEAK. Adding a rule only adds traces, and P5
+# has no exception that mentions the oracle, so P5 verified here is verified in the setting alone
