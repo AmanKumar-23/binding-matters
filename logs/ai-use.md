@@ -284,3 +284,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written
 - Where: the files above (`<!-- A-029 -->` in the log) · commit `e1-session-2-attempt-1`
 - Counted: yes, as report text (about 200 words)
+
+### A-030 · 2026-11-25 · Sprint S5 (Steps 25–26), Muckle++-style · Claude Opus 5.5 (claude.ai)
+- Type: model (Tamarin) + code (runner and script changes, final-run script) + review (Step 25 comparison with Fig. 2) + text (results note, log entries); the cloud triage runs are Claude's, the Mac rerun is mine
+- Prompt: Sprint S5 for the Muckle++-style design (`logs/prompt-pack-v3-sprint.md`)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `tamarin/models/muckle_pp.spthy`; `tamarin/plans/muckle_pp.txt` and `muckle_pp-triage.txt`; `tamarin/results/muckle_pp-cloud/` (97 runs, outputs, traces); `tamarin/results/muckle_pp-traces/`; `tamarin/results/muckle_pp.md`; `tamarin/run_final.sh` (the final proofs of all designs on the Mac, in one resumable command); changes to `tamarin/prove.py` (run order and `--verdict-only` for designs published with binding off), `tamarin/verdicts.py` and `tamarin/tables.py` (variant names per design: `bind_on`); `tamarin/results/verdicts.csv`; research-log entry
+- Kept: all as written, pending my review of the model and of `muckle_pp.md`
+- Where: the files above (marked AI-BEGIN/END A-030) · commit `s5-muckle-pp`
+- Counted: yes, as code (about 380 lines: model, final-run script and script changes; the plans are configuration) and as report text (about 4,850 words in `muckle_pp.md`, without the generated tables)

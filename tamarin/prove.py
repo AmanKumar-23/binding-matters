@@ -11,6 +11,7 @@ Usage:  python3 tamarin/prove.py <model.spthy> <plan.txt> <out_dir> [--limit 144
         [--heap 6g]           (cap Tamarin's heap; a run that hits it is "out of memory")
         [--skip-done]         (resume: skip runs already in <out_dir>/runs.csv for this host and model)
         [--order-from runs.csv] (run first what reached a verdict in that earlier run, quickest first)
+        [--verdict-only]      (with --order-from: only those runs; A-030)
         [--dry-run]           (list the runs in order with their limits, and stop)
 Writes <out_dir>/<run_id>__<lemma>.txt (Tamarin output), .json and .dot for every trace found,
 and appends one row per run to <out_dir>/runs.csv (design, binding, setting, flags, lemma, verdict,
@@ -34,6 +35,11 @@ import sys
 import time
 
 SETTINGS = ("LEAK", "OVERRIDE", "REUSE")
+# AI-BEGIN A-030
+# Designs whose published key handling is binding off, so that -D=BIND_OFF runs are the published ones
+# (bench/protocols/DESIGNS.md, Section 1); in the others -D=BIND_OFF selects our unbound variant.
+PUBLISHED_OFF = ("muckle_pp", "muckle_sharp")
+# AI-END A-030
 
 
 def peak_mb() -> float:
@@ -157,6 +163,9 @@ def main() -> None:
                     help="runs.csv of an earlier (triage) run: run first what reached a verdict there, quickest "
                          "first; then the rest, the published protocol before its variants, and within each P4, P5 and "
                          "P2 first, then the other lemmas, then P1 and P3")
+    ap.add_argument("--verdict-only", action="store_true",
+                    help="with --order-from: run only what reached a verdict there (A-030: a first pass over "
+                         "several designs before their long runs)")
     ap.add_argument("--dry-run", action="store_true", help="list the runs in order with their limits and stop")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -194,9 +203,12 @@ def main() -> None:
             prio = {"P4": 0, "P5": 1, "P2": 2, "P1": 4, "P3": 5}   # methodology: P4, P5, P2 first, then P1, P3
             def rank(p: list[str]) -> tuple:
                 ok, secs = seen.get((p[0], p[2]), (False, 0.0))
-                variant = any(f in p[1] for f in ("SPLIT_KEYS", "MAC_REVERSED", "BIND_OFF"))   # published first
+                variant = (any(f in p[1] for f in ("SPLIT_KEYS", "MAC_REVERSED"))         # published first
+                           or ("-D=BIND_OFF" in p[1]) != (a.design in PUBLISHED_OFF))   # (A-030)
                 return (0, 0, secs) if ok else (1, int(variant), prio.get(p[2][:2], 3))
             plan = sorted(plan, key=rank)                    # stable: plan order within each group
+            if a.verdict_only:                                # A-030
+                plan = [p for p in plan if seen.get((p[0], p[2]), (False, 0.0))[0]]
         if a.dry_run:
             for p in plan:
                 lim = int(p[3]) if len(p) > 3 else a.limit

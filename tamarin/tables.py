@@ -2,7 +2,7 @@
 """Markdown tables of Tamarin verdicts for one design, from tamarin/results/verdicts.csv.
 
 Usage:  python3 tamarin/tables.py <design> [--host cloud|mac]
-Prints one table per variant (published, bind_off, mac_reversed): a row per lemma and configuration,
+Prints one table per variant (published, bind_off, bind_on, mac_reversed): a row per lemma and configuration,
 a column per oracle setting, each cell "verdict (steps; time; peak memory)". Bounded runs are
 marked "bounded"; exists-trace lemmas are marked "trace exists" or "no trace".
 """
@@ -48,7 +48,7 @@ def main() -> None:
     a = ap.parse_args()
     rows = [r for r in csv.DictReader(open(os.path.join(HERE, "results", "verdicts.csv")))
             if r["design"] == a.design and r["host"] == a.host]
-    for variant in ("published", "bind_off", "mac_reversed"):
+    for variant in ("published", "bind_off", "bind_on", "mac_reversed"):   # bind_on: A-030
         vr = [r for r in rows if r["variant"] == variant]
         if not vr:
             continue

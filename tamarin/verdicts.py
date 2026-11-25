@@ -1,8 +1,9 @@
 # AI-BEGIN A-028
 """Collect the proof runs of every design (tamarin/results/*-cloud/runs.csv and *-mac/runs.csv) into
 tamarin/results/verdicts.csv: one row per design, configuration (-D flags), lemma and host, the latest
-run of each. variant: published, bind_off (key ID and SAE IDs out of the binding) or mac_reversed
-(positive control); bounded: yes for runs under the BOUND2 search aid (A5).
+run of each. variant: published, bind_off (key ID and SAE IDs out of the binding), bind_on (our binding
+added to a design published without it) or mac_reversed (positive control); bounded: yes for runs under
+the BOUND2 search aid (A5).
 Run:  python3 tamarin/verdicts.py
 """
 from __future__ import annotations
@@ -20,10 +21,21 @@ def prop(lemma: str) -> str:
     return lemma.split("_")[0] if lemma[:2] in ("P1", "P2", "P3", "P4", "P5", "P6") else lemma
 
 
-def variant(flags: str) -> str:
-    """published, or the variant a flag selects (binding off, reversed MAC order)."""
-    return ("bind_off" if "-D=BIND_OFF" in flags else "mac_reversed" if "-D=MAC_REVERSED" in flags
-            else "published")
+# AI-BEGIN A-030
+# The binding each design is published with (bench/protocols/DESIGNS.md, Section 1); every other design: on.
+PUBLISHED_BINDING = {"muckle_pp": "off", "muckle_sharp": "off"}
+
+
+def variant(design: str, flags: str) -> str:
+    """published, or the variant the flags select: the other binding (bind_off or bind_on), or the
+    reversed MAC order (mac_reversed)."""
+    if "-D=MAC_REVERSED" in flags:
+        return "mac_reversed"
+    binding = "off" if "-D=BIND_OFF" in flags else "on"
+    if binding == PUBLISHED_BINDING.get(design, "on"):
+        return "published"
+    return "bind_" + binding
+# AI-END A-030
 
 
 def main() -> None:
@@ -34,11 +46,11 @@ def main() -> None:
             dot = os.path.join(folder, f"{r['run_id']}__{r['lemma']}.dot")
             r["trace"] = dot if os.path.exists(os.path.join(HERE, dot)) else ""
             r["property"] = prop(r["lemma"])
-            r["variant"] = variant(r["flags"])
+            r["variant"] = variant(r["design"], r["flags"])
             r["bounded"] = "yes" if "-D=BOUND2" in r["flags"] else "no"
             r.setdefault("heap", "none")
             latest[(r["design"], r["flags"], r["lemma"], r["host"])] = r     # latest run of each configuration
-    order = {"published": 0, "bind_off": 1, "mac_reversed": 2}
+    order = {"published": 0, "bind_off": 1, "bind_on": 1, "mac_reversed": 2}
     rows = sorted(latest.values(), key=lambda r: (r["design"], order.get(r["variant"], 9), r["setting"] != "honest",
                                                   r["setting"], r["lemma"], r["bounded"], r["host"]))
     with open(os.path.join(HERE, "results", "verdicts.csv"), "w", newline="") as f:

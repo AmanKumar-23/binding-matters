@@ -1,0 +1,9 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P4_same_kid_same_key --output-json=results/muckle_pp-cloud/override__P4_same_kid_same_key.json --output-dot=results/muckle_pp-cloud/override__P4_same_kid_same_key.dot -D=BIND_OFF -D=OVERRIDE /home/claude/bm/tamarin/models/muckle_pp.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory MucklePP] Theory loaded
+[Theory MucklePP] Theory translated
+[Theory MucklePP] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done

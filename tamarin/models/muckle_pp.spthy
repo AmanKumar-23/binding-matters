@@ -1,0 +1,325 @@
+/* AI-BEGIN A-030 */
+theory MucklePP
+begin
+
+/*
+  Sprint S5 (Steps 25-26): the Muckle++-style handshake on the shared ETSI GS QKD 014 oracle
+  (oracle.splib). Source: Garms, Paraiso, Hanley, Khalid, Rafferty, Grant, Newman, Shields, Cid and
+  O'Neill, "Experimental Integration of Quantum Key Distribution and Post-Quantum Cryptography in a
+  Hybrid Quantum-Safe Cryptosystem", Adv. Quantum Technol. 7 (2024) 2300304: Fig. 2 (p. 4) and
+  Section 2.1 (pp. 2-3), pre-shared-key branch, as adapted to ETSI 014 in bench/protocols/muckle_pp.py
+  (DESIGNS.md, Section 5.2). This is the adaptation, not the published protocol (limitation L9).
+
+    Alice, initiator and master SAE:
+      (kID, q) <- Get key;  (cpk_A, csk_A) <- KEM.KeyGen;  (qpk_A, qsk_A) <- PQ-KEM.KeyGen
+      m0 = (header_A, qpk_A, cpk_A);  mkey_A = QPRF(QPRF(SecState, PSK), label_A);  tau0 = IMAC(mkey_A, m0)
+      sends (m0, tau0, kID)                       kID rides next to (m0, tau0), in no MAC input
+    Bob, responder and slave SAE:
+      checks tau0;  q <- Get key with key IDs(kID)
+      (cpk_B, k) <- KEM.Encaps(cpk_A);  (qpk_B, qsk) <- PQ-KEM.Encaps(qpk_A)
+      m1 = (header_B, qpk_B, cpk_B);  mkey_B = QPRF(QPRF(SecState, PSK), label_B);  tau1 = IMAC(mkey_B, m1)
+      sends (m1, tau1) and accepts
+    Alice: checks tau1, decapsulates both and accepts.
+    Both:  ck = PRF(k, label_ck);  qk = PRF(qsk, label_qk);  k0 = PRF(qk, m0 || m1);  k1 = PRF(ck, k0)
+           k2 = QPRF(q, k1)  [binding off, "index only", as in the paper]
+              | QPRF(q, k1 || (kID, master, slave))  [binding on, our extension]
+           k3 = QPRF(SecState, k2);  session key = QPRF(k3, m0 || m1 || ctr)
+
+  Flags (combine freely):
+    oracle setting   (none) honest | -D=LEAK | -D=OVERRIDE | -D=REUSE        (oracle.splib)
+    -D=BIND_OFF      binding off, "index only": the published key handling (DESIGNS.md, Section 3).
+                     Without it: binding on, the key ID and both SAE IDs in the k2 input (extension)
+    -D=LTK           reveal of a pair's pre-shared key, RevealPSK(A, B)   (for P1, P2 and P3)
+    -D=KEMREV        reveal of a session's PQ-KEM secret, RevealKEM: Alice's decapsulation key qsk_A,
+                     Bob's encapsulated key qsk                         (for P1 and P3)
+    -D=DHREV         reveal of a session's X25519 secret, RevealDH: csk_A or Bob's exponent  (P1, P3)
+    -D=BOUND2        search aid: at most two Alice and two Bob sessions; a result under it is
+                     labelled "bounded" (assumption A5)
+
+  Modelling choices (full table in tamarin/results/muckle_pp.md, Section 7):
+  - QPRF = PRF, a free function prf(key, input); IMAC = imac(key, message), a free function. The
+    paper's QPRF and IMAC also mix in QKD key material (Supporting Information, not available); the
+    adaptation uses one QKD key per handshake, in k2 only. So the MACs rest on the PSK alone.
+  - KEM (X25519) = Diffie-Hellman ('g'^x), as implemented; PQ-KEM (ML-KEM-768): the ciphertext is
+    aenc(r, qpk) and the key kemkey(r, qpk), which depends on the public key. A ciphertext for another
+    public key does not decapsulate (abort here; ML-KEM's implicit rejection gives a key nobody shares).
+  - One PSK per unordered pair of SAEs, for both directions (as bench/protocols/framework.py).
+  - The receiver checks that the header names its intended peer (muckle_pp.py; Fig. 2 puts the
+    sender's identifier in the header but does not show the check). Headers carry the KEM types
+    ('kems') and the sender's identity.
+  - Every handshake is a first session: SecState = '0', ctr = '0'; SecState' and ctr + 1 are not kept,
+    so the last PRF output is the session key (sk_A || sk_B). No PQ-only fallback (P6 is cut).
+  - Concatenations are pairs. Every party is honest; -D=LTK lets the attacker reveal a pair's PSK.
+*/
+
+builtins: diffie-hellman, asymmetric-encryption
+functions: prf/2, imac/2, kemkey/2
+
+/* mkey(psk, label) = QPRF(QPRF(SecState, PSK), label) with SecState = '0'; kqm is the QKM KDF (k2). */
+#ifdef BIND_OFF
+macros: mkey(psk, lbl) = prf(prf('0', psk), lbl),
+        kqm(q, k1, kid, ma, sl) = prf(q, k1)
+#else
+macros: mkey(psk, lbl) = prf(prf('0', psk), lbl),
+        kqm(q, k1, kid, ma, sl) = prf(q, <k1, kid, ma, sl>)
+#endif
+
+#define USES_SESSION_KEYS
+#ifdef KEMREV
+#define USES_KEM_SECRETS
+#endif
+#ifdef DHREV
+#define USES_DH_SECRETS
+#endif
+#include "oracle.splib"
+
+restriction OnePSKPerPair:
+  "All A B #i #j. PSKPair(A, B) @ #i & PSKPair(A, B) @ #j ==> #i = #j"
+
+/* An SAE never runs a handshake with itself (two different SAEs in every benchmark run), so there is
+   no PSK for (A, A). Two sessions of one pair in opposite roles are still possible. */
+restriction NoSelfPSK:
+  "All A B #i. PSKPair(A, B) @ #i ==> not (A = B)"
+
+#ifdef BOUND2
+restriction AtMostTwoAliceSessions:
+  "All s1 s2 s3 a1 b1 a2 b2 a3 b3 #i #j #k.
+      A_Start(s1, a1, b1) @ #i & A_Start(s2, a2, b2) @ #j & A_Start(s3, a3, b3) @ #k
+   ==> #i = #j | #i = #k | #j = #k"
+restriction AtMostTwoBobSessions:
+  "All s1 s2 s3 a1 b1 a2 b2 a3 b3 #i #j #k.
+      B_Start(s1, b1, a1) @ #i & B_Start(s2, b2, a2) @ #j & B_Start(s3, b3, a3) @ #k
+   ==> #i = #j | #i = #k | #j = #k"
+#endif
+
+/* Session initialisation (Sec. 2.1, step i): a pre-shared key for each pair of SAEs. */
+rule PSK_Setup:
+  [ Fr(~psk) ] --[ PSKPair($A, $B), PSKPair($B, $A) ]-> [ !PSK($A, $B, ~psk), !PSK($B, $A, ~psk) ]
+
+#ifdef LTK
+rule Reveal_PSK:
+  [ !PSK(A, B, psk) ] --[ RevealPSK(A, B), RevealPSK(B, A) ]-> [ Out(psk) ]
+#endif
+
+/* Alice, initiator and master SAE: Get key for the slave Bob. */
+rule A_1:
+  [ Fr(~sid), !PSK($A, $B, psk) ]
+--[ A_Start(~sid, $A, $B) ]->
+  [ A_St1(~sid, $A, $B, psk), GetKeyReq(~sid, $A, $B) ]
+
+/* Alice (Fig. 2, KEM key pair generation and message 0): m0 and tau0; the key ID rides next to them. */
+rule A_2:
+  let cpkA = 'g'^~x
+      qpkA = pk(~qa)
+      m0   = <<'kems', A>, qpkA, cpkA>
+      tau0 = imac(mkey(psk, 'labelA'), m0)
+  in
+  [ A_St1(sid, A, B, psk), GetKeyResp(sid, A, B, kid, q), Fr(~x), Fr(~qa) ]
+--[ A_Send(sid, A, B, kid, m0) ]->
+  [ A_St2(sid, A, B, psk, kid, q, ~x, ~qa, m0, tau0)
+  , !DHSecret(sid, ~x), !KEMSecret(sid, ~qa), Out(<m0, tau0, kid>) ]
+
+/* Bob (message 0 verification): tau0 must verify and the header must name Alice; then Get key with
+   key IDs for the key ID he received. */
+rule B_1:
+  let m0 = <<'kems', $A>, qpkA, cpkA>
+  in
+  [ Fr(~sid), !PSK($B, $A, psk), In(<m0, imac(mkey(psk, 'labelA'), m0), kid>) ]
+--[ B_Start(~sid, $B, $A) ]->
+  [ B_St1(~sid, $B, $A, psk, qpkA, cpkA, kid), GetKeyWithIDReq(~sid, $B, $A, kid) ]
+
+/* Bob (KEM encapsulation, message 1, KDF): he sends m1 and tau1 and accepts. */
+rule B_2:
+  let m0   = <<'kems', A>, qpkA, cpkA>
+      tau0 = imac(mkey(psk, 'labelA'), m0)
+      cpkB = 'g'^~y
+      qpkB = aenc(~r, qpkA)
+      qsk  = kemkey(~r, qpkA)
+      m1   = <<'kems', B>, qpkB, cpkB>
+      tau1 = imac(mkey(psk, 'labelB'), m1)
+      ck   = prf(cpkA^~y, 'labelck')
+      qk   = prf(qsk, 'labelqk')
+      k0   = prf(qk, <m0, m1>)
+      k1   = prf(ck, k0)
+      k2   = kqm(q, k1, kid, A, B)
+      k3   = prf('0', k2)
+      k    = prf(k3, <m0, m1, '0'>)
+  in
+  [ B_St1(sid, B, A, psk, qpkA, cpkA, kid), GetKeyWithIDResp(sid, B, A, kid, q), Fr(~y), Fr(~r) ]
+--[ B_Accept(sid, B, A, kid, <m0, tau0, kid, m1, tau1>, k), B_Send(sid, B, A, m1) ]->
+  [ !SessKey(sid, k), !DHSecret(sid, ~y), !KEMSecret(sid, qsk), Out(<m1, tau1>) ]
+
+/* Alice (message 1 verification, decapsulation, KDF): tau1 must verify, the header must name Bob,
+   and qpk_B must be an encapsulation to her qpk_A; she accepts. */
+rule A_3:
+  let m1   = <<'kems', B>, aenc(r, pk(~qa)), cpkB>
+      tau1 = imac(mkey(psk, 'labelB'), m1)
+      qsk  = kemkey(r, pk(~qa))
+      ck   = prf(cpkB^~x, 'labelck')
+      qk   = prf(qsk, 'labelqk')
+      k0   = prf(qk, <m0, m1>)
+      k1   = prf(ck, k0)
+      k2   = kqm(q, k1, kid, A, B)
+      k3   = prf('0', k2)
+      k    = prf(k3, <m0, m1, '0'>)
+  in
+  [ A_St2(sid, A, B, psk, kid, q, ~x, ~qa, m0, tau0), In(<m1, tau1>) ]
+--[ A_Accept(sid, A, B, kid, <m0, tau0, kid, m1, tau1>, k) ]->
+  [ !SessKey(sid, k) ]
+
+/* ---- Lemmas ------------------------------------------------------------------------------------
+   Partners: an Alice and a Bob session with each other as intended peer and the same transcript
+   tr = (m0, tau0, kID, m1, tau1), everything either side sent or received, whatever key each computed.
+   Sessions that only share a key ID, or only share m0 and m1, are never partners. "QKD compromised"
+   for key ID kid: the attacker leaked or chose that key (OracleLeak, OracleOverride). Oracle actions
+   of settings that are not compiled in never occur. A_Send(sa, A, B, kid, m0) and B_Send(sb, B, A, m1)
+   name the session whose secrets stand behind the shares in m0 and m1.                             */
+
+/* Both roles can finish with matching transcripts and keys, with no reveal and no oracle power. */
+lemma executable:
+  exists-trace
+  "Ex sa sb A B kid tr k #i #j.
+      A_Accept(sa, A, B, kid, tr, k) @ #i & B_Accept(sb, B, A, kid, tr, k) @ #j & not (A = B)
+    & not (Ex s #r. RevealKey(s) @ #r) & not (Ex P Q #r. RevealPSK(P, Q) @ #r)
+    & not (Ex s #r. RevealKEM(s) @ #r) & not (Ex s #r. RevealDH(s) @ #r)
+    & not (Ex x y #o. OracleLeak(x, y) @ #o) & not (Ex x y #o. OracleOverride(x, y) @ #o)
+    & not (Ex x y #o. OracleReuse(x, y) @ #o)"
+
+/* P1, hybrid secrecy (run with -D=LTK -D=KEMREV -D=DHREV). Alice's key stays secret unless it or her
+   partner's key was revealed, or the QKD key is compromised AND either the pair's PSK was revealed
+   (the attacker can then act as Bob) or both other sources are broken: the X25519 secret of her
+   session or of the Bob session that sent m1, and the PQ-KEM secret of either. Paper, p. 3, item 1:
+   secure "provided at least any one of three ingredients ... remains secure". */
+lemma P1_secrecy_alice:
+  "All sa A B kid m0 t0 m1 t1 k #i #x.
+      A_Accept(sa, A, B, kid, <m0, t0, kid, m1, t1>, k) @ #i & K(k) @ #x
+   ==> (Ex #r. RevealKey(sa) @ #r)
+     | (Ex sb kb #a #r. B_Accept(sb, B, A, kid, <m0, t0, kid, m1, t1>, kb) @ #a & RevealKey(sb) @ #r)
+     | ( ((Ex q #l. OracleLeak(kid, q) @ #l) | (Ex y #o. OracleOverride(kid, y) @ #o))
+       & ( (Ex #r. RevealPSK(A, B) @ #r)
+         | ( ( (Ex #r. RevealDH(sa) @ #r)
+             | (Ex sb #s #r. B_Send(sb, B, A, m1) @ #s & RevealDH(sb) @ #r) )
+           & ( (Ex #r. RevealKEM(sa) @ #r)
+             | (Ex sb #s #r. B_Send(sb, B, A, m1) @ #s & RevealKEM(sb) @ #r) ) ) ) )"
+
+/* P1 for Bob's sessions: the shares in m0 come from the Alice session that sent m0, whether or not
+   it accepted. */
+lemma P1_secrecy_bob:
+  "All sb B A kid m0 t0 m1 t1 k #j #x.
+      B_Accept(sb, B, A, kid, <m0, t0, kid, m1, t1>, k) @ #j & K(k) @ #x
+   ==> (Ex #r. RevealKey(sb) @ #r)
+     | (Ex sa ka #a #r. A_Accept(sa, A, B, kid, <m0, t0, kid, m1, t1>, ka) @ #a & RevealKey(sa) @ #r)
+     | ( ((Ex q #l. OracleLeak(kid, q) @ #l) | (Ex y #o. OracleOverride(kid, y) @ #o))
+       & ( (Ex #r. RevealPSK(A, B) @ #r)
+         | ( ( (Ex #r. RevealDH(sb) @ #r)
+             | (Ex sa kid2 #s #r. A_Send(sa, A, B, kid2, m0) @ #s & RevealDH(sa) @ #r) )
+           & ( (Ex #r. RevealKEM(sb) @ #r)
+             | (Ex sa kid2 #s #r. A_Send(sa, A, B, kid2, m0) @ #s & RevealKEM(sa) @ #r) ) ) ) )"
+
+/* P2, injective agreement on the key, the key ID and both identities (run with -D=LTK). For Alice:
+   a Bob session with the same transcript and key accepted before her, and no other Alice session
+   accepts the same transcript, unless the pair's PSK was revealed before she accepted (the attacker
+   can then make tau1; in this adaptation the MACs use no QKD key). */
+lemma P2_agreement_alice:
+  "All sa A B kid tr k #i.
+      A_Accept(sa, A, B, kid, tr, k) @ #i
+   ==> ( (Ex sb #j. B_Accept(sb, B, A, kid, tr, k) @ #j & #j < #i)
+       & not (Ex sa2 A2 B2 #i2. A_Accept(sa2, A2, B2, kid, tr, k) @ #i2 & not (#i2 = #i)) )
+     | (Ex #r. RevealPSK(A, B) @ #r & #r < #i)"
+
+/* For Bob: an Alice session with the same transcript and key, unless the PSK was revealed before he
+   accepted. Bob accepts as he sends m1, before Alice can, so this is expected to fail. */
+lemma P2_agreement_bob:
+  "All sb B A kid tr k #j.
+      B_Accept(sb, B, A, kid, tr, k) @ #j
+   ==> (Ex sa #i. A_Accept(sa, A, B, kid, tr, k) @ #i)
+     | (Ex #r. RevealPSK(A, B) @ #r & #r < #j)"
+
+/* P3, forward secrecy (run with -D=LTK -D=KEMREV -D=DHREV): as P1, but a PSK revealed after the
+   session accepted is no excuse (paper, p. 3, item 3). */
+lemma P3_forward_secrecy_alice:
+  "All sa A B kid m0 t0 m1 t1 k #i #x.
+      A_Accept(sa, A, B, kid, <m0, t0, kid, m1, t1>, k) @ #i & K(k) @ #x
+   ==> (Ex #r. RevealKey(sa) @ #r)
+     | (Ex sb kb #a #r. B_Accept(sb, B, A, kid, <m0, t0, kid, m1, t1>, kb) @ #a & RevealKey(sb) @ #r)
+     | ( ((Ex q #l. OracleLeak(kid, q) @ #l) | (Ex y #o. OracleOverride(kid, y) @ #o))
+       & ( (Ex #r. RevealPSK(A, B) @ #r & #r < #i)
+         | ( ( (Ex #r. RevealDH(sa) @ #r)
+             | (Ex sb #s #r. B_Send(sb, B, A, m1) @ #s & RevealDH(sb) @ #r) )
+           & ( (Ex #r. RevealKEM(sa) @ #r)
+             | (Ex sb #s #r. B_Send(sb, B, A, m1) @ #s & RevealKEM(sb) @ #r) ) ) ) )"
+
+lemma P3_forward_secrecy_bob:
+  "All sb B A kid m0 t0 m1 t1 k #j #x.
+      B_Accept(sb, B, A, kid, <m0, t0, kid, m1, t1>, k) @ #j & K(k) @ #x
+   ==> (Ex #r. RevealKey(sb) @ #r)
+     | (Ex sa ka #a #r. A_Accept(sa, A, B, kid, <m0, t0, kid, m1, t1>, ka) @ #a & RevealKey(sa) @ #r)
+     | ( ((Ex q #l. OracleLeak(kid, q) @ #l) | (Ex y #o. OracleOverride(kid, y) @ #o))
+       & ( (Ex #r. RevealPSK(A, B) @ #r & #r < #j)
+         | ( ( (Ex #r. RevealDH(sb) @ #r)
+             | (Ex sa kid2 #s #r. A_Send(sa, A, B, kid2, m0) @ #s & RevealDH(sa) @ #r) )
+           & ( (Ex #r. RevealKEM(sb) @ #r)
+             | (Ex sa kid2 #s #r. A_Send(sa, A, B, kid2, m0) @ #s & RevealKEM(sa) @ #r) ) ) ) )"
+
+/* P4, key-ID consistency (session-key reveals only): an Alice and a Bob session that end with the
+   same key used the same key ID, and the reverse. */
+lemma P4_same_key_same_kid:
+  "All sa sb A B A2 B2 kid kid2 tr tr2 k #i #j.
+      A_Accept(sa, A, B, kid, tr, k) @ #i & B_Accept(sb, B2, A2, kid2, tr2, k) @ #j ==> kid = kid2"
+
+lemma P4_same_kid_same_key:
+  "All sa sb A B kid tr tr2 k k2 #i #j.
+      A_Accept(sa, A, B, kid, tr, k) @ #i & B_Accept(sb, B, A, kid, tr2, k2) @ #j ==> k = k2"
+
+/* P5, no dependent keys (session-key reveals only): a session key stays secret unless it or its
+   partner's key was revealed, whatever other sessions' keys are revealed. No exception for a leaked
+   or chosen QKD key: the KEMs must then carry the secrecy. */
+lemma P5_dependent_key_alice:
+  "All sa A B kid tr k #i #x.
+      A_Accept(sa, A, B, kid, tr, k) @ #i & K(k) @ #x
+   ==> (Ex #r. RevealKey(sa) @ #r)
+     | (Ex sb kb #a #r. B_Accept(sb, B, A, kid, tr, kb) @ #a & RevealKey(sb) @ #r)"
+
+lemma P5_dependent_key_bob:
+  "All sb B A kid tr k #j #x.
+      B_Accept(sb, B, A, kid, tr, k) @ #j & K(k) @ #x
+   ==> (Ex #r. RevealKey(sb) @ #r)
+     | (Ex sa ka #a #r. A_Accept(sa, A, B, kid, tr, ka) @ #a & RevealKey(sa) @ #r)"
+
+
+/* ---- Guided trace lemma (exists-trace; "verified" means the trace exists) -----------------------
+
+   The key-ID swap with no oracle power and no reveal: two Alice sessions send their first messages;
+   the attacker swaps the two key IDs, so each Bob session fetches the other Alice session's key. The
+   first Alice session accepts with the Bob session that got its m0; the Bob session that got its key
+   ID has another transcript and another key. Such a trace violates P4_same_kid_same_key (sa1 and
+   sb2) and P2_agreement_alice (no Bob session has sa1's transcript). */
+lemma kid_swap_trace:
+  exists-trace
+  "Ex sa1 sa2 sb1 sb2 A B kid1 kid2 m01 m02 t01 t02 m11 m12 t11 t12 k1 kb1 kb2 #i1 #s2 #j1 #j2.
+      A_Accept(sa1, A, B, kid1, <m01, t01, kid1, m11, t11>, k1) @ #i1
+    & A_Send(sa2, A, B, kid2, m02) @ #s2
+    & B_Accept(sb1, B, A, kid2, <m01, t01, kid2, m11, t11>, kb1) @ #j1
+    & B_Accept(sb2, B, A, kid1, <m02, t02, kid1, m12, t12>, kb2) @ #j2
+    & not (k1 = kb2) & not (A = B)
+    & not (Ex s #r. RevealKey(s) @ #r) & not (Ex P Q #r. RevealPSK(P, Q) @ #r)
+    & not (Ex x y #o. OracleLeak(x, y) @ #o) & not (Ex x y #o. OracleOverride(x, y) @ #o)
+    & not (Ex x y #o. OracleReuse(x, y) @ #o)"
+
+/* Binding off under QKD-OVERRIDE or reuse: an Alice and a Bob session end with the same key under
+   different key IDs (so they are not partners), and revealing one gives the other's key. The first
+   violates P4_same_key_same_kid and P5_dependent_key_alice, the second P5_dependent_key_bob. */
+lemma swap_same_key_alice_trace:
+  exists-trace
+  "Ex sa sb A B kid kid2 tr tr2 k #i #j #r #x.
+      A_Accept(sa, A, B, kid, tr, k) @ #i & B_Accept(sb, B, A, kid2, tr2, k) @ #j & not (kid = kid2)
+    & RevealKey(sb) @ #r & K(k) @ #x & not (Ex s #r2. RevealKey(s) @ #r2 & not (s = sb))"
+
+lemma swap_same_key_bob_trace:
+  exists-trace
+  "Ex sa sb A B kid kid2 tr tr2 k #i #j #r #x.
+      A_Accept(sa, A, B, kid, tr, k) @ #i & B_Accept(sb, B, A, kid2, tr2, k) @ #j & not (kid = kid2)
+    & RevealKey(sa) @ #r & K(k) @ #x & not (Ex s #r2. RevealKey(s) @ #r2 & not (s = sa))"
+
+end
+/* AI-END A-030 */
