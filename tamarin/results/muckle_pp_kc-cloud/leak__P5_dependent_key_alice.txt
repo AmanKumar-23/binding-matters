@@ -1,0 +1,2873 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P5_dependent_key_alice --output-json=results/muckle_pp_kc-cloud/leak__P5_dependent_key_alice.json --output-dot=results/muckle_pp_kc-cloud/leak__P5_dependent_key_alice.dot -D=LEAK /home/claude/bm/tamarin/models/muckle_pp_kc.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory MucklePP_KC] Theory loaded
+[Theory MucklePP_KC] Theory translated
+[Theory MucklePP_KC] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory MucklePP_KC
+
+begin
+
+// Function signature and definition of the equational theory E
+
+builtins: diffie-hellman
+functions: adec/2, aenc/2, fst/1, imac/2, kcf/1, kcm/2, kemkey/2, pair/2,
+           pk/1, prf/2, snd/1
+equations:
+    adec(aenc(x.1, pk(x.2)), x.2) = x.1,
+    fst(<x.1, x.2>) = x.1,
+    snd(<x.1, x.2>) = x.2
+
+macros: mkey( psk, lbl ) =  prf(prf('0', psk), lbl),
+        kqm( q, k1, kid, ma, sl ) =  prf(q, <k1, kid, ma, sl>)
+
+rule (modulo E) KME_GetKey:
+   [ GetKeyReq( sid, A, B ), Fr( ~kid ), Fr( ~q ) ]
+  --[ MasterGot( A, B, ~kid, ~q ) ]->
+   [
+   GetKeyResp( sid, A, B, ~kid, ~q ),
+   KMEPending( A, B, ~kid, ~q, 'honest' ), !KMELog( A, B, ~kid, ~q ),
+   !KMEFresh( ~q ), Out( ~kid )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) KME_GetKeyWithIDs:
+   [ GetKeyWithIDReq( sid, B, A, kid ), KMEPending( A, B, kid, q, st ) ]
+  --[ SlaveGot( A, B, kid, q ) ]->
+   [ GetKeyWithIDResp( sid, B, A, kid, q ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Oracle_Leak:
+   [ !KMELog( A, B, kid, q ) ] --[ OracleLeak( kid, q ) ]-> [ Out( q ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_Key:
+   [ !SessKey( sid, k ) ] --[ RevealKey( sid ) ]-> [ Out( k ) ]
+
+  /* has exactly the trivial AC variant */
+
+restriction OnePSKPerPair:
+  "∀ A B #i #j.
+    ((PSKPair( A, B ) @ #i) ∧ (PSKPair( A, B ) @ #j)) ⇒ (#i = #j)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ A B #i #j.
+    ((PSKPair( A, B ) @ #i) ∧ (PSKPair( A, B ) @ #j)) ⇒ (#i = #j)"
+  */
+
+restriction NoSelfPSK:
+  "∀ A B #i. (PSKPair( A, B ) @ #i) ⇒ (¬(A = B))"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ A B #i. (PSKPair( A, B ) @ #i) ⇒ (¬(A = B))"
+  */
+
+restriction Eq_KC:
+  "∀ x y #i. (Eq_KC( x, y ) @ #i) ⇒ (x = y)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x y #i. (Eq_KC( x, y ) @ #i) ⇒ (x = y)"
+  */
+
+rule (modulo E) PSK_Setup:
+   [ Fr( ~psk ) ]
+  --[ PSKPair( $A, $B ), PSKPair( $B, $A ) ]->
+   [ !PSK( $A, $B, ~psk ), !PSK( $B, $A, ~psk ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) A_1:
+   [ Fr( ~sid ), !PSK( $A, $B, psk ) ]
+  --[ A_Start( ~sid, $A, $B ) ]->
+   [ A_St1( ~sid, $A, $B, psk ), GetKeyReq( ~sid, $A, $B ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) A_2:
+   [
+   A_St1( sid, A, B, psk ), GetKeyResp( sid, A, B, kid, q ), Fr( ~x ),
+   Fr( ~qa )
+   ]
+  --[ A_Send( sid, A, B, kid, <<'kems', A>, pk(~qa), 'g'^~x> ) ]->
+   [
+   A_St2( sid, A, B, psk, kid, q, ~x, ~qa, <<'kems', A>, pk(~qa), 'g'^~x>,
+          imac(mkey(psk, 'labelA'), <<'kems', A>, pk(~qa), 'g'^~x>)
+   ),
+   !DHSecret( sid, ~x ), !KEMSecret( sid, ~qa ),
+   Out( <<<'kems', A>, pk(~qa), 'g'^~x>, 
+         imac(mkey(psk, 'labelA'), <<'kems', A>, pk(~qa), 'g'^~x>), kid>
+   )
+   ]
+
+  /*
+  rule (modulo AC) A_2:
+     [
+     A_St1( sid, A, B, psk ), GetKeyResp( sid, A, B, kid, q ), Fr( ~x ),
+     Fr( ~qa )
+     ]
+    --[ A_Send( sid, A, B, kid, <<'kems', A>, pk(~qa), 'g'^~x> ) ]->
+     [
+     A_St2( sid, A, B, psk, kid, q, ~x, ~qa, <<'kems', A>, pk(~qa), 'g'^~x>,
+            imac(prf(prf('0', psk), 'labelA'), <<'kems', A>, pk(~qa), 'g'^~x>)
+     ),
+     !DHSecret( sid, ~x ), !KEMSecret( sid, ~qa ),
+     Out( <<<'kems', A>, pk(~qa), 'g'^~x>, 
+           imac(prf(prf('0', psk), 'labelA'), <<'kems', A>, pk(~qa), 'g'^~x>), kid>
+     )
+     ]
+  */
+
+rule (modulo E) B_1:
+   [
+   Fr( ~sid ), !PSK( $B, $A, psk ),
+   In( <<<'kems', $A>, qpkA, cpkA>, 
+        imac(mkey(psk, 'labelA'), <<'kems', $A>, qpkA, cpkA>), kid>
+   )
+   ]
+  --[ B_Start( ~sid, $B, $A ) ]->
+   [
+   B_St1( ~sid, $B, $A, psk, qpkA, cpkA, kid ),
+   GetKeyWithIDReq( ~sid, $B, $A, kid )
+   ]
+
+  /*
+  rule (modulo AC) B_1:
+     [
+     Fr( ~sid ), !PSK( $B, $A, psk ),
+     In( <<<'kems', $A>, qpkA, cpkA>, 
+          imac(prf(prf('0', psk), 'labelA'), <<'kems', $A>, qpkA, cpkA>), kid>
+     )
+     ]
+    --[ B_Start( ~sid, $B, $A ) ]->
+     [
+     B_St1( ~sid, $B, $A, psk, qpkA, cpkA, kid ),
+     GetKeyWithIDReq( ~sid, $B, $A, kid )
+     ]
+  */
+
+rule (modulo E) B_2:
+   [
+   B_St1( sid, B, A, psk, qpkA, cpkA, kid ),
+   GetKeyWithIDResp( sid, B, A, kid, q ), Fr( ~y ), Fr( ~r )
+   ]
+  --[
+  B_Run( sid, B, A, kid,
+         prf(prf('0',
+                 kqm(q,
+                     prf(prf(cpkA^~y, 'labelck'),
+                         prf(prf(kemkey(~r, qpkA), 'labelqk'),
+                             <<<'kems', A>, qpkA, cpkA>, <'kems', B>, aenc(~r, qpkA), 'g'^~y>)),
+                     kid, A, B)),
+             <<<'kems', A>, qpkA, cpkA>, <<'kems', B>, aenc(~r, qpkA), 'g'^~y>, '0'>)
+  ),
+  B_Send( sid, B, A, <<'kems', B>, aenc(~r, qpkA), 'g'^~y> )
+  ]->
+   [
+   B_KC( sid, B, A, kid,
+         <<<'kems', A>, qpkA, cpkA>, 
+          imac(mkey(psk, 'labelA'), <<'kems', A>, qpkA, cpkA>), kid, 
+          <<'kems', B>, aenc(~r, qpkA), 'g'^~y>, 
+          imac(mkey(psk, 'labelB'), <<'kems', B>, aenc(~r, qpkA), 'g'^~y>)>,
+         prf(prf('0',
+                 kqm(q,
+                     prf(prf(cpkA^~y, 'labelck'),
+                         prf(prf(kemkey(~r, qpkA), 'labelqk'),
+                             <<<'kems', A>, qpkA, cpkA>, <'kems', B>, aenc(~r, qpkA), 'g'^~y>)),
+                     kid, A, B)),
+             <<<'kems', A>, qpkA, cpkA>, <<'kems', B>, aenc(~r, qpkA), 'g'^~y>, '0'>)
+   ),
+   !DHSecret( sid, ~y ), !KEMSecret( sid, kemkey(~r, qpkA) ),
+   Out( <<<'kems', B>, aenc(~r, qpkA), 'g'^~y>, 
+         imac(mkey(psk, 'labelB'), <<'kems', B>, aenc(~r, qpkA), 'g'^~y>)>
+   ),
+   Out( kcm(kcf(prf(prf('0',
+                        kqm(q,
+                            prf(prf(cpkA^~y, 'labelck'),
+                                prf(prf(kemkey(~r, qpkA), 'labelqk'),
+                                    <<<'kems', A>, qpkA, cpkA>, <'kems', B>, aenc(~r, qpkA), 'g'^~y>)),
+                            kid, A, B)),
+                    <<<'kems', A>, qpkA, cpkA>, <<'kems', B>, aenc(~r, qpkA), 'g'^~y>, '0'
+                    >)),
+            'B')
+   )
+   ]
+
+  /*
+  rule (modulo AC) B_2:
+     [
+     B_St1( sid, B, A, psk, qpkA, cpkA, kid ),
+     GetKeyWithIDResp( sid, B, A, kid, q ), Fr( ~y ), Fr( ~r )
+     ]
+    --[
+    B_Run( sid, B, A, kid,
+           prf(prf('0',
+                   prf(q,
+                       <
+                        prf(prf(z, 'labelck'),
+                            prf(prf(kemkey(~r, qpkA), 'labelqk'),
+                                <<<'kems', A>, qpkA, cpkA>, <'kems', B>, aenc(~r, qpkA), 'g'^~y>)), 
+                        kid, A, B>)),
+               <<<'kems', A>, qpkA, cpkA>, <<'kems', B>, aenc(~r, qpkA), 'g'^~y>, '0'>)
+    ),
+    B_Send( sid, B, A, <<'kems', B>, aenc(~r, qpkA), 'g'^~y> )
+    ]->
+     [
+     B_KC( sid, B, A, kid,
+           <<<'kems', A>, qpkA, cpkA>, 
+            imac(prf(prf('0', psk), 'labelA'), <<'kems', A>, qpkA, cpkA>), kid, 
+            <<'kems', B>, aenc(~r, qpkA), 'g'^~y>, 
+            imac(prf(prf('0', psk), 'labelB'), <<'kems', B>, aenc(~r, qpkA), 'g'^~y>)
+           >,
+           prf(prf('0',
+                   prf(q,
+                       <
+                        prf(prf(z, 'labelck'),
+                            prf(prf(kemkey(~r, qpkA), 'labelqk'),
+                                <<<'kems', A>, qpkA, cpkA>, <'kems', B>, aenc(~r, qpkA), 'g'^~y>)), 
+                        kid, A, B>)),
+               <<<'kems', A>, qpkA, cpkA>, <<'kems', B>, aenc(~r, qpkA), 'g'^~y>, '0'>)
+     ),
+     !DHSecret( sid, ~y ), !KEMSecret( sid, kemkey(~r, qpkA) ),
+     Out( <<<'kems', B>, aenc(~r, qpkA), 'g'^~y>, 
+           imac(prf(prf('0', psk), 'labelB'), <<'kems', B>, aenc(~r, qpkA), 'g'^~y>)
+          >
+     ),
+     Out( kcm(kcf(prf(prf('0',
+                          prf(q,
+                              <
+                               prf(prf(z, 'labelck'),
+                                   prf(prf(kemkey(~r, qpkA), 'labelqk'),
+                                       <<<'kems', A>, qpkA, cpkA>, <'kems', B>, aenc(~r, qpkA), 'g'^~y>)), 
+                               kid, A, B>)),
+                      <<<'kems', A>, qpkA, cpkA>, <<'kems', B>, aenc(~r, qpkA), 'g'^~y>, '0'
+                      >)),
+              'B')
+     )
+     ]
+    variants (modulo AC)
+    1. ~y    = ~y.21
+       cpkA  = cpkA.24
+       z     = cpkA.24^~y.21
+    
+    2. ~y    = ~y.215
+       cpkA  = x.426^x.427
+       z     = x.426^(~y.215*x.427)
+    
+    3. cpkA  = DH_neutral
+       z     = DH_neutral
+  */
+
+rule (modulo E) A_3:
+   [
+   A_St2( sid, A, B, psk, kid, q, ~x, ~qa, m0, tau0 ),
+   In( <<<'kems', B>, aenc(r, pk(~qa)), cpkB>, 
+        imac(mkey(psk, 'labelB'), <<'kems', B>, aenc(r, pk(~qa)), cpkB>)>
+   ),
+   In( cfb )
+   ]
+  --[
+  Eq_KC( cfb,
+         kcm(kcf(prf(prf('0',
+                         kqm(q,
+                             prf(prf(cpkB^~x, 'labelck'),
+                                 prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                     <m0, <'kems', B>, aenc(r, pk(~qa)), cpkB>)),
+                             kid, A, B)),
+                     <m0, <<'kems', B>, aenc(r, pk(~qa)), cpkB>, '0'>)),
+             'B')
+  ),
+  A_Run( sid, A, B, kid,
+         prf(prf('0',
+                 kqm(q,
+                     prf(prf(cpkB^~x, 'labelck'),
+                         prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                             <m0, <'kems', B>, aenc(r, pk(~qa)), cpkB>)),
+                     kid, A, B)),
+             <m0, <<'kems', B>, aenc(r, pk(~qa)), cpkB>, '0'>)
+  ),
+  A_Accept( sid, A, B, kid,
+            <m0, tau0, kid, <<'kems', B>, aenc(r, pk(~qa)), cpkB>, 
+             imac(mkey(psk, 'labelB'), <<'kems', B>, aenc(r, pk(~qa)), cpkB>)>,
+            prf(prf('0',
+                    kqm(q,
+                        prf(prf(cpkB^~x, 'labelck'),
+                            prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                <m0, <'kems', B>, aenc(r, pk(~qa)), cpkB>)),
+                        kid, A, B)),
+                <m0, <<'kems', B>, aenc(r, pk(~qa)), cpkB>, '0'>)
+  )
+  ]->
+   [
+   !SessKey( sid,
+             prf(prf('0',
+                     kqm(q,
+                         prf(prf(cpkB^~x, 'labelck'),
+                             prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                 <m0, <'kems', B>, aenc(r, pk(~qa)), cpkB>)),
+                         kid, A, B)),
+                 <m0, <<'kems', B>, aenc(r, pk(~qa)), cpkB>, '0'>)
+   ),
+   Out( kcm(kcf(prf(prf('0',
+                        kqm(q,
+                            prf(prf(cpkB^~x, 'labelck'),
+                                prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                    <m0, <'kems', B>, aenc(r, pk(~qa)), cpkB>)),
+                            kid, A, B)),
+                    <m0, <<'kems', B>, aenc(r, pk(~qa)), cpkB>, '0'>)),
+            'A')
+   )
+   ]
+
+  /*
+  rule (modulo AC) A_3:
+     [
+     A_St2( sid, A, B, psk, kid, q, ~x, ~qa, m0, tau0 ),
+     In( <<<'kems', B>, aenc(r, pk(~qa)), cpkB>, 
+          imac(prf(prf('0', psk), 'labelB'), <<'kems', B>, aenc(r, pk(~qa)), cpkB>)
+         >
+     ),
+     In( cfb )
+     ]
+    --[
+    Eq_KC( cfb,
+           kcm(kcf(prf(prf('0',
+                           prf(q,
+                               <
+                                prf(prf(z, 'labelck'),
+                                    prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                        <m0, <'kems', B>, aenc(r, pk(~qa)), cpkB>)), 
+                                kid, A, B>)),
+                       <m0, <<'kems', B>, aenc(r, pk(~qa)), cpkB>, '0'>)),
+               'B')
+    ),
+    A_Run( sid, A, B, kid,
+           prf(prf('0',
+                   prf(q,
+                       <
+                        prf(prf(z, 'labelck'),
+                            prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                <m0, <'kems', B>, aenc(r, pk(~qa)), cpkB>)), 
+                        kid, A, B>)),
+               <m0, <<'kems', B>, aenc(r, pk(~qa)), cpkB>, '0'>)
+    ),
+    A_Accept( sid, A, B, kid,
+              <m0, tau0, kid, <<'kems', B>, aenc(r, pk(~qa)), cpkB>, 
+               imac(prf(prf('0', psk), 'labelB'), <<'kems', B>, aenc(r, pk(~qa)), cpkB>)
+              >,
+              prf(prf('0',
+                      prf(q,
+                          <
+                           prf(prf(z, 'labelck'),
+                               prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                   <m0, <'kems', B>, aenc(r, pk(~qa)), cpkB>)), 
+                           kid, A, B>)),
+                  <m0, <<'kems', B>, aenc(r, pk(~qa)), cpkB>, '0'>)
+    )
+    ]->
+     [
+     !SessKey( sid,
+               prf(prf('0',
+                       prf(q,
+                           <
+                            prf(prf(z, 'labelck'),
+                                prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                    <m0, <'kems', B>, aenc(r, pk(~qa)), cpkB>)), 
+                            kid, A, B>)),
+                   <m0, <<'kems', B>, aenc(r, pk(~qa)), cpkB>, '0'>)
+     ),
+     Out( kcm(kcf(prf(prf('0',
+                          prf(q,
+                              <
+                               prf(prf(z, 'labelck'),
+                                   prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                       <m0, <'kems', B>, aenc(r, pk(~qa)), cpkB>)), 
+                               kid, A, B>)),
+                      <m0, <<'kems', B>, aenc(r, pk(~qa)), cpkB>, '0'>)),
+              'A')
+     )
+     ]
+    variants (modulo AC)
+    1. ~x    = ~x.23
+       cpkB  = cpkB.27
+       z     = cpkB.27^~x.23
+    
+    2. ~x    = ~x.34
+       cpkB  = z.49^inv(~x.34)
+       z     = z.49
+    
+    3. ~x    = ~x.140
+       cpkB  = x.276^x.277
+       z     = x.276^(~x.140*x.277)
+    
+    4. ~x    = ~x.144
+       cpkB  = x.284^inv((~x.144*x.285))
+       z     = x.284^inv(x.285)
+    
+    5. ~x    = ~x.144
+       cpkB  = x.284^(x.285*inv(~x.144))
+       z     = x.284^x.285
+    
+    6. ~x    = ~x.145
+       cpkB  = x.285^(x.286*inv((~x.145*x.287)))
+       z     = x.285^(x.286*inv(x.287))
+    
+    7. cpkB  = DH_neutral
+       z     = DH_neutral
+  */
+
+rule (modulo E) B_KC:
+   [ B_KC( sid, B, A, kid, tr, k ), In( cfa ) ]
+  --[ Eq_KC( cfa, kcm(kcf(k), 'A') ), B_Accept( sid, B, A, kid, tr, k ) ]->
+   [ !SessKey( sid, k ) ]
+
+  /* has exactly the trivial AC variant */
+
+lemma executable:
+  exists-trace
+  "∃ sa sb A B kid tr k #i #j.
+    (((((((((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+            (B_Accept( sb, B, A, kid, tr, k ) @ #j)) ∧
+           (¬(A = B))) ∧
+          (¬(∃ s #r. RevealKey( s ) @ #r))) ∧
+         (¬(∃ P Q #r. RevealPSK( P, Q ) @ #r))) ∧
+        (¬(∃ s #r. RevealKEM( s ) @ #r))) ∧
+       (¬(∃ s #r. RevealDH( s ) @ #r))) ∧
+      (¬(∃ x y #o. OracleLeak( x, y ) @ #o))) ∧
+     (¬(∃ x y #o. OracleOverride( x, y ) @ #o))) ∧
+    (¬(∃ x y #o. OracleReuse( x, y ) @ #o))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid tr k #i #j.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j)
+ ∧
+  (¬(A = B)) ∧
+  (∀ s #r. (RevealKey( s ) @ #r) ⇒ ⊥) ∧
+  (∀ P Q #r. (RevealPSK( P, Q ) @ #r) ⇒ ⊥) ∧
+  (∀ s #r. (RevealKEM( s ) @ #r) ⇒ ⊥) ∧
+  (∀ s #r. (RevealDH( s ) @ #r) ⇒ ⊥) ∧
+  (∀ x y #o. (OracleLeak( x, y ) @ #o) ⇒ ⊥) ∧
+  (∀ x y #o. (OracleOverride( x, y ) @ #o) ⇒ ⊥) ∧
+  (∀ x y #o. (OracleReuse( x, y ) @ #o) ⇒ ⊥)"
+*/
+by sorry
+
+lemma P1_secrecy_alice:
+  all-traces
+  "∀ sa A B kid m0 t0 m1 t1 k #i #x.
+    ((A_Accept( sa, A, B, kid, <m0, t0, kid, m1, t1>, k ) @ #i) ∧
+     (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sa ) @ #r) ∨
+      (∃ sb kb #a #r.
+        (B_Accept( sb, B, A, kid, <m0, t0, kid, m1, t1>, kb ) @ #a) ∧
+        (RevealKey( sb ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      ((∃ #r. RevealPSK( A, B ) @ #r) ∨
+       (((∃ #r. RevealDH( sa ) @ #r) ∨
+         (∃ sb #s #r. (B_Send( sb, B, A, m1 ) @ #s) ∧ (RevealDH( sb ) @ #r))) ∧
+        ((∃ #r. RevealKEM( sa ) @ #r) ∨
+         (∃ sb #s #r.
+           (B_Send( sb, B, A, m1 ) @ #s) ∧ (RevealKEM( sb ) @ #r)))))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid m0 t0 m1 t1 k #i #x.
+  (A_Accept( sa, A, B, kid, <m0, t0, kid, m1, t1>, k ) @ #i) ∧
+  (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  (∀ sb kb #a #r.
+    (B_Accept( sb, B, A, kid, <m0, t0, kid, m1, t1>, kb ) @ #a) ∧
+    (RevealKey( sb ) @ #r)
+   ⇒
+    ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    ((∀ #r. (RevealPSK( A, B ) @ #r) ⇒ ⊥) ∧
+     ((((∀ #r. (RevealDH( sa ) @ #r) ⇒ ⊥) ∧
+        (∀ sb #s #r.
+          (B_Send( sb, B, A, m1 ) @ #s) ∧ (RevealDH( sb ) @ #r) ⇒ ⊥)) ∨
+       ((∀ #r. (RevealKEM( sa ) @ #r) ⇒ ⊥) ∧
+        (∀ sb #s #r.
+          (B_Send( sb, B, A, m1 ) @ #s) ∧ (RevealKEM( sb ) @ #r) ⇒ ⊥)))))))"
+*/
+by sorry
+
+lemma P1_secrecy_bob:
+  all-traces
+  "∀ sb B A kid m0 t0 m1 t1 k #j #x.
+    ((B_Accept( sb, B, A, kid, <m0, t0, kid, m1, t1>, k ) @ #j) ∧
+     (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sb ) @ #r) ∨
+      (∃ sa ka #a #r.
+        (A_Accept( sa, A, B, kid, <m0, t0, kid, m1, t1>, ka ) @ #a) ∧
+        (RevealKey( sa ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      ((∃ #r. RevealPSK( A, B ) @ #r) ∨
+       (((∃ #r. RevealDH( sb ) @ #r) ∨
+         (∃ sa kid2 #s #r.
+           (A_Send( sa, A, B, kid2, m0 ) @ #s) ∧ (RevealDH( sa ) @ #r))) ∧
+        ((∃ #r. RevealKEM( sb ) @ #r) ∨
+         (∃ sa kid2 #s #r.
+           (A_Send( sa, A, B, kid2, m0 ) @ #s) ∧ (RevealKEM( sa ) @ #r)))))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid m0 t0 m1 t1 k #j #x.
+  (B_Accept( sb, B, A, kid, <m0, t0, kid, m1, t1>, k ) @ #j) ∧
+  (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  (∀ sa ka #a #r.
+    (A_Accept( sa, A, B, kid, <m0, t0, kid, m1, t1>, ka ) @ #a) ∧
+    (RevealKey( sa ) @ #r)
+   ⇒
+    ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    ((∀ #r. (RevealPSK( A, B ) @ #r) ⇒ ⊥) ∧
+     ((((∀ #r. (RevealDH( sb ) @ #r) ⇒ ⊥) ∧
+        (∀ sa kid2 #s #r.
+          (A_Send( sa, A, B, kid2, m0 ) @ #s) ∧ (RevealDH( sa ) @ #r) ⇒ ⊥)) ∨
+       ((∀ #r. (RevealKEM( sb ) @ #r) ⇒ ⊥) ∧
+        (∀ sa kid2 #s #r.
+          (A_Send( sa, A, B, kid2, m0 ) @ #s) ∧ (RevealKEM( sa ) @ #r) ⇒ ⊥)))))))"
+*/
+by sorry
+
+lemma P2_agreement_alice:
+  all-traces
+  "∀ sa A B kid tr k #i.
+    (A_Accept( sa, A, B, kid, tr, k ) @ #i) ⇒
+    (((∃ sb #j. (B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (#j < #i)) ∧
+      (¬(∃ sa2 A2 B2 #i2.
+          (A_Accept( sa2, A2, B2, kid, tr, k ) @ #i2) ∧ (¬(#i2 = #i))))) ∨
+     (∃ #r. (RevealPSK( A, B ) @ #r) ∧ (#r < #i)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i)
+ ∧
+  (((∀ sb #j. (B_Accept( sb, B, A, kid, tr, k ) @ #j) ⇒ ¬(#j < #i)) ∨
+    (∃ sa2 A2 B2 #i2.
+      (A_Accept( sa2, A2, B2, kid, tr, k ) @ #i2) ∧ ¬(#i2 = #i)))) ∧
+  (∀ #r. (RevealPSK( A, B ) @ #r) ⇒ ¬(#r < #i))"
+*/
+by sorry
+
+lemma P2_agreement_bob:
+  all-traces
+  "∀ sb B A kid tr k #j.
+    (B_Accept( sb, B, A, kid, tr, k ) @ #j) ⇒
+    ((∃ sa #i. A_Accept( sa, A, B, kid, tr, k ) @ #i) ∨
+     (∃ #r. (RevealPSK( A, B ) @ #r) ∧ (#r < #j)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j)
+ ∧
+  (∀ sa #i. (A_Accept( sa, A, B, kid, tr, k ) @ #i) ⇒ ⊥) ∧
+  (∀ #r. (RevealPSK( A, B ) @ #r) ⇒ ¬(#r < #j))"
+*/
+by sorry
+
+lemma P3_forward_secrecy_alice:
+  all-traces
+  "∀ sa A B kid m0 t0 m1 t1 k #i #x.
+    ((A_Accept( sa, A, B, kid, <m0, t0, kid, m1, t1>, k ) @ #i) ∧
+     (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sa ) @ #r) ∨
+      (∃ sb kb #a #r.
+        (B_Accept( sb, B, A, kid, <m0, t0, kid, m1, t1>, kb ) @ #a) ∧
+        (RevealKey( sb ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      ((∃ #r. (RevealPSK( A, B ) @ #r) ∧ (#r < #i)) ∨
+       (((∃ #r. RevealDH( sa ) @ #r) ∨
+         (∃ sb #s #r. (B_Send( sb, B, A, m1 ) @ #s) ∧ (RevealDH( sb ) @ #r))) ∧
+        ((∃ #r. RevealKEM( sa ) @ #r) ∨
+         (∃ sb #s #r.
+           (B_Send( sb, B, A, m1 ) @ #s) ∧ (RevealKEM( sb ) @ #r)))))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid m0 t0 m1 t1 k #i #x.
+  (A_Accept( sa, A, B, kid, <m0, t0, kid, m1, t1>, k ) @ #i) ∧
+  (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  (∀ sb kb #a #r.
+    (B_Accept( sb, B, A, kid, <m0, t0, kid, m1, t1>, kb ) @ #a) ∧
+    (RevealKey( sb ) @ #r)
+   ⇒
+    ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    ((∀ #r. (RevealPSK( A, B ) @ #r) ⇒ ¬(#r < #i)) ∧
+     ((((∀ #r. (RevealDH( sa ) @ #r) ⇒ ⊥) ∧
+        (∀ sb #s #r.
+          (B_Send( sb, B, A, m1 ) @ #s) ∧ (RevealDH( sb ) @ #r) ⇒ ⊥)) ∨
+       ((∀ #r. (RevealKEM( sa ) @ #r) ⇒ ⊥) ∧
+        (∀ sb #s #r.
+          (B_Send( sb, B, A, m1 ) @ #s) ∧ (RevealKEM( sb ) @ #r) ⇒ ⊥)))))))"
+*/
+by sorry
+
+lemma P3_forward_secrecy_bob:
+  all-traces
+  "∀ sb B A kid m0 t0 m1 t1 k #j #x.
+    ((B_Accept( sb, B, A, kid, <m0, t0, kid, m1, t1>, k ) @ #j) ∧
+     (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sb ) @ #r) ∨
+      (∃ sa ka #a #r.
+        (A_Accept( sa, A, B, kid, <m0, t0, kid, m1, t1>, ka ) @ #a) ∧
+        (RevealKey( sa ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      ((∃ #r. (RevealPSK( A, B ) @ #r) ∧ (#r < #j)) ∨
+       (((∃ #r. RevealDH( sb ) @ #r) ∨
+         (∃ sa kid2 #s #r.
+           (A_Send( sa, A, B, kid2, m0 ) @ #s) ∧ (RevealDH( sa ) @ #r))) ∧
+        ((∃ #r. RevealKEM( sb ) @ #r) ∨
+         (∃ sa kid2 #s #r.
+           (A_Send( sa, A, B, kid2, m0 ) @ #s) ∧ (RevealKEM( sa ) @ #r)))))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid m0 t0 m1 t1 k #j #x.
+  (B_Accept( sb, B, A, kid, <m0, t0, kid, m1, t1>, k ) @ #j) ∧
+  (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  (∀ sa ka #a #r.
+    (A_Accept( sa, A, B, kid, <m0, t0, kid, m1, t1>, ka ) @ #a) ∧
+    (RevealKey( sa ) @ #r)
+   ⇒
+    ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    ((∀ #r. (RevealPSK( A, B ) @ #r) ⇒ ¬(#r < #j)) ∧
+     ((((∀ #r. (RevealDH( sb ) @ #r) ⇒ ⊥) ∧
+        (∀ sa kid2 #s #r.
+          (A_Send( sa, A, B, kid2, m0 ) @ #s) ∧ (RevealDH( sa ) @ #r) ⇒ ⊥)) ∨
+       ((∀ #r. (RevealKEM( sb ) @ #r) ⇒ ⊥) ∧
+        (∀ sa kid2 #s #r.
+          (A_Send( sa, A, B, kid2, m0 ) @ #s) ∧ (RevealKEM( sa ) @ #r) ⇒ ⊥)))))))"
+*/
+by sorry
+
+lemma P4_same_key_same_kid:
+  all-traces
+  "∀ sa sb A B A2 B2 kid kid2 tr tr2 k #i #j.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+     (B_Accept( sb, B2, A2, kid2, tr2, k ) @ #j)) ⇒
+    (kid = kid2)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa sb A B A2 B2 kid kid2 tr tr2 k #i #j.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B2, A2, kid2, tr2, k ) @ #j)
+ ∧
+  ¬(kid = kid2)"
+*/
+by sorry
+
+lemma P4_same_kid_same_key:
+  all-traces
+  "∀ sa sb A B kid tr tr2 k k2 #i #j.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+     (B_Accept( sb, B, A, kid, tr2, k2 ) @ #j)) ⇒
+    (k = k2)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa sb A B kid tr tr2 k k2 #i #j.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid, tr2, k2 ) @ #j)
+ ∧
+  ¬(k = k2)"
+*/
+by sorry
+
+lemma P5_dependent_key_alice:
+  all-traces
+  "∀ sa A B kid tr k #i #x.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)) ⇒
+    ((∃ #r. RevealKey( sa ) @ #r) ∨
+     (∃ sb kb #a #r.
+       (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  (∀ sb kb #a #r.
+    (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r) ⇒ ⊥)"
+*/
+simplify
+solve( A_St2( sa, A, B, psk, kid, q, ~x, ~qa, m0, tau0 ) ▶₀ #i )
+  case A_2_case_1
+  solve( !KU( aenc(r, pk(~qa)) ) @ #vk.6 )
+    case B_2_case_1
+    solve( splitEqs(1) )
+      case split_case_1
+      solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                       <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>)
+             ) @ #vk.10 )
+        case B_2
+        by contradiction /* from formulas */
+      next
+        case c_imac
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf(z, 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), cpkB>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>))
+                 ) @ #vk.22 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk.1), 'labelA'),
+                               <<'kems', $A.1>, pk(~qa), cpkA>)
+                     ) @ #vk.23 )
+                case A_2
+                by contradiction /* non-normal terms */
+              next
+                case c_imac
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.29 )
+                    case c_prf
+                    solve( !KU( prf(prf('0', ~psk.1), 'labelA') ) @ #vk.33 )
+                      case c_prf
+                      solve( !KU( prf('0', ~psk) ) @ #vk.34 )
+                        case c_prf
+                        by solve( !KU( ~psk ) @ #vk.39 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case split_case_2
+      solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                       <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>)
+             ) @ #vk.10 )
+        case B_2
+        by contradiction /* from formulas */
+      next
+        case c_imac
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf(z, 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), cpkB>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>))
+                 ) @ #vk.22 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk.1), 'labelA'),
+                               <<'kems', $A.1>, pk(~qa), x.2^x.3>)
+                     ) @ #vk.23 )
+                case A_2
+                by contradiction /* from formulas */
+              next
+                case c_imac
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.29 )
+                    case c_prf
+                    solve( !KU( prf(prf('0', ~psk.1), 'labelA') ) @ #vk.33 )
+                      case c_prf
+                      solve( !KU( prf('0', ~psk) ) @ #vk.34 )
+                        case c_prf
+                        by solve( !KU( ~psk ) @ #vk.39 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case split_case_3
+      solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                       <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>)
+             ) @ #vk.10 )
+        case B_2
+        by contradiction /* from formulas */
+      next
+        case c_imac
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf(z, 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), cpkB>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>))
+                 ) @ #vk.22 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk.1), 'labelA'),
+                               <<'kems', $A.1>, pk(~qa), DH_neutral>)
+                     ) @ #vk.23 )
+                case c_imac
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.29 )
+                    case c_prf
+                    solve( !KU( prf(prf('0', ~psk.1), 'labelA') ) @ #vk.33 )
+                      case c_prf
+                      solve( !KU( prf('0', ~psk) ) @ #vk.34 )
+                        case c_prf
+                        by solve( !KU( ~psk ) @ #vk.39 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  next
+    case B_2_case_2
+    solve( splitEqs(1) )
+      case split_case_1
+      solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                       <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>)
+             ) @ #vk.10 )
+        case B_2
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf('g'^(~x*~y), 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf('g'^(~x*~y), 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>))
+                 ) @ #vk.21 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk), 'labelA'),
+                               <<'kems', $A>, pk(~qa), cpkA>)
+                     ) @ #vk.23 )
+                case A_2
+                by contradiction /* non-normal terms */
+              next
+                case c_imac
+                solve( !KU( prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>))
+                       ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf(prf('0', ~psk), 'labelA') ) @ #vk.30 )
+                    case c_prf
+                    solve( !KU( prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>)
+                           ) @ #vk.31 )
+                      case c_prf
+                      solve( !KU( ~q ) @ #vk.35 )
+                        case Oracle_Leak
+                        solve( !KU( prf('0', ~psk) ) @ #vk.35 )
+                          case c_prf
+                          by solve( !KU( ~psk ) @ #vk.40 )
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case c_imac
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf(z, 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), cpkB>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>))
+                 ) @ #vk.22 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk.1), 'labelA'),
+                               <<'kems', $A.1>, pk(~qa), cpkA>)
+                     ) @ #vk.23 )
+                case A_2
+                by contradiction /* non-normal terms */
+              next
+                case c_imac
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.29 )
+                    case c_prf
+                    solve( !KU( prf(prf('0', ~psk.1), 'labelA') ) @ #vk.33 )
+                      case c_prf
+                      solve( !KU( prf('0', ~psk) ) @ #vk.34 )
+                        case c_prf
+                        by solve( !KU( ~psk ) @ #vk.39 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case split_case_2
+      solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                       <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>)
+             ) @ #vk.10 )
+        case B_2
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf('g'^(~x*~y), 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case B_2
+          solve( !KU( prf(prf('0',
+                              prf(~q,
+                                  <
+                                   prf(prf('g'^(~x*~y), 'labelck'),
+                                       prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                           <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                            'g'^~y>)), 
+                                   ~kid, $A, $B>)),
+                          <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                           <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)
+                 ) @ #vk.13 )
+            case Reveal_Key_case_1
+            by contradiction /* from formulas */
+          next
+            case Reveal_Key_case_2
+            by contradiction /* from formulas */
+          next
+            case c_prf
+            solve( !KU( prf('0',
+                            prf(~q,
+                                <
+                                 prf(prf('g'^(~x*~y), 'labelck'),
+                                     prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                         <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                          'g'^~y>)), 
+                                 ~kid, $A, $B>))
+                   ) @ #vk.23 )
+              case c_prf
+              solve( !KU( prf(~q,
+                              <
+                               prf(prf('g'^(~x*~y), 'labelck'),
+                                   prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                       <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                        'g'^~y>)), 
+                               ~kid, $A, $B>)
+                     ) @ #vk.25 )
+                case c_prf
+                solve( !KU( ~q ) @ #vk.28 )
+                  case Oracle_Leak
+                  solve( !KU( prf(prf('g'^(~x*~y), 'labelck'),
+                                  prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                      <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                       'g'^~y>))
+                         ) @ #vk.30 )
+                    case c_prf
+                    solve( !KU( prf('g'^(~x*~y), 'labelck') ) @ #vk.31 )
+                      case c_prf
+                      solve( !KU( 'g'^(~x*~y) ) @ #vk.33 )
+                        case A_2
+                        by solve( !KU( ~y ) @ #vk.35 )
+                      next
+                        case B_2
+                        by solve( !KU( ~x ) @ #vk.35 )
+                      next
+                        case c_exp
+                        by solve( !KU( ~x ) @ #vk.37 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        next
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf('g'^(~x*~y), 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>))
+                 ) @ #vk.21 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key_case_1
+              by contradiction /* cyclic */
+            next
+              case Reveal_Key_case_2
+              by contradiction /* from formulas */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk), 'labelA'),
+                               <<'kems', $A>, pk(~qa), x.2^x.3>)
+                     ) @ #vk.23 )
+                case A_2
+                solve( !KU( prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>))
+                       ) @ #vk.25 )
+                  case c_prf
+                  solve( !KU( prf(~q,
+                                  <
+                                   prf(prf('g'^(~x*~y), 'labelck'),
+                                       prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                           <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                            'g'^~y>)), 
+                                   ~kid, $A, $B>)
+                         ) @ #vk.27 )
+                    case c_prf
+                    solve( !KU( ~q ) @ #vk.29 )
+                      case Oracle_Leak
+                      solve( !KU( prf(prf('g'^(~x*~y), 'labelck'),
+                                      prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                          <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                           'g'^~y>))
+                             ) @ #vk.32 )
+                        case c_prf
+                        solve( !KU( prf('g'^(~x*~y), 'labelck') ) @ #vk.34 )
+                          case c_prf
+                          solve( !KU( 'g'^(~x*~y) ) @ #vk.36 )
+                            case A_2
+                            by solve( !KU( ~y ) @ #vk.38 )
+                          next
+                            case B_2
+                            by solve( !KU( ~x ) @ #vk.38 )
+                          next
+                            case c_exp
+                            by solve( !KU( ~x ) @ #vk.40 )
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case c_imac
+                solve( !KU( prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>))
+                       ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf(prf('0', ~psk), 'labelA') ) @ #vk.30 )
+                    case c_prf
+                    solve( !KU( prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>)
+                           ) @ #vk.31 )
+                      case c_prf
+                      solve( !KU( ~q ) @ #vk.35 )
+                        case Oracle_Leak
+                        solve( !KU( prf('0', ~psk) ) @ #vk.35 )
+                          case c_prf
+                          by solve( !KU( ~psk ) @ #vk.40 )
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case c_imac
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf(z, 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), cpkB>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case B_2
+          solve( !KU( prf(prf('0',
+                              prf(~q,
+                                  <
+                                   prf(prf('g'^(~x*~y), 'labelck'),
+                                       prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                           <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                            'g'^~y>)), 
+                                   ~kid, $A, $B>)),
+                          <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                           <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)
+                 ) @ #vk.13 )
+            case Reveal_Key_case_1
+            by contradiction /* from formulas */
+          next
+            case Reveal_Key_case_2
+            by contradiction /* from formulas */
+          next
+            case c_prf
+            solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.23 )
+              case c_prf
+              solve( !KU( prf('0',
+                              prf(~q,
+                                  <
+                                   prf(prf('g'^(~x*~y), 'labelck'),
+                                       prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                           <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                            'g'^~y>)), 
+                                   ~kid, $A, $B>))
+                     ) @ #vk.24 )
+                case c_prf
+                solve( !KU( prf('0', ~psk) ) @ #vk.26 )
+                  case c_prf
+                  by solve( !KU( ~psk ) @ #vk.29 )
+                qed
+              qed
+            qed
+          qed
+        next
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>))
+                 ) @ #vk.22 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key_case_1
+              by contradiction /* cyclic */
+            next
+              case Reveal_Key_case_2
+              by contradiction /* from formulas */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk.1), 'labelA'),
+                               <<'kems', $A.1>, pk(~qa), x.2^x.3>)
+                     ) @ #vk.23 )
+                case A_2
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.24 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.26 )
+                    case c_prf
+                    solve( !KU( prf('0', ~psk) ) @ #vk.28 )
+                      case c_prf
+                      by solve( !KU( ~psk ) @ #vk.31 )
+                    qed
+                  qed
+                qed
+              next
+                case c_imac
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.29 )
+                    case c_prf
+                    solve( !KU( prf(prf('0', ~psk.1), 'labelA') ) @ #vk.33 )
+                      case c_prf
+                      solve( !KU( prf('0', ~psk) ) @ #vk.34 )
+                        case c_prf
+                        by solve( !KU( ~psk ) @ #vk.39 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case split_case_3
+      solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                       <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>)
+             ) @ #vk.10 )
+        case B_2
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf('g'^(~x*~y), 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf('g'^(~x*~y), 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>))
+                 ) @ #vk.21 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk), 'labelA'),
+                               <<'kems', $A>, pk(~qa), DH_neutral>)
+                     ) @ #vk.23 )
+                case c_imac
+                solve( !KU( prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>))
+                       ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf(prf('0', ~psk), 'labelA') ) @ #vk.30 )
+                    case c_prf
+                    solve( !KU( prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>)
+                           ) @ #vk.31 )
+                      case c_prf
+                      solve( !KU( ~q ) @ #vk.35 )
+                        case Oracle_Leak
+                        solve( !KU( prf('0', ~psk) ) @ #vk.35 )
+                          case c_prf
+                          by solve( !KU( ~psk ) @ #vk.40 )
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case c_imac
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf(z, 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), cpkB>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>))
+                 ) @ #vk.22 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk.1), 'labelA'),
+                               <<'kems', $A.1>, pk(~qa), DH_neutral>)
+                     ) @ #vk.23 )
+                case c_imac
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.29 )
+                    case c_prf
+                    solve( !KU( prf(prf('0', ~psk.1), 'labelA') ) @ #vk.33 )
+                      case c_prf
+                      solve( !KU( prf('0', ~psk) ) @ #vk.34 )
+                        case c_prf
+                        by solve( !KU( ~psk ) @ #vk.39 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  next
+    case c_aenc
+    solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                     <<'kems', $B>, aenc(r, pk(~qa)), cpkB>)
+           ) @ #vk.8 )
+      case B_2_case_1
+      by contradiction /* from formulas */
+    next
+      case B_2_case_2
+      solve( !KU( ~r ) @ #vk.12 )
+        case B_2
+        by solve( !KU( ~qa ) @ #vk.22 )
+      qed
+    next
+      case c_imac
+      solve( !KU( kcm(kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(r, pk(~qa)), cpkB>, '0'>)),
+                      'B')
+             ) @ #vk.9 )
+        case B_2
+        solve( !KU( ~r ) @ #vk.12 )
+          case B_2
+          by solve( !KU( ~qa ) @ #vk.23 )
+        qed
+      next
+        case c_kcm
+        solve( !KU( kcf(prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(r, pk(~qa)), cpkB>, '0'>))
+               ) @ #vk.14 )
+          case c_kcf
+          solve( !KU( prf(prf('0',
+                              prf(~q,
+                                  <
+                                   prf(prf(z, 'labelck'),
+                                       prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                           <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(r, pk(~qa)), 
+                                            cpkB>)), 
+                                   ~kid, $A, $B>)),
+                          <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                           <<'kems', $B>, aenc(r, pk(~qa)), cpkB>, '0'>)
+                 ) @ #vk.11 )
+            case Reveal_Key_case_1
+            by contradiction /* cyclic */
+          next
+            case Reveal_Key_case_2
+            by contradiction /* from formulas */
+          next
+            case c_prf
+            solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.17 )
+              case c_prf
+              solve( !KU( prf('0',
+                              prf(~q,
+                                  <
+                                   prf(prf(z, 'labelck'),
+                                       prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                           <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(r, pk(~qa)), 
+                                            cpkB>)), 
+                                   ~kid, $A, $B>))
+                     ) @ #vk.21 )
+                case c_prf
+                solve( !KU( prf('0', ~psk) ) @ #vk.25 )
+                  case c_prf
+                  by solve( !KU( ~psk ) @ #vk.28 )
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+next
+  case A_2_case_2
+  solve( !KU( aenc(r, pk(~qa)) ) @ #vk.6 )
+    case B_2_case_1
+    solve( splitEqs(1) )
+      case split_case_1
+      solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                       <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>)
+             ) @ #vk.10 )
+        case B_2
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf('g'^(~x*~y), 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf('g'^(~x*~y), 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>))
+                 ) @ #vk.21 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk), 'labelA'),
+                               <<'kems', $A>, pk(~qa), cpkA>)
+                     ) @ #vk.23 )
+                case A_2
+                by contradiction /* non-normal terms */
+              next
+                case c_imac
+                solve( !KU( prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>))
+                       ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf(prf('0', ~psk), 'labelA') ) @ #vk.30 )
+                    case c_prf
+                    solve( !KU( prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>)
+                           ) @ #vk.31 )
+                      case c_prf
+                      solve( !KU( ~q ) @ #vk.35 )
+                        case Oracle_Leak
+                        solve( !KU( prf('0', ~psk) ) @ #vk.35 )
+                          case c_prf
+                          by solve( !KU( ~psk ) @ #vk.40 )
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case c_imac
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf(z, 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), cpkB>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>))
+                 ) @ #vk.22 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk.1), 'labelA'),
+                               <<'kems', $A.1>, pk(~qa), cpkA>)
+                     ) @ #vk.23 )
+                case A_2
+                by contradiction /* non-normal terms */
+              next
+                case c_imac
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.29 )
+                    case c_prf
+                    solve( !KU( prf(prf('0', ~psk.1), 'labelA') ) @ #vk.33 )
+                      case c_prf
+                      solve( !KU( prf('0', ~psk) ) @ #vk.34 )
+                        case c_prf
+                        by solve( !KU( ~psk ) @ #vk.39 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case split_case_2
+      solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                       <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>)
+             ) @ #vk.10 )
+        case B_2
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf('g'^(~x*~y), 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case B_2
+          solve( !KU( prf(prf('0',
+                              prf(~q,
+                                  <
+                                   prf(prf('g'^(~x*~y), 'labelck'),
+                                       prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                           <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                            'g'^~y>)), 
+                                   ~kid, $A, $B>)),
+                          <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                           <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)
+                 ) @ #vk.13 )
+            case Reveal_Key_case_1
+            by contradiction /* from formulas */
+          next
+            case Reveal_Key_case_2
+            by contradiction /* from formulas */
+          next
+            case c_prf
+            solve( !KU( prf('0',
+                            prf(~q,
+                                <
+                                 prf(prf('g'^(~x*~y), 'labelck'),
+                                     prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                         <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                          'g'^~y>)), 
+                                 ~kid, $A, $B>))
+                   ) @ #vk.23 )
+              case c_prf
+              solve( !KU( prf(~q,
+                              <
+                               prf(prf('g'^(~x*~y), 'labelck'),
+                                   prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                       <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                        'g'^~y>)), 
+                               ~kid, $A, $B>)
+                     ) @ #vk.25 )
+                case c_prf
+                solve( !KU( ~q ) @ #vk.28 )
+                  case Oracle_Leak
+                  solve( !KU( prf(prf('g'^(~x*~y), 'labelck'),
+                                  prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                      <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                       'g'^~y>))
+                         ) @ #vk.30 )
+                    case c_prf
+                    solve( !KU( prf('g'^(~x*~y), 'labelck') ) @ #vk.31 )
+                      case c_prf
+                      solve( !KU( 'g'^(~x*~y) ) @ #vk.33 )
+                        case A_2
+                        by solve( !KU( ~y ) @ #vk.35 )
+                      next
+                        case B_2
+                        by solve( !KU( ~x ) @ #vk.35 )
+                      next
+                        case c_exp
+                        by solve( !KU( ~x ) @ #vk.37 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        next
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf('g'^(~x*~y), 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>))
+                 ) @ #vk.21 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key_case_1
+              by contradiction /* cyclic */
+            next
+              case Reveal_Key_case_2
+              by contradiction /* from formulas */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk), 'labelA'),
+                               <<'kems', $A>, pk(~qa), x.2^x.3>)
+                     ) @ #vk.23 )
+                case A_2
+                solve( !KU( prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>))
+                       ) @ #vk.25 )
+                  case c_prf
+                  solve( !KU( prf(~q,
+                                  <
+                                   prf(prf('g'^(~x*~y), 'labelck'),
+                                       prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                           <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                            'g'^~y>)), 
+                                   ~kid, $A, $B>)
+                         ) @ #vk.27 )
+                    case c_prf
+                    solve( !KU( ~q ) @ #vk.29 )
+                      case Oracle_Leak
+                      solve( !KU( prf(prf('g'^(~x*~y), 'labelck'),
+                                      prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                          <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                           'g'^~y>))
+                             ) @ #vk.32 )
+                        case c_prf
+                        solve( !KU( prf('g'^(~x*~y), 'labelck') ) @ #vk.34 )
+                          case c_prf
+                          solve( !KU( 'g'^(~x*~y) ) @ #vk.36 )
+                            case A_2
+                            by solve( !KU( ~y ) @ #vk.38 )
+                          next
+                            case B_2
+                            by solve( !KU( ~x ) @ #vk.38 )
+                          next
+                            case c_exp
+                            by solve( !KU( ~x ) @ #vk.40 )
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case c_imac
+                solve( !KU( prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>))
+                       ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf(prf('0', ~psk), 'labelA') ) @ #vk.30 )
+                    case c_prf
+                    solve( !KU( prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>)
+                           ) @ #vk.31 )
+                      case c_prf
+                      solve( !KU( ~q ) @ #vk.35 )
+                        case Oracle_Leak
+                        solve( !KU( prf('0', ~psk) ) @ #vk.35 )
+                          case c_prf
+                          by solve( !KU( ~psk ) @ #vk.40 )
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case c_imac
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf(z, 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), cpkB>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case B_2
+          solve( !KU( prf(prf('0',
+                              prf(~q,
+                                  <
+                                   prf(prf('g'^(~x*~y), 'labelck'),
+                                       prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                           <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                            'g'^~y>)), 
+                                   ~kid, $A, $B>)),
+                          <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                           <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)
+                 ) @ #vk.13 )
+            case Reveal_Key_case_1
+            by contradiction /* from formulas */
+          next
+            case Reveal_Key_case_2
+            by contradiction /* from formulas */
+          next
+            case c_prf
+            solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.23 )
+              case c_prf
+              solve( !KU( prf('0',
+                              prf(~q,
+                                  <
+                                   prf(prf('g'^(~x*~y), 'labelck'),
+                                       prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                           <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(~r, pk(~qa)), 
+                                            'g'^~y>)), 
+                                   ~kid, $A, $B>))
+                     ) @ #vk.24 )
+                case c_prf
+                solve( !KU( prf('0', ~psk) ) @ #vk.26 )
+                  case c_prf
+                  by solve( !KU( ~psk ) @ #vk.29 )
+                qed
+              qed
+            qed
+          qed
+        next
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>))
+                 ) @ #vk.22 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key_case_1
+              by contradiction /* cyclic */
+            next
+              case Reveal_Key_case_2
+              by contradiction /* from formulas */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk.1), 'labelA'),
+                               <<'kems', $A.1>, pk(~qa), x.2^x.3>)
+                     ) @ #vk.23 )
+                case A_2
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.24 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.26 )
+                    case c_prf
+                    solve( !KU( prf('0', ~psk) ) @ #vk.28 )
+                      case c_prf
+                      by solve( !KU( ~psk ) @ #vk.31 )
+                    qed
+                  qed
+                qed
+              next
+                case c_imac
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.29 )
+                    case c_prf
+                    solve( !KU( prf(prf('0', ~psk.1), 'labelA') ) @ #vk.33 )
+                      case c_prf
+                      solve( !KU( prf('0', ~psk) ) @ #vk.34 )
+                        case c_prf
+                        by solve( !KU( ~psk ) @ #vk.39 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case split_case_3
+      solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                       <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>)
+             ) @ #vk.10 )
+        case B_2
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf('g'^(~x*~y), 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf('g'^(~x*~y), 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>))
+                 ) @ #vk.21 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), 'g'^~y>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk), 'labelA'),
+                               <<'kems', $A>, pk(~qa), DH_neutral>)
+                     ) @ #vk.23 )
+                case c_imac
+                solve( !KU( prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>))
+                       ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf(prf('0', ~psk), 'labelA') ) @ #vk.30 )
+                    case c_prf
+                    solve( !KU( prf(~q,
+                                    <
+                                     prf(prf('g'^(~x*~y), 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), 'g'^~y>)), 
+                                     ~kid, $A, $B>)
+                           ) @ #vk.31 )
+                      case c_prf
+                      solve( !KU( ~q ) @ #vk.35 )
+                        case Oracle_Leak
+                        solve( !KU( prf('0', ~psk) ) @ #vk.35 )
+                          case c_prf
+                          by solve( !KU( ~psk ) @ #vk.40 )
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      next
+        case c_imac
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf(z, 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), cpkB>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>))
+                 ) @ #vk.22 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk.1), 'labelA'),
+                               <<'kems', $A.1>, pk(~qa), DH_neutral>)
+                     ) @ #vk.23 )
+                case c_imac
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.29 )
+                    case c_prf
+                    solve( !KU( prf(prf('0', ~psk.1), 'labelA') ) @ #vk.33 )
+                      case c_prf
+                      solve( !KU( prf('0', ~psk) ) @ #vk.34 )
+                        case c_prf
+                        by solve( !KU( ~psk ) @ #vk.39 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  next
+    case B_2_case_2
+    solve( splitEqs(1) )
+      case split_case_1
+      solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                       <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>)
+             ) @ #vk.10 )
+        case B_2
+        by contradiction /* from formulas */
+      next
+        case c_imac
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf(z, 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), cpkB>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>))
+                 ) @ #vk.22 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk.1), 'labelA'),
+                               <<'kems', $A.1>, pk(~qa), cpkA>)
+                     ) @ #vk.23 )
+                case A_2
+                by contradiction /* non-normal terms */
+              next
+                case c_imac
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.29 )
+                    case c_prf
+                    solve( !KU( prf(prf('0', ~psk.1), 'labelA') ) @ #vk.33 )
+                      case c_prf
+                      solve( !KU( prf('0', ~psk) ) @ #vk.34 )
+                        case c_prf
+                        by solve( !KU( ~psk ) @ #vk.39 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case split_case_2
+      solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                       <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>)
+             ) @ #vk.10 )
+        case B_2
+        by contradiction /* from formulas */
+      next
+        case c_imac
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf(z, 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), cpkB>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>))
+                 ) @ #vk.22 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk.1), 'labelA'),
+                               <<'kems', $A.1>, pk(~qa), x.2^x.3>)
+                     ) @ #vk.23 )
+                case A_2
+                by contradiction /* from formulas */
+              next
+                case c_imac
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.29 )
+                    case c_prf
+                    solve( !KU( prf(prf('0', ~psk.1), 'labelA') ) @ #vk.33 )
+                      case c_prf
+                      solve( !KU( prf('0', ~psk) ) @ #vk.34 )
+                        case c_prf
+                        by solve( !KU( ~psk ) @ #vk.39 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    next
+      case split_case_3
+      solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                       <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>)
+             ) @ #vk.10 )
+        case B_2
+        by contradiction /* from formulas */
+      next
+        case c_imac
+        solve( !KU( kcm(kcf(prf(prf('0',
+                                    prf(~q,
+                                        <
+                                         prf(prf(z, 'labelck'),
+                                             prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                                 <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                  aenc(~r, pk(~qa)), cpkB>)), 
+                                         ~kid, $A, $B>)),
+                                <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                                 <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)),
+                        'B')
+               ) @ #vk.12 )
+          case c_kcm
+          solve( !KU( kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>))
+                 ) @ #vk.22 )
+            case c_kcf
+            solve( !KU( prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(~r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(~r, pk(~qa)), cpkB>, '0'>)
+                   ) @ #vk.14 )
+              case Reveal_Key
+              by contradiction /* cyclic */
+            next
+              case c_prf
+              solve( !KU( imac(prf(prf('0', ~psk.1), 'labelA'),
+                               <<'kems', $A.1>, pk(~qa), DH_neutral>)
+                     ) @ #vk.23 )
+                case c_imac
+                solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.27 )
+                  case c_prf
+                  solve( !KU( prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(~r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(~r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>))
+                         ) @ #vk.29 )
+                    case c_prf
+                    solve( !KU( prf(prf('0', ~psk.1), 'labelA') ) @ #vk.33 )
+                      case c_prf
+                      solve( !KU( prf('0', ~psk) ) @ #vk.34 )
+                        case c_prf
+                        by solve( !KU( ~psk ) @ #vk.39 )
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  next
+    case c_aenc
+    solve( !KU( imac(prf(prf('0', ~psk), 'labelB'),
+                     <<'kems', $B>, aenc(r, pk(~qa)), cpkB>)
+           ) @ #vk.8 )
+      case B_2_case_1
+      solve( !KU( ~r ) @ #vk.12 )
+        case B_2
+        by solve( !KU( ~qa ) @ #vk.22 )
+      qed
+    next
+      case B_2_case_2
+      by contradiction /* from formulas */
+    next
+      case c_imac
+      solve( !KU( kcm(kcf(prf(prf('0',
+                                  prf(~q,
+                                      <
+                                       prf(prf(z, 'labelck'),
+                                           prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                               <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                                aenc(r, pk(~qa)), cpkB>)), 
+                                       ~kid, $A, $B>)),
+                              <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                               <<'kems', $B>, aenc(r, pk(~qa)), cpkB>, '0'>)),
+                      'B')
+             ) @ #vk.9 )
+        case B_2
+        solve( !KU( ~r ) @ #vk.12 )
+          case B_2
+          by solve( !KU( ~qa ) @ #vk.23 )
+        qed
+      next
+        case c_kcm
+        solve( !KU( kcf(prf(prf('0',
+                                prf(~q,
+                                    <
+                                     prf(prf(z, 'labelck'),
+                                         prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                             <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, 
+                                              aenc(r, pk(~qa)), cpkB>)), 
+                                     ~kid, $A, $B>)),
+                            <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                             <<'kems', $B>, aenc(r, pk(~qa)), cpkB>, '0'>))
+               ) @ #vk.14 )
+          case c_kcf
+          solve( !KU( prf(prf('0',
+                              prf(~q,
+                                  <
+                                   prf(prf(z, 'labelck'),
+                                       prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                           <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(r, pk(~qa)), 
+                                            cpkB>)), 
+                                   ~kid, $A, $B>)),
+                          <<<'kems', $A>, pk(~qa), 'g'^~x>, 
+                           <<'kems', $B>, aenc(r, pk(~qa)), cpkB>, '0'>)
+                 ) @ #vk.11 )
+            case Reveal_Key_case_1
+            by contradiction /* cyclic */
+          next
+            case Reveal_Key_case_2
+            by contradiction /* from formulas */
+          next
+            case c_prf
+            solve( !KU( prf(prf('0', ~psk), 'labelB') ) @ #vk.17 )
+              case c_prf
+              solve( !KU( prf('0',
+                              prf(~q,
+                                  <
+                                   prf(prf(z, 'labelck'),
+                                       prf(prf(kemkey(r, pk(~qa)), 'labelqk'),
+                                           <<<'kems', $A>, pk(~qa), 'g'^~x>, <'kems', $B>, aenc(r, pk(~qa)), 
+                                            cpkB>)), 
+                                   ~kid, $A, $B>))
+                     ) @ #vk.21 )
+                case c_prf
+                solve( !KU( prf('0', ~psk) ) @ #vk.25 )
+                  case c_prf
+                  by solve( !KU( ~psk ) @ #vk.28 )
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma P5_dependent_key_bob:
+  all-traces
+  "∀ sb B A kid tr k #j #x.
+    ((B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)) ⇒
+    ((∃ #r. RevealKey( sb ) @ #r) ∨
+     (∃ sa ka #a #r.
+       (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j #x.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  (∀ sa ka #a #r.
+    (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma kid_swap_trace:
+  exists-trace
+  "∃ sa1 sa2 sb1 sb2 A B kid1 kid2 m01 m02 t01 t02 m11 m12 t11 t12 k1 kb1
+     kb2 #i1 #s2 #j1 #j2.
+    ((((((((((A_Accept( sa1, A, B, kid1, <m01, t01, kid1, m11, t11>, k1
+              ) @ #i1) ∧
+             (A_Send( sa2, A, B, kid2, m02 ) @ #s2)) ∧
+            (B_Accept( sb1, B, A, kid2, <m01, t01, kid2, m11, t11>, kb1 ) @ #j1)) ∧
+           (B_Accept( sb2, B, A, kid1, <m02, t02, kid1, m12, t12>, kb2 ) @ #j2)) ∧
+          (¬(k1 = kb2))) ∧
+         (¬(A = B))) ∧
+        (¬(∃ s #r. RevealKey( s ) @ #r))) ∧
+       (¬(∃ P Q #r. RevealPSK( P, Q ) @ #r))) ∧
+      (¬(∃ x y #o. OracleLeak( x, y ) @ #o))) ∧
+     (¬(∃ x y #o. OracleOverride( x, y ) @ #o))) ∧
+    (¬(∃ x y #o. OracleReuse( x, y ) @ #o))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa1 sa2 sb1 sb2 A B kid1 kid2 m01 m02 t01 t02 m11 m12 t11 t12 k1 kb1
+   kb2 #i1 #s2 #j1 #j2.
+  (A_Accept( sa1, A, B, kid1, <m01, t01, kid1, m11, t11>, k1 ) @ #i1) ∧
+  (A_Send( sa2, A, B, kid2, m02 ) @ #s2) ∧
+  (B_Accept( sb1, B, A, kid2, <m01, t01, kid2, m11, t11>, kb1 ) @ #j1) ∧
+  (B_Accept( sb2, B, A, kid1, <m02, t02, kid1, m12, t12>, kb2 ) @ #j2)
+ ∧
+  (¬(k1 = kb2)) ∧
+  (¬(A = B)) ∧
+  (∀ s #r. (RevealKey( s ) @ #r) ⇒ ⊥) ∧
+  (∀ P Q #r. (RevealPSK( P, Q ) @ #r) ⇒ ⊥) ∧
+  (∀ x y #o. (OracleLeak( x, y ) @ #o) ⇒ ⊥) ∧
+  (∀ x y #o. (OracleOverride( x, y ) @ #o) ⇒ ⊥) ∧
+  (∀ x y #o. (OracleReuse( x, y ) @ #o) ⇒ ⊥)"
+*/
+by sorry
+
+lemma swap_same_key_alice_trace:
+  exists-trace
+  "∃ sa sb A B kid kid2 tr tr2 k #i #j #r #x.
+    (((((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+        (B_Accept( sb, B, A, kid2, tr2, k ) @ #j)) ∧
+       (¬(kid = kid2))) ∧
+      (RevealKey( sb ) @ #r)) ∧
+     (K( k ) @ #x)) ∧
+    (¬(∃ s #r2. (RevealKey( s ) @ #r2) ∧ (¬(s = sb))))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid kid2 tr tr2 k #i #j #r #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid2, tr2, k ) @ #j) ∧
+  (RevealKey( sb ) @ #r) ∧
+  (K( k ) @ #x)
+ ∧
+  (¬(kid = kid2)) ∧ (∀ s #r2. (RevealKey( s ) @ #r2) ⇒ s = sb)"
+*/
+by sorry
+
+lemma swap_same_key_bob_trace:
+  exists-trace
+  "∃ sa sb A B kid kid2 tr tr2 k #i #j #r #x.
+    (((((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+        (B_Accept( sb, B, A, kid2, tr2, k ) @ #j)) ∧
+       (¬(kid = kid2))) ∧
+      (RevealKey( sa ) @ #r)) ∧
+     (K( k ) @ #x)) ∧
+    (¬(∃ s #r2. (RevealKey( s ) @ #r2) ∧ (¬(s = sa))))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid kid2 tr tr2 k #i #j #r #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid2, tr2, k ) @ #j) ∧
+  (RevealKey( sa ) @ #r) ∧
+  (K( k ) @ #x)
+ ∧
+  (¬(kid = kid2)) ∧ (∀ s #r2. (RevealKey( s ) @ #r2) ⇒ s = sa)"
+*/
+by sorry
+
+lemma P2r_agreement_alice:
+  all-traces
+  "∀ sa A B kid tr k #i.
+    (A_Accept( sa, A, B, kid, tr, k ) @ #i) ⇒
+    (((∃ sb #j. (B_Run( sb, B, A, kid, k ) @ #j) ∧ (#j < #i)) ∧
+      (¬(∃ sa2 tr2 #i2.
+          (A_Accept( sa2, A, B, kid, tr2, k ) @ #i2) ∧ (¬(#i2 = #i))))) ∨
+     (∃ #r. (RevealPSK( A, B ) @ #r) ∧ (#r < #i)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i)
+ ∧
+  (((∀ sb #j. (B_Run( sb, B, A, kid, k ) @ #j) ⇒ ¬(#j < #i)) ∨
+    (∃ sa2 tr2 #i2.
+      (A_Accept( sa2, A, B, kid, tr2, k ) @ #i2) ∧ ¬(#i2 = #i)))) ∧
+  (∀ #r. (RevealPSK( A, B ) @ #r) ⇒ ¬(#r < #i))"
+*/
+by sorry
+
+lemma P2r_agreement_bob:
+  all-traces
+  "∀ sb B A kid tr k #j.
+    (B_Accept( sb, B, A, kid, tr, k ) @ #j) ⇒
+    (((∃ sa #i. (A_Run( sa, A, B, kid, k ) @ #i) ∧ (#i < #j)) ∧
+      (¬(∃ sb2 tr2 #j2.
+          (B_Accept( sb2, B, A, kid, tr2, k ) @ #j2) ∧ (¬(#j2 = #j))))) ∨
+     (∃ #r. (RevealPSK( A, B ) @ #r) ∧ (#r < #j)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j)
+ ∧
+  (((∀ sa #i. (A_Run( sa, A, B, kid, k ) @ #i) ⇒ ¬(#i < #j)) ∨
+    (∃ sb2 tr2 #j2.
+      (B_Accept( sb2, B, A, kid, tr2, k ) @ #j2) ∧ ¬(#j2 = #j)))) ∧
+  (∀ #r. (RevealPSK( A, B ) @ #r) ⇒ ¬(#r < #j))"
+*/
+by sorry
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.5.1
+Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+Compiled at: 2026-03-07 14:22:39.174278293 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: /home/claude/bm/tamarin/models/muckle_pp_kc.spthy
+
+  processing time: 25.30s
+  
+  executable (exists-trace): analysis incomplete (1 steps)
+  P1_secrecy_alice (all-traces): analysis incomplete (1 steps)
+  P1_secrecy_bob (all-traces): analysis incomplete (1 steps)
+  P2_agreement_alice (all-traces): analysis incomplete (1 steps)
+  P2_agreement_bob (all-traces): analysis incomplete (1 steps)
+  P3_forward_secrecy_alice (all-traces): analysis incomplete (1 steps)
+  P3_forward_secrecy_bob (all-traces): analysis incomplete (1 steps)
+  P4_same_key_same_kid (all-traces): analysis incomplete (1 steps)
+  P4_same_kid_same_key (all-traces): analysis incomplete (1 steps)
+  P5_dependent_key_alice (all-traces): verified (318 steps)
+  P5_dependent_key_bob (all-traces): analysis incomplete (1 steps)
+  kid_swap_trace (exists-trace): analysis incomplete (1 steps)
+  swap_same_key_alice_trace (exists-trace): analysis incomplete (1 steps)
+  swap_same_key_bob_trace (exists-trace): analysis incomplete (1 steps)
+  P2r_agreement_alice (all-traces): analysis incomplete (1 steps)
+  P2r_agreement_bob (all-traces): analysis incomplete (1 steps)
+
+==============================================================================

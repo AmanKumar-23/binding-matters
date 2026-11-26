@@ -338,3 +338,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written
 - Where: the files above · commit `tamarin-mac-pass1`
 - Counted: yes, as code (3 lines) and as report text (about 1,000 words)
+
+### A-036 · 2026-11-26 · Sprint S8 (Step 27): binding rule, H3, deletion search, re-verification · Claude Opus 5.5 (claude.ai)
+- Type: model (Tamarin: the RQ3 generic model, the KC and P2r copies of the designs, made by two generator scripts) + code (`tamarin/rq3_search.py`; `run_s8_designs.sh`; one line in `prove.py`; a few lines in `verdicts.py`, labels for the S8 copies and the generic model) + review (Step 27 questions) + text (`tamarin/results/binding-rule.md`, log entries); all runs are Claude's, in the cloud
+- Prompt: Sprint S8 (`logs/prompt-pack-v3-sprint.md`)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `tamarin/models/rq3_generic.spthy`; `tamarin/models/<design>_kc.spthy` (`make_kc.py`) and `<design>_p2r.spthy` (`make_p2r.py`); `tamarin/rq3_search.py`; `tamarin/run_s8_designs.sh`; the plans `tamarin/plans/<design>_kc.txt` and `<design>_p2r.txt`; `tamarin/results/rq3-cloud/`, `rq3-search-kdf.csv`, `rq3-search-mac.csv`, `<design>_kc-cloud/`, `<design>_p2r-cloud/`; `tamarin/results/binding-rule.md`; research-log entry (`verdicts.csv` is regenerated in the next commit, with the Mac's pass-2 results)
+- Kept: all as written, pending my review; the P2 reading (Lowe's injective agreement) and the generic model's KDF-bound key are decisions for me and my supervisor
+- Where: the files above (marked AI-BEGIN/END A-036; generated models say so in their header) · commit `s8-binding-rule`
+- Counted: yes, as code (about 670 lines: the generic model, the driver and the generators; the copies are generated) and as report text (about 5,500 words in `binding-rule.md`)

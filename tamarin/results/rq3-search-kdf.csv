@@ -1,0 +1,9 @@
+binding,order,field,removed,breaks,verdict,run_id,kept_after,open_for_largest_rule
+kdf,A,KID,no (needed),P4_same_key_same_kid (OVERRIDE),falsified,kdf_kc_nokid_override,KID IDS PROTO TH,P4_same_kid_same_key@REUSE P2_agreement_alice@OVERRIDE P2_agreement_alice@REUSE
+kdf,A,IDS,yes,,all decided pairs verified,kdf_kc_noids,KID PROTO TH,P4_same_kid_same_key@REUSE P2_agreement_alice@OVERRIDE P2_agreement_alice@REUSE
+kdf,A,PROTO,yes,,all decided pairs verified,kdf_kc_noids-proto,KID TH,P4_same_kid_same_key@REUSE P2_agreement_alice@OVERRIDE P2_agreement_alice@REUSE
+kdf,A,TH,yes,,all decided pairs verified,kdf_kc_noids-proto-th,KID,P4_same_kid_same_key@REUSE P2_agreement_alice@OVERRIDE P2_agreement_alice@REUSE
+kdf,B,TH,yes,,all decided pairs verified,kdf_kc_noth,KID IDS PROTO,P4_same_kid_same_key@REUSE P2_agreement_alice@OVERRIDE P2_agreement_alice@REUSE
+kdf,B,PROTO,yes,,all decided pairs verified,kdf_kc_noproto-th,KID IDS,P4_same_kid_same_key@REUSE P2_agreement_alice@OVERRIDE P2_agreement_alice@REUSE
+kdf,B,IDS,yes,,all decided pairs verified,kdf_kc_noids-proto-th,KID,P4_same_kid_same_key@REUSE P2_agreement_alice@OVERRIDE P2_agreement_alice@REUSE
+kdf,B,KID,no (needed),P4_same_key_same_kid (OVERRIDE),falsified,kdf_kc_nokid-ids-proto-th_override,KID,P4_same_kid_same_key@REUSE P2_agreement_alice@OVERRIDE P2_agreement_alice@REUSE

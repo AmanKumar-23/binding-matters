@@ -1,0 +1,278 @@
+/* AI-BEGIN A-036 */
+theory RQ3_Generic
+begin
+
+/*
+  RQ3 and H3 (Step 27, sprint S8): the generic model for the binding-rule search. It is the Step 24
+  model (hovelmanns_fig5_replay.spthy: the Fig. 4 handshake of Hovelmanns et al., ePrint 2025/1671,
+  on the shared ETSI 014 oracle) with the binding made configurable, so that each field of the
+  candidate set C can be bound or dropped, by MAC or by KDF, with or without key confirmation.
+
+  Messages (Alice initiator and slave SAE, Bob responder and master SAE, as in Fig. 4):
+    m1  A -> B : c_b = Encaps(pk_B), pk_e
+    m2  B -> A : c_a = Encaps(pk_A), c_e = Encaps(pk_e), kID [, tau1, tau2] [, conf_B]
+    m3  A -> B : conf_A                                                       (key confirmation only)
+  Key material: k_pqc = KDF(k_b, k_a, k_e) and the QKD key q fetched with kID.
+
+  Bound fields F = <key ID, both SAE IDs, protocol identifier, transcript hash>; each can be dropped
+  (its slot then holds a constant):
+    -D=DROP_KID     the key ID
+    -D=DROP_IDS     both SAE IDs (A, B)
+    -D=DROP_PROTO   the protocol identifier (a constant name for this protocol)
+    -D=DROP_TH      the transcript hash h(c_b, pk_e, c_a, c_e): the messages without the key ID, as in
+                    the published designs that leave the key ID out of their transcript
+  Of C, the multicast set and the mode or fallback flag are not modelled: multicast and P6 were cut
+  (sprint pack v3), so this model has no field for them and cannot test them.
+
+  How F is bound:
+    (default)       MAC-bound, as in Fig. 4: tau1 = MAC(q_m, F), tau2 = MAC(k_pqc,m, <tau1, F>) in m2,
+                    checked by Alice; the session key is q_s XOR k_pqc,s (the Fig. 4 combiner)
+    -D=KDF_BOUND    KDF-bound: no tags; the session key is KDF(q_s, k_pqc,s, F), one multi-input KDF over
+                    both key parts and F, as in Clermont and Henrich (no XOR)
+    -D=KC           key confirmation both ways: conf_B = MAC(kc(k), 'B') in m2 and conf_A =
+                    MAC(kc(k), 'A') in m3; Alice accepts after checking conf_B, Bob after conf_A
+  Without -D=KC Bob accepts when he sends m2 and Alice when she has checked m2, as in Fig. 4.
+
+  Events for P2 (agreement as in Section 3 of the methodology: a partner session that agrees on the
+  session key, the key ID and both identities): B_Run when Bob has computed the key and sent m2,
+  A_Run when Alice has computed it (and, with -D=KC, sent m3). The design models' P2 asked for a
+  partner that had accepted, which the party that sends the last message can never have; here, as in
+  Lowe's injective agreement, the partner must have reached its Run event.
+
+  Oracle setting: -D=LEAK, -D=OVERRIDE or -D=REUSE (oracle.splib); reveals: session keys always,
+  long-term keys with -D=LTK. Modelling choices as in the Step 24 model: KEMs as aenc with the key
+  kemkey(r, pk); KDF, MACs, hash and key splits are free functions.
+*/
+
+builtins: asymmetric-encryption, xor, hashing
+functions: kdf/1, kdfb/1, kc/1, pm/1, ps/1, qm/1, qs/1, macq/2, macp/2, mack/2, kemkey/2
+
+#ifdef DROP_KID
+macros: fk(kid) = 'no_kid'
+#else
+macros: fk(kid) = kid
+#endif
+#ifdef DROP_IDS
+macros: fi(A, B) = 'no_ids'
+#else
+macros: fi(A, B) = <A, B>
+#endif
+#ifdef DROP_PROTO
+macros: fp(x) = 'no_proto'
+#else
+macros: fp(x) = 'proto_RQ3'
+#endif
+#ifdef DROP_TH
+macros: ft(cb, pke, ca, ce) = 'no_th'
+#else
+macros: ft(cb, pke, ca, ce) = h(<cb, pke, ca, ce>)
+#endif
+macros: fields(kid, A, B, cb, pke, ca, ce) = <fk(kid), fi(A, B), fp(kid), ft(cb, pke, ca, ce)>
+#ifdef KDF_BOUND
+macros: skey(q, kpqc, F) = kdfb(<qs(q), ps(kpqc), F>)
+macros: tags(q, kpqc, F) = 'no_tags'
+#else
+macros: skey(q, kpqc, F) = qs(q) XOR ps(kpqc)
+macros: tags(q, kpqc, F) = <macq(qm(q), F), macp(pm(kpqc), <macq(qm(q), F), F>)>
+#endif
+
+#define USES_SESSION_KEYS
+#include "oracle.splib"
+
+restriction Eq:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+restriction OneStaticKeyPerParty:
+  "All P #i #j. Register(P) @ #i & Register(P) @ #j ==> #i = #j"
+
+/* Static KEM key pairs; public keys are known to everyone (PKI). */
+rule Register:
+  [ Fr(~sk) ] --[ Register($P) ]-> [ !Ltk($P, ~sk), !Pk($P, pk(~sk)), Out(pk(~sk)) ]
+
+#ifdef LTK
+rule Reveal_Ltk:
+  [ !Ltk(P, sk) ] --[ RevealLtk(P) ]-> [ Out(sk) ]
+#endif
+
+/* Alice: c_b <- Encaps(pk_B); ephemeral key pair; send m1. */
+rule A_1:
+  let cb  = aenc(~rb, pkB)
+      kb  = kemkey(~rb, pkB)
+      pke = pk(~ske)
+  in
+  [ Fr(~sid), Fr(~rb), Fr(~ske), !Pk($B, pkB) ]
+--[ A_Start(~sid, $A, $B) ]->
+  [ A_St1(~sid, $A, $B, kb, ~ske, cb, pke), Out(<cb, pke>) ]
+
+/* Bob, master SAE: decapsulate c_b, then ask the KME for a key. */
+rule B_1:
+  [ Fr(~sid), In(<aenc(rb, pk(skB)), pke>), !Ltk($B, skB), !Pk($A, pkA) ]
+--[ B_Start(~sid, $B, $A) ]->
+  [ B_St1(~sid, $B, $A, kemkey(rb, pk(skB)), aenc(rb, pk(skB)), pke, pkA), GetKeyReq(~sid, $B, $A) ]
+
+/* Bob: encapsulate to pk_A and pk_e, combine with the QKD key, bind F, send m2 =
+   <c_a, c_e, kID, tags, conf_B>; tags is 'no_tags' when KDF-bound, conf_B is 'no_conf' without KC. */
+#ifdef KC
+rule B_2:
+  let ca   = aenc(~ra, pkA)
+      ce   = aenc(~re, pke)
+      kpqc = kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>)
+      F    = fields(kid, A, B, cb, pke, ca, ce)
+      k    = skey(q, kpqc, F)
+  in
+  [ B_St1(sid, B, A, kb, cb, pke, pkA), GetKeyResp(sid, B, A, kid, q), Fr(~ra), Fr(~re) ]
+--[ B_Run(sid, B, A, kid, k) ]->
+  [ B_St2(sid, B, A, kid, <cb, pke, ca, ce>, k), Out(<ca, ce, kid, tags(q, kpqc, F), mack(kc(k), 'B')>) ]
+
+/* Bob: check conf_A, then accept. */
+rule B_3:
+  [ B_St2(sid, B, A, kid, tr, k), In(cfa) ]
+--[ Eq(cfa, mack(kc(k), 'A')), B_Accept(sid, B, A, kid, tr, k) ]->
+  [ !SessKey(sid, k) ]
+#else
+rule B_2:
+  let ca   = aenc(~ra, pkA)
+      ce   = aenc(~re, pke)
+      kpqc = kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>)
+      F    = fields(kid, A, B, cb, pke, ca, ce)
+      k    = skey(q, kpqc, F)
+  in
+  [ B_St1(sid, B, A, kb, cb, pke, pkA), GetKeyResp(sid, B, A, kid, q), Fr(~ra), Fr(~re) ]
+--[ B_Run(sid, B, A, kid, k), B_Accept(sid, B, A, kid, <cb, pke, ca, ce>, k) ]->
+  [ !SessKey(sid, k), Out(<ca, ce, kid, tags(q, kpqc, F), 'no_conf'>) ]
+#endif
+
+/* Alice: decapsulate, then fetch the QKD key by kID. */
+rule A_2:
+  [ A_St1(sid, A, B, kb, ske, cb, pke), !Ltk(A, skA), In(<aenc(ra, pk(skA)), aenc(re, pk(ske)), kid, tg, cfb>) ]
+-->
+  [ A_St2(sid, A, B, kb, cb, pke, aenc(ra, pk(skA)), aenc(re, pk(ske)), kemkey(ra, pk(skA)),
+          kemkey(re, pk(ske)), kid, tg, cfb)
+  , GetKeyWithIDReq(sid, A, B, kid) ]
+
+/* Alice: check the tags (MAC-bound; 'no_tags' otherwise) and, with KC, conf_B; then accept, and with
+   KC send conf_A. */
+#ifdef KC
+rule A_3:
+  let kpqc = kdf(<kb, ka, ke>)
+      F    = fields(kid, A, B, cb, pke, ca, ce)
+      k    = skey(q, kpqc, F)
+  in
+  [ A_St2(sid, A, B, kb, cb, pke, ca, ce, ka, ke, kid, tg, cfb), GetKeyWithIDResp(sid, A, B, kid, q) ]
+--[ Eq(tg, tags(q, kpqc, F)), Eq(cfb, mack(kc(k), 'B'))
+  , A_Run(sid, A, B, kid, k), A_Accept(sid, A, B, kid, <cb, pke, ca, ce>, k) ]->
+  [ !SessKey(sid, k), Out(mack(kc(k), 'A')) ]
+#else
+rule A_3:
+  let kpqc = kdf(<kb, ka, ke>)
+      F    = fields(kid, A, B, cb, pke, ca, ce)
+      k    = skey(q, kpqc, F)
+  in
+  [ A_St2(sid, A, B, kb, cb, pke, ca, ce, ka, ke, kid, tg, cfb), GetKeyWithIDResp(sid, A, B, kid, q) ]
+--[ Eq(tg, tags(q, kpqc, F)), Eq(cfb, 'no_conf')
+  , A_Run(sid, A, B, kid, k), A_Accept(sid, A, B, kid, <cb, pke, ca, ce>, k) ]->
+  [ !SessKey(sid, k) ]
+#endif
+
+/* ---- Lemmas ----------------------------------------------------------------------------------- */
+
+lemma executable:
+  exists-trace
+  "Ex sa sb A B kid tr k #i #j.
+      A_Accept(sa, A, B, kid, tr, k) @ #i & B_Accept(sb, B, A, kid, tr, k) @ #j & not (A = B)
+    & not (Ex s #r. RevealKey(s) @ #r)"
+
+/* P1, secrecy (run with -D=LTK): the attacker learns a session key only by revealing it or its
+   partner's key, or by breaking both key sources: the QKD key (leaked or chosen) and k_pqc, which
+   needs the peer's long-term key (k_b is encapsulated to pk_B, k_a to pk_A). */
+lemma P1_secrecy_alice:
+  "All sa A B kid tr k #i #x.
+      A_Accept(sa, A, B, kid, tr, k) @ #i & K(k) @ #x
+   ==> (Ex #r. RevealKey(sa) @ #r)
+     | (Ex sb kb #a #r. B_Accept(sb, B, A, kid, tr, kb) @ #a & RevealKey(sb) @ #r)
+     | ( ((Ex q #l. OracleLeak(kid, q) @ #l) | (Ex y #o. OracleOverride(kid, y) @ #o))
+       & (Ex #r. RevealLtk(B) @ #r) )"
+
+lemma P1_secrecy_bob:
+  "All sb B A kid tr k #j #x.
+      B_Accept(sb, B, A, kid, tr, k) @ #j & K(k) @ #x
+   ==> (Ex #r. RevealKey(sb) @ #r)
+     | (Ex sa ka #a #r. A_Accept(sa, A, B, kid, tr, ka) @ #a & RevealKey(sa) @ #r)
+     | ( ((Ex q #l. OracleLeak(kid, q) @ #l) | (Ex y #o. OracleOverride(kid, y) @ #o))
+       & (Ex #r. RevealLtk(A) @ #r) )"
+
+/* P2, injective agreement on <A, B, kID, key> (run with -D=LTK): when a session accepts, a partner
+   session with the same identities, key ID and key reached its Run event before, and no other
+   session of the same role accepts with the same data; unless the attacker could act as the peer
+   (its long-term key revealed before acceptance AND the QKD key leaked or chosen). */
+lemma P2_agreement_alice:
+  "All sa A B kid tr k #i.
+      A_Accept(sa, A, B, kid, tr, k) @ #i
+   ==> ( (Ex sb #j. B_Run(sb, B, A, kid, k) @ #j & #j < #i)
+       & not (Ex sa2 tr2 #i2. A_Accept(sa2, A, B, kid, tr2, k) @ #i2 & not (#i2 = #i)) )
+     | ( (Ex #r. RevealLtk(B) @ #r & #r < #i)
+       & ((Ex q #l. OracleLeak(kid, q) @ #l) | (Ex y #o. OracleOverride(kid, y) @ #o)) )"
+
+lemma P2_agreement_bob:
+  "All sb B A kid tr k #j.
+      B_Accept(sb, B, A, kid, tr, k) @ #j
+   ==> ( (Ex sa #i. A_Run(sa, A, B, kid, k) @ #i & #i < #j)
+       & not (Ex sb2 tr2 #j2. B_Accept(sb2, B, A, kid, tr2, k) @ #j2 & not (#j2 = #j)) )
+     | ( (Ex #r. RevealLtk(A) @ #r & #r < #j)
+       & ((Ex q #l. OracleLeak(kid, q) @ #l) | (Ex y #o. OracleOverride(kid, y) @ #o)) )"
+
+/* P3, forward secrecy (run with -D=LTK): as P1, but a long-term key revealed after the session
+   accepted is no excuse (k_e is ephemeral and never revealed here). */
+lemma P3_forward_secrecy_alice:
+  "All sa A B kid tr k #i #x.
+      A_Accept(sa, A, B, kid, tr, k) @ #i & K(k) @ #x
+   ==> (Ex #r. RevealKey(sa) @ #r)
+     | (Ex sb kb #a #r. B_Accept(sb, B, A, kid, tr, kb) @ #a & RevealKey(sb) @ #r)
+     | ( ((Ex q #l. OracleLeak(kid, q) @ #l) | (Ex y #o. OracleOverride(kid, y) @ #o))
+       & (Ex #r. RevealLtk(B) @ #r & #r < #i) )"
+
+lemma P3_forward_secrecy_bob:
+  "All sb B A kid tr k #j #x.
+      B_Accept(sb, B, A, kid, tr, k) @ #j & K(k) @ #x
+   ==> (Ex #r. RevealKey(sb) @ #r)
+     | (Ex sa ka #a #r. A_Accept(sa, A, B, kid, tr, ka) @ #a & RevealKey(sa) @ #r)
+     | ( ((Ex q #l. OracleLeak(kid, q) @ #l) | (Ex y #o. OracleOverride(kid, y) @ #o))
+       & (Ex #r. RevealLtk(A) @ #r & #r < #j) )"
+
+/* P4, key-ID consistency (session-key reveals only). */
+lemma P4_same_key_same_kid:
+  "All sa sb A B A2 B2 kid kid2 tr tr2 k #i #j.
+      A_Accept(sa, A, B, kid, tr, k) @ #i & B_Accept(sb, B2, A2, kid2, tr2, k) @ #j ==> kid = kid2"
+
+lemma P4_same_kid_same_key:
+  "All sa sb A B kid tr tr2 k k2 #i #j.
+      A_Accept(sa, A, B, kid, tr, k) @ #i & B_Accept(sb, B, A, kid, tr2, k2) @ #j ==> k = k2"
+
+/* P5, no dependent keys (session-key reveals only); partners: same identities, key ID and
+   transcript (c_b, pk_e, c_a, c_e). */
+lemma P5_dependent_key_alice:
+  "All sa A B kid tr k #i #x.
+      A_Accept(sa, A, B, kid, tr, k) @ #i & K(k) @ #x
+   ==> (Ex #r. RevealKey(sa) @ #r)
+     | (Ex sb kb #a #r. B_Accept(sb, B, A, kid, tr, kb) @ #a & RevealKey(sb) @ #r)"
+
+lemma P5_dependent_key_bob:
+  "All sb B A kid tr k #j #x.
+      B_Accept(sb, B, A, kid, tr, k) @ #j & K(k) @ #x
+   ==> (Ex #r. RevealKey(sb) @ #r)
+     | (Ex sa ka #a #r. A_Accept(sa, A, B, kid, tr, ka) @ #a & RevealKey(sa) @ #r)"
+
+
+/* Search aid (S8): MAC-bound with key confirmation, but without the transcript hash, can Alice accept a key
+   that no Bob session ran with, while her QKD key is neither leaked nor chosen? P2 for Alice of that rule got
+   no verdict within 10 minutes; a trace of this lemma falsifies it (it is a P2 counterexample whenever the
+   key ID is not leaked or overridden). */
+lemma kc_without_th_trace:
+  exists-trace
+  "Ex sa A B kid tr k #i.
+      A_Accept(sa, A, B, kid, tr, k) @ #i
+    & not (Ex sb #j. B_Run(sb, B, A, kid, k) @ #j)
+    & not (Ex q #l. OracleLeak(kid, q) @ #l) & not (Ex y #o. OracleOverride(kid, y) @ #o)"
+
+end
+/* AI-END A-036 */

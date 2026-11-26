@@ -1,0 +1,7 @@
+design,binding,setting,flags,run_id,lemma,verdict,detail,steps,seconds,peak_mb,heap,limit_s,host,date,tamarin,model_sha
+muckle_sharp_p2r,on,honest,-D=LTK,honest_on_ltk,P2r_agreement_bob,verified,all-traces: verified (765 steps),765,348.1,4386,5400m,600,cloud,2026-11-26,1.12.0,eab0990eabe2
+muckle_sharp_p2r,on,LEAK,-D=LEAK -D=LTK,leak_on_ltk,P2r_agreement_bob,verified,all-traces: verified (803 steps),803,366.1,4503,5400m,600,cloud,2026-11-26,1.12.0,eab0990eabe2
+muckle_sharp_p2r,on,OVERRIDE,-D=OVERRIDE -D=LTK,override_on_ltk,P2r_agreement_bob,inconclusive,no verdict: time limit,,600.2,4643,5400m,600,cloud,2026-11-26,1.12.0,eab0990eabe2
+muckle_sharp_p2r,on,REUSE,-D=REUSE -D=LTK,reuse_on_ltk,P2r_agreement_bob,inconclusive,no verdict: time limit,,600.2,4840,5400m,600,cloud,2026-11-26,1.12.0,eab0990eabe2
+muckle_sharp_p2r,off,honest,-D=BIND_OFF -D=LTK,honest_ltk,P2r_agreement_bob,verified,all-traces: verified (765 steps),765,309.3,4328,5400m,600,cloud,2026-11-26,1.12.0,eab0990eabe2
+muckle_sharp_p2r,off,LEAK,-D=BIND_OFF -D=LEAK -D=LTK,leak_ltk,P2r_agreement_bob,verified,all-traces: verified (803 steps),803,314.8,4524,5400m,600,cloud,2026-11-26,1.12.0,eab0990eabe2

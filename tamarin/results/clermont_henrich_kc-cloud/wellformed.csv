@@ -1,0 +1,9 @@
+flags,wellformed,seconds,date
+,ok,8.7,2026-11-26
+-D=LTK,ok,8.9,2026-11-26
+-D=LEAK,ok,8.5,2026-11-26
+-D=LEAK -D=LTK,ok,8.7,2026-11-26
+-D=OVERRIDE,ok,8.6,2026-11-26
+-D=OVERRIDE -D=LTK,ok,8.8,2026-11-26
+-D=REUSE,ok,9.0,2026-11-26
+-D=REUSE -D=LTK,ok,9.4,2026-11-26

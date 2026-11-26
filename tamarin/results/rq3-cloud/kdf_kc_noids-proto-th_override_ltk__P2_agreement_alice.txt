@@ -1,0 +1,9 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P2_agreement_alice --output-json=/home/claude/bm/tamarin/results/rq3-cloud/kdf_kc_noids-proto-th_override_ltk__P2_agreement_alice.json --output-dot=/home/claude/bm/tamarin/results/rq3-cloud/kdf_kc_noids-proto-th_override_ltk__P2_agreement_alice.dot -D=DROP_IDS -D=DROP_PROTO -D=DROP_TH -D=KDF_BOUND -D=KC -D=OVERRIDE -D=LTK /home/claude/bm/tamarin/models/rq3_generic.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory RQ3_Generic] Theory loaded
+[Theory RQ3_Generic] Theory translated
+[Theory RQ3_Generic] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done

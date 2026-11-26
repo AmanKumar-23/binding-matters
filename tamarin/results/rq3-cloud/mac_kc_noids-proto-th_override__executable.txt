@@ -1,0 +1,585 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=executable --output-json=/home/claude/bm/tamarin/results/rq3-cloud/mac_kc_noids-proto-th_override__executable.json --output-dot=/home/claude/bm/tamarin/results/rq3-cloud/mac_kc_noids-proto-th_override__executable.dot -D=DROP_IDS -D=DROP_PROTO -D=DROP_TH -D=KC -D=OVERRIDE /home/claude/bm/tamarin/models/rq3_generic.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory RQ3_Generic] Theory loaded
+[Theory RQ3_Generic] Theory translated
+[Theory RQ3_Generic] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory RQ3_Generic
+
+begin
+
+// Function signature and definition of the equational theory E
+
+builtins: xor
+functions: adec/2, aenc/2, fst/1, h/1, kc/1, kdf/1, kdfb/1, kemkey/2,
+           mack/2, macp/2, macq/2, pair/2, pk/1, pm/1, ps/1, qm/1, qs/1, snd/1
+equations:
+    adec(aenc(x.1, pk(x.2)), x.2) = x.1,
+    fst(<x.1, x.2>) = x.1,
+    snd(<x.1, x.2>) = x.2
+
+macros: fk( kid ) =  kid
+
+macros: fi( A, B ) =  'no_ids'
+
+macros: fp( x ) =  'no_proto'
+
+macros: ft( cb, pke, ca, ce ) =  'no_th'
+
+macros: fields( kid, A, B, cb, pke, ca, ce ) =  <fk(kid), fi(A, B), 
+                                                 fp(kid), ft(cb, pke, ca, ce)>
+
+macros: skey( q, kpqc, F ) =  (ps(kpqc)⊕qs(q))
+
+macros: tags( q, kpqc, F ) =  <macq(qm(q), F), 
+                               macp(pm(kpqc), <macq(qm(q), F), F>)>
+
+rule (modulo E) KME_GetKey:
+   [ GetKeyReq( sid, A, B ), Fr( ~kid ), Fr( ~q ) ]
+  --[ MasterGot( A, B, ~kid, ~q ) ]->
+   [
+   GetKeyResp( sid, A, B, ~kid, ~q ),
+   KMEPending( A, B, ~kid, ~q, 'honest' ), !KMELog( A, B, ~kid, ~q ),
+   !KMEFresh( ~q ), Out( ~kid )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) KME_GetKeyWithIDs:
+   [ GetKeyWithIDReq( sid, B, A, kid ), KMEPending( A, B, kid, q, st ) ]
+  --[ SlaveGot( A, B, kid, q ) ]->
+   [ GetKeyWithIDResp( sid, B, A, kid, q ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Oracle_Override_Issue:
+   [ GetKeyReq( sid, A, B ), Fr( ~kid ), In( k ), In( k2 ) ]
+  --[
+  MasterGot( A, B, ~kid, k ), OracleOverride( ~kid, k ),
+  OracleOverride( ~kid, k2 )
+  ]->
+   [
+   GetKeyResp( sid, A, B, ~kid, k ),
+   KMEPending( A, B, ~kid, k2, 'override' ), !KMELog( A, B, ~kid, k ),
+   Out( ~kid )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Oracle_Override_Pending:
+   [ KMEPending( A, B, kid, q, 'honest' ), In( k ) ]
+  --[ OracleOverride( kid, k ) ]->
+   [ KMEPending( A, B, kid, k, 'override' ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_Key:
+   [ !SessKey( sid, k ) ] --[ RevealKey( sid ) ]-> [ Out( k ) ]
+
+  /* has exactly the trivial AC variant */
+
+restriction Eq:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  */
+
+restriction OneStaticKeyPerParty:
+  "∀ P #i #j. ((Register( P ) @ #i) ∧ (Register( P ) @ #j)) ⇒ (#i = #j)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ P #i #j. ((Register( P ) @ #i) ∧ (Register( P ) @ #j)) ⇒ (#i = #j)"
+  */
+
+rule (modulo E) Register:
+   [ Fr( ~sk ) ]
+  --[ Register( $P ) ]->
+   [ !Ltk( $P, ~sk ), !Pk( $P, pk(~sk) ), Out( pk(~sk) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) A_1:
+   [ Fr( ~sid ), Fr( ~rb ), Fr( ~ske ), !Pk( $B, pkB ) ]
+  --[ A_Start( ~sid, $A, $B ) ]->
+   [
+   A_St1( ~sid, $A, $B, kemkey(~rb, pkB), ~ske, aenc(~rb, pkB), pk(~ske) ),
+   Out( <aenc(~rb, pkB), pk(~ske)> )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) B_1:
+   [
+   Fr( ~sid ), In( <aenc(rb, pk(skB)), pke> ), !Ltk( $B, skB ),
+   !Pk( $A, pkA )
+   ]
+  --[ B_Start( ~sid, $B, $A ) ]->
+   [
+   B_St1( ~sid, $B, $A, kemkey(rb, pk(skB)), aenc(rb, pk(skB)), pke, pkA ),
+   GetKeyReq( ~sid, $B, $A )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) B_2:
+   [
+   B_St1( sid, B, A, kb, cb, pke, pkA ), GetKeyResp( sid, B, A, kid, q ),
+   Fr( ~ra ), Fr( ~re )
+   ]
+  --[
+  B_Run( sid, B, A, kid,
+         skey(q, kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>),
+              fields(kid, A, B, cb, pke, aenc(~ra, pkA), aenc(~re, pke)))
+  )
+  ]->
+   [
+   B_St2( sid, B, A, kid, <cb, pke, aenc(~ra, pkA), aenc(~re, pke)>,
+          skey(q, kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>),
+               fields(kid, A, B, cb, pke, aenc(~ra, pkA), aenc(~re, pke)))
+   ),
+   Out( <aenc(~ra, pkA), aenc(~re, pke), kid, 
+         tags(q, kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>),
+              fields(kid, A, B, cb, pke, aenc(~ra, pkA), aenc(~re, pke))), 
+         mack(kc(skey(q, kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>),
+                      fields(kid, A, B, cb, pke, aenc(~ra, pkA), aenc(~re, pke)))),
+              'B')
+        >
+   )
+   ]
+
+  /*
+  rule (modulo AC) B_2:
+     [
+     B_St1( sid, B, A, kb, cb, pke, pkA ), GetKeyResp( sid, B, A, kid, q ),
+     Fr( ~ra ), Fr( ~re )
+     ]
+    --[
+    B_Run( sid, B, A, kid,
+           (ps(kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>))⊕qs(q))
+    )
+    ]->
+     [
+     B_St2( sid, B, A, kid, <cb, pke, aenc(~ra, pkA), aenc(~re, pke)>,
+            (ps(kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>))⊕qs(q))
+     ),
+     Out( <aenc(~ra, pkA), aenc(~re, pke), kid, 
+           <macq(qm(q), <kid, 'no_ids', 'no_proto', 'no_th'>), 
+            macp(pm(kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>)),
+                 <macq(qm(q), <kid, 'no_ids', 'no_proto', 'no_th'>), kid, 'no_ids', 
+                  'no_proto', 'no_th'>)
+           >, 
+           mack(kc((ps(kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>))⊕qs(q))), 'B')>
+     )
+     ]
+  */
+
+rule (modulo E) B_3:
+   [ B_St2( sid, B, A, kid, tr, k ), In( cfa ) ]
+  --[ Eq( cfa, mack(kc(k), 'A') ), B_Accept( sid, B, A, kid, tr, k ) ]->
+   [ !SessKey( sid, k ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) A_2:
+   [
+   A_St1( sid, A, B, kb, ske, cb, pke ), !Ltk( A, skA ),
+   In( <aenc(ra, pk(skA)), aenc(re, pk(ske)), kid, tg, cfb> )
+   ]
+  -->
+   [
+   A_St2( sid, A, B, kb, cb, pke, aenc(ra, pk(skA)), aenc(re, pk(ske)),
+          kemkey(ra, pk(skA)), kemkey(re, pk(ske)), kid, tg, cfb
+   ),
+   GetKeyWithIDReq( sid, A, B, kid )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) A_3:
+   [
+   A_St2( sid, A, B, kb, cb, pke, ca, ce, ka, ke, kid, tg, cfb ),
+   GetKeyWithIDResp( sid, A, B, kid, q )
+   ]
+  --[
+  Eq( tg, tags(q, kdf(<kb, ka, ke>), fields(kid, A, B, cb, pke, ca, ce)) ),
+  Eq( cfb,
+      mack(kc(skey(q, kdf(<kb, ka, ke>), fields(kid, A, B, cb, pke, ca, ce))),
+           'B')
+  ),
+  A_Run( sid, A, B, kid,
+         skey(q, kdf(<kb, ka, ke>), fields(kid, A, B, cb, pke, ca, ce))
+  ),
+  A_Accept( sid, A, B, kid, <cb, pke, ca, ce>,
+            skey(q, kdf(<kb, ka, ke>), fields(kid, A, B, cb, pke, ca, ce))
+  )
+  ]->
+   [
+   !SessKey( sid,
+             skey(q, kdf(<kb, ka, ke>), fields(kid, A, B, cb, pke, ca, ce))
+   ),
+   Out( mack(kc(skey(q, kdf(<kb, ka, ke>),
+                     fields(kid, A, B, cb, pke, ca, ce))),
+             'A')
+   )
+   ]
+
+  /*
+  rule (modulo AC) A_3:
+     [
+     A_St2( sid, A, B, kb, cb, pke, ca, ce, ka, ke, kid, tg, cfb ),
+     GetKeyWithIDResp( sid, A, B, kid, q )
+     ]
+    --[
+    Eq( tg,
+        <macq(qm(q), <kid, 'no_ids', 'no_proto', 'no_th'>), 
+         macp(pm(kdf(<kb, ka, ke>)),
+              <macq(qm(q), <kid, 'no_ids', 'no_proto', 'no_th'>), kid, 'no_ids', 
+               'no_proto', 'no_th'>)
+        >
+    ),
+    Eq( cfb, mack(kc((ps(kdf(<kb, ka, ke>))⊕qs(q))), 'B') ),
+    A_Run( sid, A, B, kid, (ps(kdf(<kb, ka, ke>))⊕qs(q)) ),
+    A_Accept( sid, A, B, kid, <cb, pke, ca, ce>,
+              (ps(kdf(<kb, ka, ke>))⊕qs(q))
+    )
+    ]->
+     [
+     !SessKey( sid, (ps(kdf(<kb, ka, ke>))⊕qs(q)) ),
+     Out( mack(kc((ps(kdf(<kb, ka, ke>))⊕qs(q))), 'A') )
+     ]
+  */
+
+lemma executable:
+  exists-trace
+  "∃ sa sb A B kid tr k #i #j.
+    (((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+      (B_Accept( sb, B, A, kid, tr, k ) @ #j)) ∧
+     (¬(A = B))) ∧
+    (¬(∃ s #r. RevealKey( s ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid tr k #i #j.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j)
+ ∧
+  (¬(A = B)) ∧ (∀ s #r. (RevealKey( s ) @ #r) ⇒ ⊥)"
+*/
+simplify
+solve( A_St2( sa, A, B, kb, cb, pke, ca, ce, ka, ke, kid,
+              <macq(qm(q), <kid, 'no_ids', 'no_proto', 'no_th'>), 
+               macp(pm(kdf(<kb, ka, ke>)),
+                    <macq(qm(q), <kid, 'no_ids', 'no_proto', 'no_th'>), kid, 'no_ids', 
+                     'no_proto', 'no_th'>)
+              >,
+              mack(kc((ps(kdf(<kb, ka, ke>))⊕qs(q))), 'B')
+       ) ▶₀ #i )
+  case A_2
+  solve( GetKeyWithIDResp( ~sid, $A, $B, kid, q ) ▶₁ #i )
+    case KME_GetKeyWithIDs_case_1
+    solve( B_St2( sb, $B, $A, ~kid,
+                  <aenc(~rb, pk(~sk)), pk(~ske), aenc(ra, pk(~sk.1)), aenc(re, pk(~ske))>,
+                  (
+                   ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(ra, pk(~sk.1)), kemkey(re, pk(~ske))
+                          >))⊕
+                   qs(~q))
+           ) ▶₀ #j )
+      case B_2
+      solve( !KU( ~kid ) @ #vk.6 )
+        case B_2
+        solve( !KU( mack(kc((
+                             ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                     kemkey(~re, pk(~ske))>))⊕
+                             qs(~q))),
+                         'A')
+               ) @ #vk.1 )
+          case A_3
+          solve( !KU( aenc(~ra, pk(~sk.1)) ) @ #vk.4 )
+            case B_2
+            solve( !KU( aenc(~re, pk(~ske)) ) @ #vk.6 )
+              case B_2
+              solve( !KU( mack(kc((
+                                   ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                           kemkey(~re, pk(~ske))>))⊕
+                                   qs(~q))),
+                               'B')
+                     ) @ #vk.9 )
+                case B_2
+                solve( !KU( macq(qm(~q), <~kid, 'no_ids', 'no_proto', 'no_th'>)
+                       ) @ #vk.10 )
+                  case B_2
+                  solve( !KU( macp(pm(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                           kemkey(~re, pk(~ske))>)),
+                                   <macq(qm(~q), <~kid, 'no_ids', 'no_proto', 'no_th'>), ~kid, 'no_ids', 
+                                    'no_proto', 'no_th'>)
+                         ) @ #vk.11 )
+                    case B_2
+                    solve( !KU( aenc(~rb, pk(~sk)) ) @ #vk.13 )
+                      case A_1
+                      solve( !KU( pk(~ske) ) @ #vk.14 )
+                        case A_1
+                        SOLVED // trace found
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma P1_secrecy_alice:
+  all-traces
+  "∀ sa A B kid tr k #i #x.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sa ) @ #r) ∨
+      (∃ sb kb #a #r.
+        (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      (∃ #r. RevealLtk( B ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  (∀ sb kb #a #r.
+    (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    (∀ #r. (RevealLtk( B ) @ #r) ⇒ ⊥)))"
+*/
+by sorry
+
+lemma P1_secrecy_bob:
+  all-traces
+  "∀ sb B A kid tr k #j #x.
+    ((B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sb ) @ #r) ∨
+      (∃ sa ka #a #r.
+        (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      (∃ #r. RevealLtk( A ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j #x.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  (∀ sa ka #a #r.
+    (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    (∀ #r. (RevealLtk( A ) @ #r) ⇒ ⊥)))"
+*/
+by sorry
+
+lemma P2_agreement_alice:
+  all-traces
+  "∀ sa A B kid tr k #i.
+    (A_Accept( sa, A, B, kid, tr, k ) @ #i) ⇒
+    (((∃ sb #j. (B_Run( sb, B, A, kid, k ) @ #j) ∧ (#j < #i)) ∧
+      (¬(∃ sa2 tr2 #i2.
+          (A_Accept( sa2, A, B, kid, tr2, k ) @ #i2) ∧ (¬(#i2 = #i))))) ∨
+     ((∃ #r. (RevealLtk( B ) @ #r) ∧ (#r < #i)) ∧
+      ((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i)
+ ∧
+  (((∀ sb #j. (B_Run( sb, B, A, kid, k ) @ #j) ⇒ ¬(#j < #i)) ∨
+    (∃ sa2 tr2 #i2.
+      (A_Accept( sa2, A, B, kid, tr2, k ) @ #i2) ∧ ¬(#i2 = #i)))) ∧
+  (((∀ #r. (RevealLtk( B ) @ #r) ⇒ ¬(#r < #i)) ∨
+    ((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥))))"
+*/
+by sorry
+
+lemma P2_agreement_bob:
+  all-traces
+  "∀ sb B A kid tr k #j.
+    (B_Accept( sb, B, A, kid, tr, k ) @ #j) ⇒
+    (((∃ sa #i. (A_Run( sa, A, B, kid, k ) @ #i) ∧ (#i < #j)) ∧
+      (¬(∃ sb2 tr2 #j2.
+          (B_Accept( sb2, B, A, kid, tr2, k ) @ #j2) ∧ (¬(#j2 = #j))))) ∨
+     ((∃ #r. (RevealLtk( A ) @ #r) ∧ (#r < #j)) ∧
+      ((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j)
+ ∧
+  (((∀ sa #i. (A_Run( sa, A, B, kid, k ) @ #i) ⇒ ¬(#i < #j)) ∨
+    (∃ sb2 tr2 #j2.
+      (B_Accept( sb2, B, A, kid, tr2, k ) @ #j2) ∧ ¬(#j2 = #j)))) ∧
+  (((∀ #r. (RevealLtk( A ) @ #r) ⇒ ¬(#r < #j)) ∨
+    ((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥))))"
+*/
+by sorry
+
+lemma P3_forward_secrecy_alice:
+  all-traces
+  "∀ sa A B kid tr k #i #x.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sa ) @ #r) ∨
+      (∃ sb kb #a #r.
+        (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      (∃ #r. (RevealLtk( B ) @ #r) ∧ (#r < #i))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  (∀ sb kb #a #r.
+    (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    (∀ #r. (RevealLtk( B ) @ #r) ⇒ ¬(#r < #i))))"
+*/
+by sorry
+
+lemma P3_forward_secrecy_bob:
+  all-traces
+  "∀ sb B A kid tr k #j #x.
+    ((B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sb ) @ #r) ∨
+      (∃ sa ka #a #r.
+        (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      (∃ #r. (RevealLtk( A ) @ #r) ∧ (#r < #j))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j #x.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  (∀ sa ka #a #r.
+    (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    (∀ #r. (RevealLtk( A ) @ #r) ⇒ ¬(#r < #j))))"
+*/
+by sorry
+
+lemma P4_same_key_same_kid:
+  all-traces
+  "∀ sa sb A B A2 B2 kid kid2 tr tr2 k #i #j.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+     (B_Accept( sb, B2, A2, kid2, tr2, k ) @ #j)) ⇒
+    (kid = kid2)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa sb A B A2 B2 kid kid2 tr tr2 k #i #j.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B2, A2, kid2, tr2, k ) @ #j)
+ ∧
+  ¬(kid = kid2)"
+*/
+by sorry
+
+lemma P4_same_kid_same_key:
+  all-traces
+  "∀ sa sb A B kid tr tr2 k k2 #i #j.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+     (B_Accept( sb, B, A, kid, tr2, k2 ) @ #j)) ⇒
+    (k = k2)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa sb A B kid tr tr2 k k2 #i #j.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid, tr2, k2 ) @ #j)
+ ∧
+  ¬(k = k2)"
+*/
+by sorry
+
+lemma P5_dependent_key_alice:
+  all-traces
+  "∀ sa A B kid tr k #i #x.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)) ⇒
+    ((∃ #r. RevealKey( sa ) @ #r) ∨
+     (∃ sb kb #a #r.
+       (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  (∀ sb kb #a #r.
+    (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma P5_dependent_key_bob:
+  all-traces
+  "∀ sb B A kid tr k #j #x.
+    ((B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)) ⇒
+    ((∃ #r. RevealKey( sb ) @ #r) ∨
+     (∃ sa ka #a #r.
+       (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j #x.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  (∀ sa ka #a #r.
+    (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.5.1
+Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+Compiled at: 2026-03-07 14:22:39.174278293 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: /home/claude/bm/tamarin/models/rq3_generic.spthy
+
+  processing time: 6.82s
+  
+  executable (exists-trace): verified (14 steps)
+  P1_secrecy_alice (all-traces): analysis incomplete (1 steps)
+  P1_secrecy_bob (all-traces): analysis incomplete (1 steps)
+  P2_agreement_alice (all-traces): analysis incomplete (1 steps)
+  P2_agreement_bob (all-traces): analysis incomplete (1 steps)
+  P3_forward_secrecy_alice (all-traces): analysis incomplete (1 steps)
+  P3_forward_secrecy_bob (all-traces): analysis incomplete (1 steps)
+  P4_same_key_same_kid (all-traces): analysis incomplete (1 steps)
+  P4_same_kid_same_key (all-traces): analysis incomplete (1 steps)
+  P5_dependent_key_alice (all-traces): analysis incomplete (1 steps)
+  P5_dependent_key_bob (all-traces): analysis incomplete (1 steps)
+
+==============================================================================

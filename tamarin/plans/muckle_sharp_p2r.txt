@@ -1,0 +1,14 @@
+# AI-BEGIN A-036
+# S8 (H3): P2 for Bob as Lowe's injective agreement (P2r) on the Muckle# copy with A_Run
+# (models/muckle_sharp_p2r.spthy, made by make_p2r.py). Published = binding off (-D=BIND_OFF); no flag = Muckle#+B.
+# Cloud triage: 10 min per run (the methodology's 4 h on the Mac).
+# Binding on (Muckle#+B, the binding rule applied) first.
+honest_on_ltk -D=LTK P2r_agreement_bob 600
+leak_on_ltk -D=LEAK,-D=LTK P2r_agreement_bob 600
+override_on_ltk -D=OVERRIDE,-D=LTK P2r_agreement_bob 600
+reuse_on_ltk -D=REUSE,-D=LTK P2r_agreement_bob 600
+honest_ltk -D=BIND_OFF,-D=LTK P2r_agreement_bob 600
+leak_ltk -D=BIND_OFF,-D=LEAK,-D=LTK P2r_agreement_bob 600
+override_ltk -D=BIND_OFF,-D=OVERRIDE,-D=LTK P2r_agreement_bob 600
+reuse_ltk -D=BIND_OFF,-D=REUSE,-D=LTK P2r_agreement_bob 600
+# AI-END A-036

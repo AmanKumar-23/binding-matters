@@ -1,0 +1,5 @@
+binding,order,field,removed,breaks,verdict,run_id,kept_after,open_for_largest_rule
+mac,A,KID,no (needed),P4_same_key_same_kid (OVERRIDE),falsified,mac_kc_nokid_override,KID IDS PROTO TH,P5_dependent_key_alice@OVERRIDE P5_dependent_key_alice@REUSE P5_dependent_key_bob@OVERRIDE P5_dependent_key_bob@REUSE P2_agreement_bob@OVERRIDE P2_agreement_bob@REUSE
+mac,A,IDS,yes,,all decided pairs verified,mac_kc_noids,KID PROTO TH,P5_dependent_key_alice@OVERRIDE P5_dependent_key_alice@REUSE P5_dependent_key_bob@OVERRIDE P5_dependent_key_bob@REUSE P2_agreement_bob@OVERRIDE P2_agreement_bob@REUSE
+mac,A,PROTO,yes,,all decided pairs verified,mac_kc_noids-proto,KID TH,P5_dependent_key_alice@OVERRIDE P5_dependent_key_alice@REUSE P5_dependent_key_bob@OVERRIDE P5_dependent_key_bob@REUSE P2_agreement_bob@OVERRIDE P2_agreement_bob@REUSE
+mac,A,TH,no (undecided),P2_agreement_alice (honest),inconclusive,mac_kc_noids-proto-th_honest_ltk,KID TH,P5_dependent_key_alice@OVERRIDE P5_dependent_key_alice@REUSE P5_dependent_key_bob@OVERRIDE P5_dependent_key_bob@REUSE P2_agreement_bob@OVERRIDE P2_agreement_bob@REUSE

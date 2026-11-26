@@ -38,7 +38,7 @@ SETTINGS = ("LEAK", "OVERRIDE", "REUSE")
 # AI-BEGIN A-030
 # Designs whose published key handling is binding off, so that -D=BIND_OFF runs are the published ones
 # (bench/protocols/DESIGNS.md, Section 1); in the others -D=BIND_OFF selects our unbound variant.
-PUBLISHED_OFF = ("muckle_pp", "muckle_sharp")
+PUBLISHED_OFF = ("muckle_pp", "muckle_sharp", "muckle_sharp_p2r")   # _p2r: S8 copy (A-036)
 # AI-END A-030
 
 

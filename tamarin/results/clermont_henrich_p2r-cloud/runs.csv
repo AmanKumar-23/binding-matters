@@ -1,0 +1,9 @@
+design,binding,setting,flags,run_id,lemma,verdict,detail,steps,seconds,peak_mb,heap,limit_s,host,date,tamarin,model_sha
+clermont_henrich_p2r,on,honest,-D=LTK,honest_ltk,P2r_agreement_bob,verified,all-traces: verified (26 steps),26,1.5,86,5400m,600,cloud,2026-11-26,1.12.0,e2938f1a988a
+clermont_henrich_p2r,on,LEAK,-D=LEAK -D=LTK,leak_ltk,P2r_agreement_bob,verified,all-traces: verified (26 steps),26,1.7,86,5400m,600,cloud,2026-11-26,1.12.0,e2938f1a988a
+clermont_henrich_p2r,on,OVERRIDE,-D=OVERRIDE -D=LTK,override_ltk,P2r_agreement_bob,falsified,all-traces: falsified - found trace (12 steps),12,5.5,177,5400m,600,cloud,2026-11-26,1.12.0,e2938f1a988a
+clermont_henrich_p2r,on,REUSE,-D=REUSE -D=LTK,reuse_ltk,P2r_agreement_bob,verified,all-traces: verified (97 steps),97,7.8,244,5400m,600,cloud,2026-11-26,1.12.0,e2938f1a988a
+clermont_henrich_p2r,off,honest,-D=BIND_OFF -D=LTK,honest_off_ltk,P2r_agreement_bob,falsified,all-traces: falsified - found trace (16 steps),16,2.6,113,5400m,600,cloud,2026-11-26,1.12.0,e2938f1a988a
+clermont_henrich_p2r,off,LEAK,-D=BIND_OFF -D=LEAK -D=LTK,leak_off_ltk,P2r_agreement_bob,falsified,all-traces: falsified - found trace (16 steps),16,2.8,108,5400m,600,cloud,2026-11-26,1.12.0,e2938f1a988a
+clermont_henrich_p2r,off,OVERRIDE,-D=BIND_OFF -D=OVERRIDE -D=LTK,override_off_ltk,P2r_agreement_bob,falsified,all-traces: falsified - found trace (16 steps),16,7.6,221,5400m,600,cloud,2026-11-26,1.12.0,e2938f1a988a
+clermont_henrich_p2r,off,REUSE,-D=BIND_OFF -D=REUSE -D=LTK,reuse_off_ltk,P2r_agreement_bob,falsified,all-traces: falsified - found trace (16 steps),16,11.0,281,5400m,600,cloud,2026-11-26,1.12.0,e2938f1a988a

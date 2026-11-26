@@ -1,0 +1,2166 @@
+{
+    "graphs": [
+        {
+            "jgAbbrevs": [
+                {
+                    "jgaAbbrev": {
+                        "jgnConst": "AE1"
+                    },
+                    "jgaExpansion": {
+                        "jgnFunct": "aenc",
+                        "jgnParams": [
+                            {
+                                "jgnConst": "~rb"
+                            },
+                            {
+                                "jgnFunct": "pk",
+                                "jgnParams": [
+                                    {
+                                        "jgnConst": "~sk"
+                                    }
+                                ],
+                                "jgnShow": "pk(~sk)"
+                            }
+                        ],
+                        "jgnShow": "aenc(~rb,pk(~sk))"
+                    },
+                    "jgaTerm": {
+                        "jgnFunct": "aenc",
+                        "jgnParams": [
+                            {
+                                "jgnConst": "~rb"
+                            },
+                            {
+                                "jgnFunct": "pk",
+                                "jgnParams": [
+                                    {
+                                        "jgnConst": "~sk"
+                                    }
+                                ],
+                                "jgnShow": "pk(~sk)"
+                            }
+                        ],
+                        "jgnShow": "aenc(~rb,pk(~sk))"
+                    }
+                },
+                {
+                    "jgaAbbrev": {
+                        "jgnConst": "KE1"
+                    },
+                    "jgaExpansion": {
+                        "jgnFunct": "kemkey",
+                        "jgnParams": [
+                            {
+                                "jgnConst": "~rb"
+                            },
+                            {
+                                "jgnFunct": "pk",
+                                "jgnParams": [
+                                    {
+                                        "jgnConst": "~sk"
+                                    }
+                                ],
+                                "jgnShow": "pk(~sk)"
+                            }
+                        ],
+                        "jgnShow": "kemkey(~rb,pk(~sk))"
+                    },
+                    "jgaTerm": {
+                        "jgnFunct": "kemkey",
+                        "jgnParams": [
+                            {
+                                "jgnConst": "~rb"
+                            },
+                            {
+                                "jgnFunct": "pk",
+                                "jgnParams": [
+                                    {
+                                        "jgnConst": "~sk"
+                                    }
+                                ],
+                                "jgnShow": "pk(~sk)"
+                            }
+                        ],
+                        "jgnShow": "kemkey(~rb,pk(~sk))"
+                    }
+                },
+                {
+                    "jgaAbbrev": {
+                        "jgnConst": "PS1"
+                    },
+                    "jgaExpansion": {
+                        "jgnFunct": "ps",
+                        "jgnParams": [
+                            {
+                                "jgnFunct": "kdf",
+                                "jgnParams": [
+                                    {
+                                        "jgnFunct": "pair",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "KE1"
+                                            },
+                                            {
+                                                "jgnFunct": "pair",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnFunct": "kemkey",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~ra"
+                                                            },
+                                                            {
+                                                                "jgnFunct": "pk",
+                                                                "jgnParams": [
+                                                                    {
+                                                                        "jgnConst": "~sk.1"
+                                                                    }
+                                                                ],
+                                                                "jgnShow": "pk(~sk.1)"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "kemkey(~ra,pk(~sk.1))"
+                                                    },
+                                                    {
+                                                        "jgnFunct": "kemkey",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~re"
+                                                            },
+                                                            {
+                                                                "jgnConst": "pke"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "kemkey(~re,pke)"
+                                                    }
+                                                ],
+                                                "jgnShow": "pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))"
+                                            }
+                                        ],
+                                        "jgnShow": "pair(KE1,pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))"
+                                    }
+                                ],
+                                "jgnShow": "kdf(pair(KE1,pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))"
+                            }
+                        ],
+                        "jgnShow": "ps(kdf(pair(KE1,pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))))"
+                    },
+                    "jgaTerm": {
+                        "jgnFunct": "ps",
+                        "jgnParams": [
+                            {
+                                "jgnFunct": "kdf",
+                                "jgnParams": [
+                                    {
+                                        "jgnFunct": "pair",
+                                        "jgnParams": [
+                                            {
+                                                "jgnFunct": "kemkey",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~rb"
+                                                    },
+                                                    {
+                                                        "jgnFunct": "pk",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~sk"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "pk(~sk)"
+                                                    }
+                                                ],
+                                                "jgnShow": "kemkey(~rb,pk(~sk))"
+                                            },
+                                            {
+                                                "jgnFunct": "pair",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnFunct": "kemkey",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~ra"
+                                                            },
+                                                            {
+                                                                "jgnFunct": "pk",
+                                                                "jgnParams": [
+                                                                    {
+                                                                        "jgnConst": "~sk.1"
+                                                                    }
+                                                                ],
+                                                                "jgnShow": "pk(~sk.1)"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "kemkey(~ra,pk(~sk.1))"
+                                                    },
+                                                    {
+                                                        "jgnFunct": "kemkey",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~re"
+                                                            },
+                                                            {
+                                                                "jgnConst": "pke"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "kemkey(~re,pke)"
+                                                    }
+                                                ],
+                                                "jgnShow": "pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))"
+                                            }
+                                        ],
+                                        "jgnShow": "pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))"
+                                    }
+                                ],
+                                "jgnShow": "kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))"
+                            }
+                        ],
+                        "jgnShow": "ps(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))))"
+                    }
+                },
+                {
+                    "jgaAbbrev": {
+                        "jgnConst": "XO1"
+                    },
+                    "jgaExpansion": {
+                        "jgnFunct": "Xor",
+                        "jgnParams": [
+                            {
+                                "jgnConst": "PS1"
+                            },
+                            {
+                                "jgnFunct": "qs",
+                                "jgnParams": [
+                                    {
+                                        "jgnConst": "~q"
+                                    }
+                                ],
+                                "jgnShow": "qs(~q)"
+                            }
+                        ],
+                        "jgnShow": "Xor(PS1,qs(~q))"
+                    },
+                    "jgaTerm": {
+                        "jgnFunct": "Xor",
+                        "jgnParams": [
+                            {
+                                "jgnFunct": "ps",
+                                "jgnParams": [
+                                    {
+                                        "jgnFunct": "kdf",
+                                        "jgnParams": [
+                                            {
+                                                "jgnFunct": "pair",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnFunct": "kemkey",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~rb"
+                                                            },
+                                                            {
+                                                                "jgnFunct": "pk",
+                                                                "jgnParams": [
+                                                                    {
+                                                                        "jgnConst": "~sk"
+                                                                    }
+                                                                ],
+                                                                "jgnShow": "pk(~sk)"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "kemkey(~rb,pk(~sk))"
+                                                    },
+                                                    {
+                                                        "jgnFunct": "pair",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnFunct": "kemkey",
+                                                                "jgnParams": [
+                                                                    {
+                                                                        "jgnConst": "~ra"
+                                                                    },
+                                                                    {
+                                                                        "jgnFunct": "pk",
+                                                                        "jgnParams": [
+                                                                            {
+                                                                                "jgnConst": "~sk.1"
+                                                                            }
+                                                                        ],
+                                                                        "jgnShow": "pk(~sk.1)"
+                                                                    }
+                                                                ],
+                                                                "jgnShow": "kemkey(~ra,pk(~sk.1))"
+                                                            },
+                                                            {
+                                                                "jgnFunct": "kemkey",
+                                                                "jgnParams": [
+                                                                    {
+                                                                        "jgnConst": "~re"
+                                                                    },
+                                                                    {
+                                                                        "jgnConst": "pke"
+                                                                    }
+                                                                ],
+                                                                "jgnShow": "kemkey(~re,pke)"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))"
+                                                    }
+                                                ],
+                                                "jgnShow": "pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))"
+                                            }
+                                        ],
+                                        "jgnShow": "kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))"
+                                    }
+                                ],
+                                "jgnShow": "ps(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))))"
+                            },
+                            {
+                                "jgnFunct": "qs",
+                                "jgnParams": [
+                                    {
+                                        "jgnConst": "~q"
+                                    }
+                                ],
+                                "jgnShow": "qs(~q)"
+                            }
+                        ],
+                        "jgnShow": "Xor(ps(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))),qs(~q))"
+                    }
+                }
+            ],
+            "jgClusters": [],
+            "jgDirected": true,
+            "jgEdges": [
+                {
+                    "jgeRelation": "ProtoFact",
+                    "jgeSource": "#vr:c0",
+                    "jgeTarget": "#j:p0"
+                },
+                {
+                    "jgeRelation": "ProtoFact",
+                    "jgeSource": "#vr:c1",
+                    "jgeTarget": "#vr.3:p0"
+                },
+                {
+                    "jgeRelation": "PersistentFact",
+                    "jgeSource": "#vr.1:c0",
+                    "jgeTarget": "#vr:p2"
+                },
+                {
+                    "jgeRelation": "PersistentFact",
+                    "jgeSource": "#vr.1:c1",
+                    "jgeTarget": "#vr.4:p3"
+                },
+                {
+                    "jgeRelation": "PersistentFact",
+                    "jgeSource": "#vr.2:c1",
+                    "jgeTarget": "#vr:p3"
+                },
+                {
+                    "jgeRelation": "default",
+                    "jgeSource": "#vf.3:c0",
+                    "jgeTarget": "#vr:p1"
+                },
+                {
+                    "jgeRelation": "ProtoFact",
+                    "jgeSource": "#vr.3:c0",
+                    "jgeTarget": "#j:p1"
+                },
+                {
+                    "jgeRelation": "KFact",
+                    "jgeSource": "#vr.4:c1",
+                    "jgeTarget": "#vk:p0"
+                },
+                {
+                    "jgeRelation": "LessAtoms",
+                    "jgeSource": "#vk",
+                    "jgeTarget": "#vf.3"
+                },
+                {
+                    "jgeRelation": "LessAtoms",
+                    "jgeSource": "#vk.2",
+                    "jgeTarget": "#vf.3"
+                }
+            ],
+            "jgLabel": "trace_RQ3_Generic_SL2-AS0-CL0-A1-C1-NB_P2_agreement_bob-case_1-case_1-B_1-KME_GetKey-A_1",
+            "jgNodes": [
+                {
+                    "jgnId": "#j",
+                    "jgnLabel": "B_2",
+                    "jgnMetadata": {
+                        "jgnActs": [
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "",
+                                "jgnFactName": "B_Run",
+                                "jgnFactShow": "B_Run( ~sid, $B, $A, ~kid, ( ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pke)>))â qs(~q)))",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid"
+                                    },
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "$A"
+                                    },
+                                    {
+                                        "jgnConst": "~kid"
+                                    },
+                                    {
+                                        "jgnFunct": "Xor",
+                                        "jgnParams": [
+                                            {
+                                                "jgnFunct": "ps",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnFunct": "kdf",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnFunct": "pair",
+                                                                "jgnParams": [
+                                                                    {
+                                                                        "jgnFunct": "kemkey",
+                                                                        "jgnParams": [
+                                                                            {
+                                                                                "jgnConst": "~rb"
+                                                                            },
+                                                                            {
+                                                                                "jgnFunct": "pk",
+                                                                                "jgnParams": [
+                                                                                    {
+                                                                                        "jgnConst": "~sk"
+                                                                                    }
+                                                                                ],
+                                                                                "jgnShow": "pk(~sk)"
+                                                                            }
+                                                                        ],
+                                                                        "jgnShow": "kemkey(~rb,pk(~sk))"
+                                                                    },
+                                                                    {
+                                                                        "jgnFunct": "pair",
+                                                                        "jgnParams": [
+                                                                            {
+                                                                                "jgnFunct": "kemkey",
+                                                                                "jgnParams": [
+                                                                                    {
+                                                                                        "jgnConst": "~ra"
+                                                                                    },
+                                                                                    {
+                                                                                        "jgnFunct": "pk",
+                                                                                        "jgnParams": [
+                                                                                            {
+                                                                                                "jgnConst": "~sk.1"
+                                                                                            }
+                                                                                        ],
+                                                                                        "jgnShow": "pk(~sk.1)"
+                                                                                    }
+                                                                                ],
+                                                                                "jgnShow": "kemkey(~ra,pk(~sk.1))"
+                                                                            },
+                                                                            {
+                                                                                "jgnFunct": "kemkey",
+                                                                                "jgnParams": [
+                                                                                    {
+                                                                                        "jgnConst": "~re"
+                                                                                    },
+                                                                                    {
+                                                                                        "jgnConst": "pke"
+                                                                                    }
+                                                                                ],
+                                                                                "jgnShow": "kemkey(~re,pke)"
+                                                                            }
+                                                                        ],
+                                                                        "jgnShow": "pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))"
+                                                                    }
+                                                                ],
+                                                                "jgnShow": "pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))"
+                                                    }
+                                                ],
+                                                "jgnShow": "ps(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))))"
+                                            },
+                                            {
+                                                "jgnFunct": "qs",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~q"
+                                                    }
+                                                ],
+                                                "jgnShow": "qs(~q)"
+                                            }
+                                        ],
+                                        "jgnShow": "Xor(ps(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))),qs(~q))"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "",
+                                "jgnFactName": "B_Accept",
+                                "jgnFactShow": "B_Accept( ~sid, $B, $A, ~kid, <aenc(~rb, pk(~sk)), pke, aenc(~ra, pk(~sk.1)), aenc(~re, pke)>, ( ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pke)>))â qs(~q)))",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid"
+                                    },
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "$A"
+                                    },
+                                    {
+                                        "jgnConst": "~kid"
+                                    },
+                                    {
+                                        "jgnFunct": "pair",
+                                        "jgnParams": [
+                                            {
+                                                "jgnFunct": "aenc",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~rb"
+                                                    },
+                                                    {
+                                                        "jgnFunct": "pk",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~sk"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "pk(~sk)"
+                                                    }
+                                                ],
+                                                "jgnShow": "aenc(~rb,pk(~sk))"
+                                            },
+                                            {
+                                                "jgnFunct": "pair",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "pke"
+                                                    },
+                                                    {
+                                                        "jgnFunct": "pair",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnFunct": "aenc",
+                                                                "jgnParams": [
+                                                                    {
+                                                                        "jgnConst": "~ra"
+                                                                    },
+                                                                    {
+                                                                        "jgnFunct": "pk",
+                                                                        "jgnParams": [
+                                                                            {
+                                                                                "jgnConst": "~sk.1"
+                                                                            }
+                                                                        ],
+                                                                        "jgnShow": "pk(~sk.1)"
+                                                                    }
+                                                                ],
+                                                                "jgnShow": "aenc(~ra,pk(~sk.1))"
+                                                            },
+                                                            {
+                                                                "jgnFunct": "aenc",
+                                                                "jgnParams": [
+                                                                    {
+                                                                        "jgnConst": "~re"
+                                                                    },
+                                                                    {
+                                                                        "jgnConst": "pke"
+                                                                    }
+                                                                ],
+                                                                "jgnShow": "aenc(~re,pke)"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "pair(aenc(~ra,pk(~sk.1)),aenc(~re,pke))"
+                                                    }
+                                                ],
+                                                "jgnShow": "pair(pke,pair(aenc(~ra,pk(~sk.1)),aenc(~re,pke)))"
+                                            }
+                                        ],
+                                        "jgnShow": "pair(aenc(~rb,pk(~sk)),pair(pke,pair(aenc(~ra,pk(~sk.1)),aenc(~re,pke))))"
+                                    },
+                                    {
+                                        "jgnFunct": "Xor",
+                                        "jgnParams": [
+                                            {
+                                                "jgnFunct": "ps",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnFunct": "kdf",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnFunct": "pair",
+                                                                "jgnParams": [
+                                                                    {
+                                                                        "jgnFunct": "kemkey",
+                                                                        "jgnParams": [
+                                                                            {
+                                                                                "jgnConst": "~rb"
+                                                                            },
+                                                                            {
+                                                                                "jgnFunct": "pk",
+                                                                                "jgnParams": [
+                                                                                    {
+                                                                                        "jgnConst": "~sk"
+                                                                                    }
+                                                                                ],
+                                                                                "jgnShow": "pk(~sk)"
+                                                                            }
+                                                                        ],
+                                                                        "jgnShow": "kemkey(~rb,pk(~sk))"
+                                                                    },
+                                                                    {
+                                                                        "jgnFunct": "pair",
+                                                                        "jgnParams": [
+                                                                            {
+                                                                                "jgnFunct": "kemkey",
+                                                                                "jgnParams": [
+                                                                                    {
+                                                                                        "jgnConst": "~ra"
+                                                                                    },
+                                                                                    {
+                                                                                        "jgnFunct": "pk",
+                                                                                        "jgnParams": [
+                                                                                            {
+                                                                                                "jgnConst": "~sk.1"
+                                                                                            }
+                                                                                        ],
+                                                                                        "jgnShow": "pk(~sk.1)"
+                                                                                    }
+                                                                                ],
+                                                                                "jgnShow": "kemkey(~ra,pk(~sk.1))"
+                                                                            },
+                                                                            {
+                                                                                "jgnFunct": "kemkey",
+                                                                                "jgnParams": [
+                                                                                    {
+                                                                                        "jgnConst": "~re"
+                                                                                    },
+                                                                                    {
+                                                                                        "jgnConst": "pke"
+                                                                                    }
+                                                                                ],
+                                                                                "jgnShow": "kemkey(~re,pke)"
+                                                                            }
+                                                                        ],
+                                                                        "jgnShow": "pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))"
+                                                                    }
+                                                                ],
+                                                                "jgnShow": "pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))"
+                                                    }
+                                                ],
+                                                "jgnShow": "ps(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))))"
+                                            },
+                                            {
+                                                "jgnFunct": "qs",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~q"
+                                                    }
+                                                ],
+                                                "jgnShow": "qs(~q)"
+                                            }
+                                        ],
+                                        "jgnShow": "Xor(ps(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))),qs(~q))"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnConcs": [
+                            {
+                                "jgnFactId": "#j:c0",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!SessKey",
+                                "jgnFactShow": "!SessKey( ~sid, ( ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pke)>))â qs(~q)))",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid"
+                                    },
+                                    {
+                                        "jgnFunct": "Xor",
+                                        "jgnParams": [
+                                            {
+                                                "jgnFunct": "ps",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnFunct": "kdf",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnFunct": "pair",
+                                                                "jgnParams": [
+                                                                    {
+                                                                        "jgnFunct": "kemkey",
+                                                                        "jgnParams": [
+                                                                            {
+                                                                                "jgnConst": "~rb"
+                                                                            },
+                                                                            {
+                                                                                "jgnFunct": "pk",
+                                                                                "jgnParams": [
+                                                                                    {
+                                                                                        "jgnConst": "~sk"
+                                                                                    }
+                                                                                ],
+                                                                                "jgnShow": "pk(~sk)"
+                                                                            }
+                                                                        ],
+                                                                        "jgnShow": "kemkey(~rb,pk(~sk))"
+                                                                    },
+                                                                    {
+                                                                        "jgnFunct": "pair",
+                                                                        "jgnParams": [
+                                                                            {
+                                                                                "jgnFunct": "kemkey",
+                                                                                "jgnParams": [
+                                                                                    {
+                                                                                        "jgnConst": "~ra"
+                                                                                    },
+                                                                                    {
+                                                                                        "jgnFunct": "pk",
+                                                                                        "jgnParams": [
+                                                                                            {
+                                                                                                "jgnConst": "~sk.1"
+                                                                                            }
+                                                                                        ],
+                                                                                        "jgnShow": "pk(~sk.1)"
+                                                                                    }
+                                                                                ],
+                                                                                "jgnShow": "kemkey(~ra,pk(~sk.1))"
+                                                                            },
+                                                                            {
+                                                                                "jgnFunct": "kemkey",
+                                                                                "jgnParams": [
+                                                                                    {
+                                                                                        "jgnConst": "~re"
+                                                                                    },
+                                                                                    {
+                                                                                        "jgnConst": "pke"
+                                                                                    }
+                                                                                ],
+                                                                                "jgnShow": "kemkey(~re,pke)"
+                                                                            }
+                                                                        ],
+                                                                        "jgnShow": "pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))"
+                                                                    }
+                                                                ],
+                                                                "jgnShow": "pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))"
+                                                    }
+                                                ],
+                                                "jgnShow": "ps(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))))"
+                                            },
+                                            {
+                                                "jgnFunct": "qs",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~q"
+                                                    }
+                                                ],
+                                                "jgnShow": "qs(~q)"
+                                            }
+                                        ],
+                                        "jgnShow": "Xor(ps(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))),qs(~q))"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#j:c1",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Out",
+                                "jgnFactShow": "Out( <aenc(~ra, pk(~sk.1)), aenc(~re, pke), ~kid, <macq(qm(~q), <~kid, 'no_ids', 'no_proto', 'no_th'>), macp(pm(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pke)>)), <macq(qm(~q), <~kid, 'no_ids', 'no_proto', 'no_th'>), ~kid, 'no_ids', 'no_proto', 'no_th'>) >, 'no_conf'>)",
+                                "jgnFactTag": "OutFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "pair",
+                                        "jgnParams": [
+                                            {
+                                                "jgnFunct": "aenc",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~ra"
+                                                    },
+                                                    {
+                                                        "jgnFunct": "pk",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~sk.1"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "pk(~sk.1)"
+                                                    }
+                                                ],
+                                                "jgnShow": "aenc(~ra,pk(~sk.1))"
+                                            },
+                                            {
+                                                "jgnFunct": "pair",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnFunct": "aenc",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~re"
+                                                            },
+                                                            {
+                                                                "jgnConst": "pke"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "aenc(~re,pke)"
+                                                    },
+                                                    {
+                                                        "jgnFunct": "pair",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~kid"
+                                                            },
+                                                            {
+                                                                "jgnFunct": "pair",
+                                                                "jgnParams": [
+                                                                    {
+                                                                        "jgnFunct": "pair",
+                                                                        "jgnParams": [
+                                                                            {
+                                                                                "jgnFunct": "macq",
+                                                                                "jgnParams": [
+                                                                                    {
+                                                                                        "jgnFunct": "qm",
+                                                                                        "jgnParams": [
+                                                                                            {
+                                                                                                "jgnConst": "~q"
+                                                                                            }
+                                                                                        ],
+                                                                                        "jgnShow": "qm(~q)"
+                                                                                    },
+                                                                                    {
+                                                                                        "jgnFunct": "pair",
+                                                                                        "jgnParams": [
+                                                                                            {
+                                                                                                "jgnConst": "~kid"
+                                                                                            },
+                                                                                            {
+                                                                                                "jgnFunct": "pair",
+                                                                                                "jgnParams": [
+                                                                                                    {
+                                                                                                        "jgnConst": "'no_ids'"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "jgnFunct": "pair",
+                                                                                                        "jgnParams": [
+                                                                                                            {
+                                                                                                                "jgnConst": "'no_proto'"
+                                                                                                            },
+                                                                                                            {
+                                                                                                                "jgnConst": "'no_th'"
+                                                                                                            }
+                                                                                                        ],
+                                                                                                        "jgnShow": "pair('no_proto','no_th')"
+                                                                                                    }
+                                                                                                ],
+                                                                                                "jgnShow": "pair('no_ids',pair('no_proto','no_th'))"
+                                                                                            }
+                                                                                        ],
+                                                                                        "jgnShow": "pair(~kid,pair('no_ids',pair('no_proto','no_th')))"
+                                                                                    }
+                                                                                ],
+                                                                                "jgnShow": "macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th'))))"
+                                                                            },
+                                                                            {
+                                                                                "jgnFunct": "macp",
+                                                                                "jgnParams": [
+                                                                                    {
+                                                                                        "jgnFunct": "pm",
+                                                                                        "jgnParams": [
+                                                                                            {
+                                                                                                "jgnFunct": "kdf",
+                                                                                                "jgnParams": [
+                                                                                                    {
+                                                                                                        "jgnFunct": "pair",
+                                                                                                        "jgnParams": [
+                                                                                                            {
+                                                                                                                "jgnFunct": "kemkey",
+                                                                                                                "jgnParams": [
+                                                                                                                    {
+                                                                                                                        "jgnConst": "~rb"
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "jgnFunct": "pk",
+                                                                                                                        "jgnParams": [
+                                                                                                                            {
+                                                                                                                                "jgnConst": "~sk"
+                                                                                                                            }
+                                                                                                                        ],
+                                                                                                                        "jgnShow": "pk(~sk)"
+                                                                                                                    }
+                                                                                                                ],
+                                                                                                                "jgnShow": "kemkey(~rb,pk(~sk))"
+                                                                                                            },
+                                                                                                            {
+                                                                                                                "jgnFunct": "pair",
+                                                                                                                "jgnParams": [
+                                                                                                                    {
+                                                                                                                        "jgnFunct": "kemkey",
+                                                                                                                        "jgnParams": [
+                                                                                                                            {
+                                                                                                                                "jgnConst": "~ra"
+                                                                                                                            },
+                                                                                                                            {
+                                                                                                                                "jgnFunct": "pk",
+                                                                                                                                "jgnParams": [
+                                                                                                                                    {
+                                                                                                                                        "jgnConst": "~sk.1"
+                                                                                                                                    }
+                                                                                                                                ],
+                                                                                                                                "jgnShow": "pk(~sk.1)"
+                                                                                                                            }
+                                                                                                                        ],
+                                                                                                                        "jgnShow": "kemkey(~ra,pk(~sk.1))"
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "jgnFunct": "kemkey",
+                                                                                                                        "jgnParams": [
+                                                                                                                            {
+                                                                                                                                "jgnConst": "~re"
+                                                                                                                            },
+                                                                                                                            {
+                                                                                                                                "jgnConst": "pke"
+                                                                                                                            }
+                                                                                                                        ],
+                                                                                                                        "jgnShow": "kemkey(~re,pke)"
+                                                                                                                    }
+                                                                                                                ],
+                                                                                                                "jgnShow": "pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))"
+                                                                                                            }
+                                                                                                        ],
+                                                                                                        "jgnShow": "pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))"
+                                                                                                    }
+                                                                                                ],
+                                                                                                "jgnShow": "kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))"
+                                                                                            }
+                                                                                        ],
+                                                                                        "jgnShow": "pm(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke)))))"
+                                                                                    },
+                                                                                    {
+                                                                                        "jgnFunct": "pair",
+                                                                                        "jgnParams": [
+                                                                                            {
+                                                                                                "jgnFunct": "macq",
+                                                                                                "jgnParams": [
+                                                                                                    {
+                                                                                                        "jgnFunct": "qm",
+                                                                                                        "jgnParams": [
+                                                                                                            {
+                                                                                                                "jgnConst": "~q"
+                                                                                                            }
+                                                                                                        ],
+                                                                                                        "jgnShow": "qm(~q)"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "jgnFunct": "pair",
+                                                                                                        "jgnParams": [
+                                                                                                            {
+                                                                                                                "jgnConst": "~kid"
+                                                                                                            },
+                                                                                                            {
+                                                                                                                "jgnFunct": "pair",
+                                                                                                                "jgnParams": [
+                                                                                                                    {
+                                                                                                                        "jgnConst": "'no_ids'"
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "jgnFunct": "pair",
+                                                                                                                        "jgnParams": [
+                                                                                                                            {
+                                                                                                                                "jgnConst": "'no_proto'"
+                                                                                                                            },
+                                                                                                                            {
+                                                                                                                                "jgnConst": "'no_th'"
+                                                                                                                            }
+                                                                                                                        ],
+                                                                                                                        "jgnShow": "pair('no_proto','no_th')"
+                                                                                                                    }
+                                                                                                                ],
+                                                                                                                "jgnShow": "pair('no_ids',pair('no_proto','no_th'))"
+                                                                                                            }
+                                                                                                        ],
+                                                                                                        "jgnShow": "pair(~kid,pair('no_ids',pair('no_proto','no_th')))"
+                                                                                                    }
+                                                                                                ],
+                                                                                                "jgnShow": "macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th'))))"
+                                                                                            },
+                                                                                            {
+                                                                                                "jgnFunct": "pair",
+                                                                                                "jgnParams": [
+                                                                                                    {
+                                                                                                        "jgnConst": "~kid"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "jgnFunct": "pair",
+                                                                                                        "jgnParams": [
+                                                                                                            {
+                                                                                                                "jgnConst": "'no_ids'"
+                                                                                                            },
+                                                                                                            {
+                                                                                                                "jgnFunct": "pair",
+                                                                                                                "jgnParams": [
+                                                                                                                    {
+                                                                                                                        "jgnConst": "'no_proto'"
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "jgnConst": "'no_th'"
+                                                                                                                    }
+                                                                                                                ],
+                                                                                                                "jgnShow": "pair('no_proto','no_th')"
+                                                                                                            }
+                                                                                                        ],
+                                                                                                        "jgnShow": "pair('no_ids',pair('no_proto','no_th'))"
+                                                                                                    }
+                                                                                                ],
+                                                                                                "jgnShow": "pair(~kid,pair('no_ids',pair('no_proto','no_th')))"
+                                                                                            }
+                                                                                        ],
+                                                                                        "jgnShow": "pair(macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th')))),pair(~kid,pair('no_ids',pair('no_proto','no_th'))))"
+                                                                                    }
+                                                                                ],
+                                                                                "jgnShow": "macp(pm(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))),pair(macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th')))),pair(~kid,pair('no_ids',pair('no_proto','no_th')))))"
+                                                                            }
+                                                                        ],
+                                                                        "jgnShow": "pair(macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th')))),macp(pm(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))),pair(macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th')))),pair(~kid,pair('no_ids',pair('no_proto','no_th'))))))"
+                                                                    },
+                                                                    {
+                                                                        "jgnConst": "'no_conf'"
+                                                                    }
+                                                                ],
+                                                                "jgnShow": "pair(pair(macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th')))),macp(pm(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))),pair(macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th')))),pair(~kid,pair('no_ids',pair('no_proto','no_th')))))),'no_conf')"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "pair(~kid,pair(pair(macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th')))),macp(pm(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))),pair(macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th')))),pair(~kid,pair('no_ids',pair('no_proto','no_th')))))),'no_conf'))"
+                                                    }
+                                                ],
+                                                "jgnShow": "pair(aenc(~re,pke),pair(~kid,pair(pair(macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th')))),macp(pm(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))),pair(macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th')))),pair(~kid,pair('no_ids',pair('no_proto','no_th')))))),'no_conf')))"
+                                            }
+                                        ],
+                                        "jgnShow": "pair(aenc(~ra,pk(~sk.1)),pair(aenc(~re,pke),pair(~kid,pair(pair(macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th')))),macp(pm(kdf(pair(kemkey(~rb,pk(~sk)),pair(kemkey(~ra,pk(~sk.1)),kemkey(~re,pke))))),pair(macq(qm(~q),pair(~kid,pair('no_ids',pair('no_proto','no_th')))),pair(~kid,pair('no_ids',pair('no_proto','no_th')))))),'no_conf'))))"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnPrems": [
+                            {
+                                "jgnFactId": "#j:p0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "B_St1",
+                                "jgnFactShow": "B_St1( ~sid, $B, $A, kemkey(~rb, pk(~sk)), aenc(~rb, pk(~sk)), pke, pk(~sk.1))",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid"
+                                    },
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "$A"
+                                    },
+                                    {
+                                        "jgnFunct": "kemkey",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~rb"
+                                            },
+                                            {
+                                                "jgnFunct": "pk",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~sk"
+                                                    }
+                                                ],
+                                                "jgnShow": "pk(~sk)"
+                                            }
+                                        ],
+                                        "jgnShow": "kemkey(~rb,pk(~sk))"
+                                    },
+                                    {
+                                        "jgnFunct": "aenc",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~rb"
+                                            },
+                                            {
+                                                "jgnFunct": "pk",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~sk"
+                                                    }
+                                                ],
+                                                "jgnShow": "pk(~sk)"
+                                            }
+                                        ],
+                                        "jgnShow": "aenc(~rb,pk(~sk))"
+                                    },
+                                    {
+                                        "jgnConst": "pke"
+                                    },
+                                    {
+                                        "jgnFunct": "pk",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~sk.1"
+                                            }
+                                        ],
+                                        "jgnShow": "pk(~sk.1)"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#j:p1",
+                                "jgnFactMult": "",
+                                "jgnFactName": "GetKeyResp",
+                                "jgnFactShow": "GetKeyResp( ~sid, $B, $A, ~kid, ~q )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid"
+                                    },
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "$A"
+                                    },
+                                    {
+                                        "jgnConst": "~kid"
+                                    },
+                                    {
+                                        "jgnConst": "~q"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#j:p2",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Fr",
+                                "jgnFactShow": "Fr( ~ra )",
+                                "jgnFactTag": "FreshFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~ra"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#j:p3",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Fr",
+                                "jgnFactShow": "Fr( ~re )",
+                                "jgnFactTag": "FreshFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~re"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "jgnType": "isProtocolRule"
+                },
+                {
+                    "jgnId": "#vk",
+                    "jgnLabel": "Coerce",
+                    "jgnMetadata": {
+                        "jgnActs": [
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!KU",
+                                "jgnFactShow": "!KU( aenc(~rb, pk(~sk)) )",
+                                "jgnFactTag": "KUFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "aenc",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~rb"
+                                            },
+                                            {
+                                                "jgnFunct": "pk",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~sk"
+                                                    }
+                                                ],
+                                                "jgnShow": "pk(~sk)"
+                                            }
+                                        ],
+                                        "jgnShow": "aenc(~rb,pk(~sk))"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnConcs": [
+                            {
+                                "jgnFactId": "#vk:c0",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!KU",
+                                "jgnFactShow": "!KU( aenc(~rb, pk(~sk)) )",
+                                "jgnFactTag": "KUFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "aenc",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~rb"
+                                            },
+                                            {
+                                                "jgnFunct": "pk",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~sk"
+                                                    }
+                                                ],
+                                                "jgnShow": "pk(~sk)"
+                                            }
+                                        ],
+                                        "jgnShow": "aenc(~rb,pk(~sk))"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnPrems": [
+                            {
+                                "jgnFactId": "#vk:p0",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!KD",
+                                "jgnFactShow": "!KD( aenc(~rb, pk(~sk)) )",
+                                "jgnFactTag": "KDFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "aenc",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~rb"
+                                            },
+                                            {
+                                                "jgnFunct": "pk",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~sk"
+                                                    }
+                                                ],
+                                                "jgnShow": "pk(~sk)"
+                                            }
+                                        ],
+                                        "jgnShow": "aenc(~rb,pk(~sk))"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "jgnType": "isIntruderRule"
+                },
+                {
+                    "jgnId": "#vr",
+                    "jgnLabel": "B_1",
+                    "jgnMetadata": {
+                        "jgnActs": [
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "",
+                                "jgnFactName": "B_Start",
+                                "jgnFactShow": "B_Start( ~sid, $B, $A )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid"
+                                    },
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "$A"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnConcs": [
+                            {
+                                "jgnFactId": "#vr:c0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "B_St1",
+                                "jgnFactShow": "B_St1( ~sid, $B, $A, kemkey(~rb, pk(~sk)), aenc(~rb, pk(~sk)), pke, pk(~sk.1))",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid"
+                                    },
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "$A"
+                                    },
+                                    {
+                                        "jgnFunct": "kemkey",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~rb"
+                                            },
+                                            {
+                                                "jgnFunct": "pk",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~sk"
+                                                    }
+                                                ],
+                                                "jgnShow": "pk(~sk)"
+                                            }
+                                        ],
+                                        "jgnShow": "kemkey(~rb,pk(~sk))"
+                                    },
+                                    {
+                                        "jgnFunct": "aenc",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~rb"
+                                            },
+                                            {
+                                                "jgnFunct": "pk",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~sk"
+                                                    }
+                                                ],
+                                                "jgnShow": "pk(~sk)"
+                                            }
+                                        ],
+                                        "jgnShow": "aenc(~rb,pk(~sk))"
+                                    },
+                                    {
+                                        "jgnConst": "pke"
+                                    },
+                                    {
+                                        "jgnFunct": "pk",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~sk.1"
+                                            }
+                                        ],
+                                        "jgnShow": "pk(~sk.1)"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr:c1",
+                                "jgnFactMult": "",
+                                "jgnFactName": "GetKeyReq",
+                                "jgnFactShow": "GetKeyReq( ~sid, $B, $A )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid"
+                                    },
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "$A"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnPrems": [
+                            {
+                                "jgnFactId": "#vr:p0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Fr",
+                                "jgnFactShow": "Fr( ~sid )",
+                                "jgnFactTag": "FreshFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr:p1",
+                                "jgnFactMult": "",
+                                "jgnFactName": "In",
+                                "jgnFactShow": "In( <aenc(~rb, pk(~sk)), pke> )",
+                                "jgnFactTag": "InFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "pair",
+                                        "jgnParams": [
+                                            {
+                                                "jgnFunct": "aenc",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~rb"
+                                                    },
+                                                    {
+                                                        "jgnFunct": "pk",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~sk"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "pk(~sk)"
+                                                    }
+                                                ],
+                                                "jgnShow": "aenc(~rb,pk(~sk))"
+                                            },
+                                            {
+                                                "jgnConst": "pke"
+                                            }
+                                        ],
+                                        "jgnShow": "pair(aenc(~rb,pk(~sk)),pke)"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr:p2",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!Ltk",
+                                "jgnFactShow": "!Ltk( $B, ~sk )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "~sk"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr:p3",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!Pk",
+                                "jgnFactShow": "!Pk( $A, pk(~sk.1) )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "$A"
+                                    },
+                                    {
+                                        "jgnFunct": "pk",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~sk.1"
+                                            }
+                                        ],
+                                        "jgnShow": "pk(~sk.1)"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "jgnType": "isProtocolRule"
+                },
+                {
+                    "jgnId": "#vr.1",
+                    "jgnLabel": "Register",
+                    "jgnMetadata": {
+                        "jgnActs": [
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Register",
+                                "jgnFactShow": "Register( $B )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "$B"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnConcs": [
+                            {
+                                "jgnFactId": "#vr.1:c0",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!Ltk",
+                                "jgnFactShow": "!Ltk( $B, ~sk )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "~sk"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.1:c1",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!Pk",
+                                "jgnFactShow": "!Pk( $B, pk(~sk) )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnFunct": "pk",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~sk"
+                                            }
+                                        ],
+                                        "jgnShow": "pk(~sk)"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.1:c2",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Out",
+                                "jgnFactShow": "Out( pk(~sk) )",
+                                "jgnFactTag": "OutFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "pk",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~sk"
+                                            }
+                                        ],
+                                        "jgnShow": "pk(~sk)"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnPrems": [
+                            {
+                                "jgnFactId": "#vr.1:p0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Fr",
+                                "jgnFactShow": "Fr( ~sk )",
+                                "jgnFactTag": "FreshFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sk"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "jgnType": "isProtocolRule"
+                },
+                {
+                    "jgnId": "#vr.2",
+                    "jgnLabel": "Register",
+                    "jgnMetadata": {
+                        "jgnActs": [
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Register",
+                                "jgnFactShow": "Register( $A )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "$A"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnConcs": [
+                            {
+                                "jgnFactId": "#vr.2:c0",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!Ltk",
+                                "jgnFactShow": "!Ltk( $A, ~sk.1 )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "$A"
+                                    },
+                                    {
+                                        "jgnConst": "~sk.1"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.2:c1",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!Pk",
+                                "jgnFactShow": "!Pk( $A, pk(~sk.1) )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "$A"
+                                    },
+                                    {
+                                        "jgnFunct": "pk",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~sk.1"
+                                            }
+                                        ],
+                                        "jgnShow": "pk(~sk.1)"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.2:c2",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Out",
+                                "jgnFactShow": "Out( pk(~sk.1) )",
+                                "jgnFactTag": "OutFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "pk",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~sk.1"
+                                            }
+                                        ],
+                                        "jgnShow": "pk(~sk.1)"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnPrems": [
+                            {
+                                "jgnFactId": "#vr.2:p0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Fr",
+                                "jgnFactShow": "Fr( ~sk.1 )",
+                                "jgnFactTag": "FreshFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sk.1"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "jgnType": "isProtocolRule"
+                },
+                {
+                    "jgnId": "#vf.3",
+                    "jgnLabel": "Send",
+                    "jgnMetadata": {
+                        "jgnActs": [
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "",
+                                "jgnFactName": "K",
+                                "jgnFactShow": "K( <aenc(~rb, pk(~sk)), pke> )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "pair",
+                                        "jgnParams": [
+                                            {
+                                                "jgnFunct": "aenc",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~rb"
+                                                    },
+                                                    {
+                                                        "jgnFunct": "pk",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~sk"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "pk(~sk)"
+                                                    }
+                                                ],
+                                                "jgnShow": "aenc(~rb,pk(~sk))"
+                                            },
+                                            {
+                                                "jgnConst": "pke"
+                                            }
+                                        ],
+                                        "jgnShow": "pair(aenc(~rb,pk(~sk)),pke)"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnConcs": [
+                            {
+                                "jgnFactId": "#vf.3:c0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "In",
+                                "jgnFactShow": "In( <aenc(~rb, pk(~sk)), pke> )",
+                                "jgnFactTag": "InFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "pair",
+                                        "jgnParams": [
+                                            {
+                                                "jgnFunct": "aenc",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~rb"
+                                                    },
+                                                    {
+                                                        "jgnFunct": "pk",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~sk"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "pk(~sk)"
+                                                    }
+                                                ],
+                                                "jgnShow": "aenc(~rb,pk(~sk))"
+                                            },
+                                            {
+                                                "jgnConst": "pke"
+                                            }
+                                        ],
+                                        "jgnShow": "pair(aenc(~rb,pk(~sk)),pke)"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnPrems": [
+                            {
+                                "jgnFactId": "#vf.3:p0",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!KU",
+                                "jgnFactShow": "!KU( <aenc(~rb, pk(~sk)), pke> )",
+                                "jgnFactTag": "KUFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "pair",
+                                        "jgnParams": [
+                                            {
+                                                "jgnFunct": "aenc",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~rb"
+                                                    },
+                                                    {
+                                                        "jgnFunct": "pk",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~sk"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "pk(~sk)"
+                                                    }
+                                                ],
+                                                "jgnShow": "aenc(~rb,pk(~sk))"
+                                            },
+                                            {
+                                                "jgnConst": "pke"
+                                            }
+                                        ],
+                                        "jgnShow": "pair(aenc(~rb,pk(~sk)),pke)"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "jgnType": "isIntruderRule"
+                },
+                {
+                    "jgnId": "#vr.3",
+                    "jgnLabel": "KME_GetKey",
+                    "jgnMetadata": {
+                        "jgnActs": [
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "",
+                                "jgnFactName": "MasterGot",
+                                "jgnFactShow": "MasterGot( $B, $A, ~kid, ~q )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "$A"
+                                    },
+                                    {
+                                        "jgnConst": "~kid"
+                                    },
+                                    {
+                                        "jgnConst": "~q"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnConcs": [
+                            {
+                                "jgnFactId": "#vr.3:c0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "GetKeyResp",
+                                "jgnFactShow": "GetKeyResp( ~sid, $B, $A, ~kid, ~q )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid"
+                                    },
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "$A"
+                                    },
+                                    {
+                                        "jgnConst": "~kid"
+                                    },
+                                    {
+                                        "jgnConst": "~q"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.3:c1",
+                                "jgnFactMult": "",
+                                "jgnFactName": "KMEPending",
+                                "jgnFactShow": "KMEPending( $B, $A, ~kid, ~q, 'honest' )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "$A"
+                                    },
+                                    {
+                                        "jgnConst": "~kid"
+                                    },
+                                    {
+                                        "jgnConst": "~q"
+                                    },
+                                    {
+                                        "jgnConst": "'honest'"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.3:c2",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!KMELog",
+                                "jgnFactShow": "!KMELog( $B, $A, ~kid, ~q )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "$A"
+                                    },
+                                    {
+                                        "jgnConst": "~kid"
+                                    },
+                                    {
+                                        "jgnConst": "~q"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.3:c3",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!KMEFresh",
+                                "jgnFactShow": "!KMEFresh( ~q )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~q"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.3:c4",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Out",
+                                "jgnFactShow": "Out( ~kid )",
+                                "jgnFactTag": "OutFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~kid"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnPrems": [
+                            {
+                                "jgnFactId": "#vr.3:p0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "GetKeyReq",
+                                "jgnFactShow": "GetKeyReq( ~sid, $B, $A )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid"
+                                    },
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnConst": "$A"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.3:p1",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Fr",
+                                "jgnFactShow": "Fr( ~kid )",
+                                "jgnFactTag": "FreshFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~kid"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.3:p2",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Fr",
+                                "jgnFactShow": "Fr( ~q )",
+                                "jgnFactTag": "FreshFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~q"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "jgnType": "isProtocolRule"
+                },
+                {
+                    "jgnId": "#vr.4",
+                    "jgnLabel": "A_1",
+                    "jgnMetadata": {
+                        "jgnActs": [
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "",
+                                "jgnFactName": "A_Start",
+                                "jgnFactShow": "A_Start( ~sid.1, $A.1, $B )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid.1"
+                                    },
+                                    {
+                                        "jgnConst": "$A.1"
+                                    },
+                                    {
+                                        "jgnConst": "$B"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnConcs": [
+                            {
+                                "jgnFactId": "#vr.4:c0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "A_St1",
+                                "jgnFactShow": "A_St1( ~sid.1, $A.1, $B, kemkey(~rb, pk(~sk)), ~ske, aenc(~rb, pk(~sk)), pk(~ske))",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid.1"
+                                    },
+                                    {
+                                        "jgnConst": "$A.1"
+                                    },
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnFunct": "kemkey",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~rb"
+                                            },
+                                            {
+                                                "jgnFunct": "pk",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~sk"
+                                                    }
+                                                ],
+                                                "jgnShow": "pk(~sk)"
+                                            }
+                                        ],
+                                        "jgnShow": "kemkey(~rb,pk(~sk))"
+                                    },
+                                    {
+                                        "jgnConst": "~ske"
+                                    },
+                                    {
+                                        "jgnFunct": "aenc",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~rb"
+                                            },
+                                            {
+                                                "jgnFunct": "pk",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~sk"
+                                                    }
+                                                ],
+                                                "jgnShow": "pk(~sk)"
+                                            }
+                                        ],
+                                        "jgnShow": "aenc(~rb,pk(~sk))"
+                                    },
+                                    {
+                                        "jgnFunct": "pk",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~ske"
+                                            }
+                                        ],
+                                        "jgnShow": "pk(~ske)"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.4:c1",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Out",
+                                "jgnFactShow": "Out( <aenc(~rb, pk(~sk)), pk(~ske)> )",
+                                "jgnFactTag": "OutFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnFunct": "pair",
+                                        "jgnParams": [
+                                            {
+                                                "jgnFunct": "aenc",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~rb"
+                                                    },
+                                                    {
+                                                        "jgnFunct": "pk",
+                                                        "jgnParams": [
+                                                            {
+                                                                "jgnConst": "~sk"
+                                                            }
+                                                        ],
+                                                        "jgnShow": "pk(~sk)"
+                                                    }
+                                                ],
+                                                "jgnShow": "aenc(~rb,pk(~sk))"
+                                            },
+                                            {
+                                                "jgnFunct": "pk",
+                                                "jgnParams": [
+                                                    {
+                                                        "jgnConst": "~ske"
+                                                    }
+                                                ],
+                                                "jgnShow": "pk(~ske)"
+                                            }
+                                        ],
+                                        "jgnShow": "pair(aenc(~rb,pk(~sk)),pk(~ske))"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnPrems": [
+                            {
+                                "jgnFactId": "#vr.4:p0",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Fr",
+                                "jgnFactShow": "Fr( ~sid.1 )",
+                                "jgnFactTag": "FreshFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~sid.1"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.4:p1",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Fr",
+                                "jgnFactShow": "Fr( ~rb )",
+                                "jgnFactTag": "FreshFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~rb"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.4:p2",
+                                "jgnFactMult": "",
+                                "jgnFactName": "Fr",
+                                "jgnFactShow": "Fr( ~ske )",
+                                "jgnFactTag": "FreshFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "~ske"
+                                    }
+                                ]
+                            },
+                            {
+                                "jgnFactId": "#vr.4:p3",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!Pk",
+                                "jgnFactShow": "!Pk( $B, pk(~sk) )",
+                                "jgnFactTag": "ProtoFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "$B"
+                                    },
+                                    {
+                                        "jgnFunct": "pk",
+                                        "jgnParams": [
+                                            {
+                                                "jgnConst": "~sk"
+                                            }
+                                        ],
+                                        "jgnShow": "pk(~sk)"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "jgnType": "isProtocolRule"
+                },
+                {
+                    "jgnId": "#vk.2",
+                    "jgnLabel": "!KU( pke )",
+                    "jgnMetadata": {
+                        "jgnActs": [
+                            {
+                                "jgnFactId": "action",
+                                "jgnFactMult": "!",
+                                "jgnFactName": "!KU",
+                                "jgnFactShow": "!KU( pke )",
+                                "jgnFactTag": "KUFact",
+                                "jgnFactTerms": [
+                                    {
+                                        "jgnConst": "pke"
+                                    }
+                                ]
+                            }
+                        ],
+                        "jgnConcs": [],
+                        "jgnPrems": []
+                    },
+                    "jgnType": "unsolvedActionAtom"
+                }
+            ],
+            "jgType": "Tamarin prover constraint system"
+        }
+    ]
+}

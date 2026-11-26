@@ -2,8 +2,8 @@
 """Collect the proof runs of every design (tamarin/results/*-cloud/runs.csv and *-mac/runs.csv) into
 tamarin/results/verdicts.csv: one row per design, configuration (-D flags), lemma and host, the latest
 run of each. variant: published, bind_off (key ID and SAE IDs out of the binding), bind_on (our binding
-added to a design published without it) or mac_reversed (positive control); bounded: yes for runs under
-the BOUND2 search aid (A5).
+added to a design published without it), mac_reversed (positive control) or generic (the S8 generic
+model rq3_generic, whose binding is in the flags); bounded: yes for runs under the BOUND2 search aid (A5).
 Run:  python3 tamarin/verdicts.py
 """
 from __future__ import annotations
@@ -23,7 +23,8 @@ def prop(lemma: str) -> str:
 
 # AI-BEGIN A-030
 # The binding each design is published with (bench/protocols/DESIGNS.md, Section 1); every other design: on.
-PUBLISHED_BINDING = {"muckle_pp": "off", "muckle_sharp": "off"}
+PUBLISHED_BINDING = {"muckle_pp": "off", "muckle_sharp": "off",
+                     "muckle_pp_kc": "off", "muckle_sharp_p2r": "off"}   # S8 copies: the design they copy (A-036)
 
 
 def variant(design: str, flags: str) -> str:
@@ -31,6 +32,8 @@ def variant(design: str, flags: str) -> str:
     reversed MAC order (mac_reversed)."""
     if "-D=MAC_REVERSED" in flags:
         return "mac_reversed"
+    if design == "rq3_generic":
+        return "generic"    # S8 generic model: its binding is in the flags (A-036)
     binding = "off" if "-D=BIND_OFF" in flags else "on"
     if binding == PUBLISHED_BINDING.get(design, "on"):
         return "published"

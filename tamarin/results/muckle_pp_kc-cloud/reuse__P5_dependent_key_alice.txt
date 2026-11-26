@@ -1,0 +1,9 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P5_dependent_key_alice --output-json=results/muckle_pp_kc-cloud/reuse__P5_dependent_key_alice.json --output-dot=results/muckle_pp_kc-cloud/reuse__P5_dependent_key_alice.dot -D=REUSE /home/claude/bm/tamarin/models/muckle_pp_kc.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory MucklePP_KC] Theory loaded
+[Theory MucklePP_KC] Theory translated
+[Theory MucklePP_KC] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done

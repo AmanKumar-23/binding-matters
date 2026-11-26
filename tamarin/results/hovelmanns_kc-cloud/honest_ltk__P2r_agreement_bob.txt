@@ -1,0 +1,1945 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P2r_agreement_bob --output-json=results/hovelmanns_kc-cloud/honest_ltk__P2r_agreement_bob.json --output-dot=results/hovelmanns_kc-cloud/honest_ltk__P2r_agreement_bob.dot -D=LTK /home/claude/bm/tamarin/models/hovelmanns_kc.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory Hovelmanns_KC] Theory loaded
+[Theory Hovelmanns_KC] Theory translated
+[Theory Hovelmanns_KC] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory Hovelmanns_KC
+
+begin
+
+// Function signature and definition of the equational theory E
+
+builtins: xor
+functions: adec/2, aenc/2, fst/1, kcf/1, kcm/2, kdf/1, kemkey/2, macp/2,
+           macq/2, pair/2, pk/1, pm/1, ps/1, qm/1, qs/1, snd/1
+equations:
+    adec(aenc(x.1, pk(x.2)), x.2) = x.1,
+    fst(<x.1, x.2>) = x.1,
+    snd(<x.1, x.2>) = x.2
+
+macros: kemK( r, pkey ) =  kemkey(r, pkey),
+        tr( cb, pke, ca, ce, kid ) =  <cb, pke, ca, ce, kid>,
+        tq( q, kp, t, a, b ) =  macq(qm(q), <t, a, b>),
+        tp( q, kp, t, a, b ) =  macp(pm(kp), <t, macq(qm(q), <t, a, b>), a, b>)
+
+rule (modulo E) KME_GetKey:
+   [ GetKeyReq( sid, A, B ), Fr( ~kid ), Fr( ~q ) ]
+  --[ MasterGot( A, B, ~kid, ~q ) ]->
+   [
+   GetKeyResp( sid, A, B, ~kid, ~q ),
+   KMEPending( A, B, ~kid, ~q, 'honest' ), !KMELog( A, B, ~kid, ~q ),
+   !KMEFresh( ~q ), Out( ~kid )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) KME_GetKeyWithIDs:
+   [ GetKeyWithIDReq( sid, B, A, kid ), KMEPending( A, B, kid, q, st ) ]
+  --[ SlaveGot( A, B, kid, q ) ]->
+   [ GetKeyWithIDResp( sid, B, A, kid, q ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_Key:
+   [ !SessKey( sid, k ) ] --[ RevealKey( sid ) ]-> [ Out( k ) ]
+
+  /* has exactly the trivial AC variant */
+
+restriction Eq:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  */
+
+restriction OneStaticKeyPerParty:
+  "∀ P #i #j. ((Register( P ) @ #i) ∧ (Register( P ) @ #j)) ⇒ (#i = #j)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ P #i #j. ((Register( P ) @ #i) ∧ (Register( P ) @ #j)) ⇒ (#i = #j)"
+  */
+
+restriction Eq_KC:
+  "∀ x y #i. (Eq_KC( x, y ) @ #i) ⇒ (x = y)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x y #i. (Eq_KC( x, y ) @ #i) ⇒ (x = y)"
+  */
+
+rule (modulo E) Register:
+   [ Fr( ~sk ) ]
+  --[ Register( $P ) ]->
+   [ !Ltk( $P, ~sk ), !Pk( $P, pk(~sk) ), Out( pk(~sk) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_Ltk:
+   [ !Ltk( P, sk ) ] --[ RevealLtk( P ) ]-> [ Out( sk ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) A_1:
+   [ Fr( ~sid ), Fr( ~rb ), Fr( ~ske ), !Pk( $B, pkB ) ]
+  --[ A_Start( ~sid, $A, $B ) ]->
+   [
+   A_St1( ~sid, $A, $B, kemK(~rb, pkB), ~ske, aenc(~rb, pkB), pk(~ske) ),
+   Out( <aenc(~rb, pkB), pk(~ske)> )
+   ]
+
+  /*
+  rule (modulo AC) A_1:
+     [ Fr( ~sid ), Fr( ~rb ), Fr( ~ske ), !Pk( $B, pkB ) ]
+    --[ A_Start( ~sid, $A, $B ) ]->
+     [
+     A_St1( ~sid, $A, $B, kemkey(~rb, pkB), ~ske, aenc(~rb, pkB), pk(~ske) ),
+     Out( <aenc(~rb, pkB), pk(~ske)> )
+     ]
+  */
+
+rule (modulo E) B_1:
+   [
+   Fr( ~sid ), In( <aenc(rb, pk(skB)), pke> ), !Ltk( $B, skB ),
+   !Pk( $A, pkA )
+   ]
+  --[ B_Start( ~sid, $B, $A ) ]->
+   [
+   B_St1( ~sid, $B, $A, kemK(rb, pk(skB)), aenc(rb, pk(skB)), pke, pkA ),
+   GetKeyReq( ~sid, $B, $A )
+   ]
+
+  /*
+  rule (modulo AC) B_1:
+     [
+     Fr( ~sid ), In( <aenc(rb, pk(skB)), pke> ), !Ltk( $B, skB ),
+     !Pk( $A, pkA )
+     ]
+    --[ B_Start( ~sid, $B, $A ) ]->
+     [
+     B_St1( ~sid, $B, $A, kemkey(rb, pk(skB)), aenc(rb, pk(skB)), pke, pkA ),
+     GetKeyReq( ~sid, $B, $A )
+     ]
+  */
+
+rule (modulo E) B_2:
+   [
+   B_St1( sid, B, A, kb, cb, pke, pkA ), GetKeyResp( sid, B, A, kid, q ),
+   Fr( ~ra ), Fr( ~re )
+   ]
+  --[
+  B_Run( sid, B, A, kid,
+         (ps(kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>))⊕qs(q))
+  ),
+  SessKP( sid, kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>) )
+  ]->
+   [
+   B_KC( sid, B, A, kid,
+         <cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid, 
+          tq(q, kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>),
+             tr(cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid), A, B), 
+          tp(q, kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>),
+             tr(cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid), A, B)
+         >,
+         (ps(kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>))⊕qs(q))
+   ),
+   !KEMSecret( sid, kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>) ),
+   Out( <aenc(~ra, pkA), aenc(~re, pke), kid, 
+         tq(q, kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>),
+            tr(cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid), A, B), 
+         tp(q, kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>),
+            tr(cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid), A, B)
+        >
+   ),
+   Out( kcm(kcf((ps(kdf(<kb, kemK(~ra, pkA), kemK(~re, pke)>))⊕qs(q))), 'B')
+   )
+   ]
+
+  /*
+  rule (modulo AC) B_2:
+     [
+     B_St1( sid, B, A, kb, cb, pke, pkA ), GetKeyResp( sid, B, A, kid, q ),
+     Fr( ~ra ), Fr( ~re )
+     ]
+    --[
+    B_Run( sid, B, A, kid,
+           (ps(kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>))⊕qs(q))
+    ),
+    SessKP( sid, kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>) )
+    ]->
+     [
+     B_KC( sid, B, A, kid,
+           <cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid, 
+            macq(qm(q), <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, A, B>), 
+            macp(pm(kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>)),
+                 <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, 
+                  macq(qm(q), <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, A, B>), A, B
+                 >)
+           >,
+           (ps(kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>))⊕qs(q))
+     ),
+     !KEMSecret( sid, kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>) ),
+     Out( <aenc(~ra, pkA), aenc(~re, pke), kid, 
+           macq(qm(q), <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, A, B>), 
+           macp(pm(kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>)),
+                <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, 
+                 macq(qm(q), <<cb, pke, aenc(~ra, pkA), aenc(~re, pke), kid>, A, B>), A, B
+                >)
+          >
+     ),
+     Out( kcm(kcf((ps(kdf(<kb, kemkey(~ra, pkA), kemkey(~re, pke)>))⊕qs(q))),
+              'B')
+     )
+     ]
+  */
+
+rule (modulo E) A_2:
+   [
+   A_St1( sid, A, B, kb, ske, cb, pke ), !Ltk( A, skA ),
+   In( <aenc(ra, pk(skA)), aenc(re, pk(ske)), kid, tau1, tau2> )
+   ]
+  -->
+   [
+   A_St2( sid, A, B, kb, cb, pke, aenc(ra, pk(skA)), aenc(re, pk(ske)),
+          kemK(ra, pk(skA)), kemK(re, pk(ske)), kid, tau1, tau2
+   ),
+   GetKeyWithIDReq( sid, A, B, kid )
+   ]
+
+  /*
+  rule (modulo AC) A_2:
+     [
+     A_St1( sid, A, B, kb, ske, cb, pke ), !Ltk( A, skA ),
+     In( <aenc(ra, pk(skA)), aenc(re, pk(ske)), kid, tau1, tau2> )
+     ]
+    -->
+     [
+     A_St2( sid, A, B, kb, cb, pke, aenc(ra, pk(skA)), aenc(re, pk(ske)),
+            kemkey(ra, pk(skA)), kemkey(re, pk(ske)), kid, tau1, tau2
+     ),
+     GetKeyWithIDReq( sid, A, B, kid )
+     ]
+  */
+
+rule (modulo E) A_3:
+   [
+   A_St2( sid, A, B, kb, cb, pke, ca, ce, ka, ke, kid, tau1, tau2 ),
+   GetKeyWithIDResp( sid, A, B, kid, q ), In( cfb )
+   ]
+  --[
+  Eq( tau1, tq(q, kdf(<kb, ka, ke>), tr(cb, pke, ca, ce, kid), A, B) ),
+  Eq( tau2, tp(q, kdf(<kb, ka, ke>), tr(cb, pke, ca, ce, kid), A, B) ),
+  Eq_KC( cfb, kcm(kcf((ps(kdf(<kb, ka, ke>))⊕qs(q))), 'B') ),
+  A_Run( sid, A, B, kid, (ps(kdf(<kb, ka, ke>))⊕qs(q)) ),
+  A_Accept( sid, A, B, kid, <cb, pke, ca, ce, kid, tau1, tau2>,
+            (ps(kdf(<kb, ka, ke>))⊕qs(q))
+  ),
+  SessKP( sid, kdf(<kb, ka, ke>) )
+  ]->
+   [
+   !SessKey( sid, (ps(kdf(<kb, ka, ke>))⊕qs(q)) ),
+   !KEMSecret( sid, kdf(<kb, ka, ke>) ),
+   Out( kcm(kcf((ps(kdf(<kb, ka, ke>))⊕qs(q))), 'A') )
+   ]
+
+  /*
+  rule (modulo AC) A_3:
+     [
+     A_St2( sid, A, B, kb, cb, pke, ca, ce, ka, ke, kid, tau1, tau2 ),
+     GetKeyWithIDResp( sid, A, B, kid, q ), In( cfb )
+     ]
+    --[
+    Eq( tau1, macq(qm(q), <<cb, pke, ca, ce, kid>, A, B>) ),
+    Eq( tau2,
+        macp(pm(kdf(<kb, ka, ke>)),
+             <<cb, pke, ca, ce, kid>, macq(qm(q), <<cb, pke, ca, ce, kid>, A, B>), A, 
+              B>)
+    ),
+    Eq_KC( cfb, kcm(kcf((ps(kdf(<kb, ka, ke>))⊕qs(q))), 'B') ),
+    A_Run( sid, A, B, kid, (ps(kdf(<kb, ka, ke>))⊕qs(q)) ),
+    A_Accept( sid, A, B, kid, <cb, pke, ca, ce, kid, tau1, tau2>,
+              (ps(kdf(<kb, ka, ke>))⊕qs(q))
+    ),
+    SessKP( sid, kdf(<kb, ka, ke>) )
+    ]->
+     [
+     !SessKey( sid, (ps(kdf(<kb, ka, ke>))⊕qs(q)) ),
+     !KEMSecret( sid, kdf(<kb, ka, ke>) ),
+     Out( kcm(kcf((ps(kdf(<kb, ka, ke>))⊕qs(q))), 'A') )
+     ]
+  */
+
+rule (modulo E) B_KC:
+   [ B_KC( sid, B, A, kid, tr, k ), In( cfa ) ]
+  --[ Eq_KC( cfa, kcm(kcf(k), 'A') ), B_Accept( sid, B, A, kid, tr, k ) ]->
+   [ !SessKey( sid, k ) ]
+
+  /* has exactly the trivial AC variant */
+
+lemma executable:
+  exists-trace
+  "∃ sa sb A B kid tr k #i #j.
+    ((((((((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+           (B_Accept( sb, B, A, kid, tr, k ) @ #j)) ∧
+          (¬(A = B))) ∧
+         (¬(∃ s #r. RevealKey( s ) @ #r))) ∧
+        (¬(∃ P #r. RevealLtk( P ) @ #r))) ∧
+       (¬(∃ s #r. RevealKEM( s ) @ #r))) ∧
+      (¬(∃ x y #o. OracleLeak( x, y ) @ #o))) ∧
+     (¬(∃ x y #o. OracleOverride( x, y ) @ #o))) ∧
+    (¬(∃ x y #o. OracleReuse( x, y ) @ #o))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid tr k #i #j.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j)
+ ∧
+  (¬(A = B)) ∧
+  (∀ s #r. (RevealKey( s ) @ #r) ⇒ ⊥) ∧
+  (∀ P #r. (RevealLtk( P ) @ #r) ⇒ ⊥) ∧
+  (∀ s #r. (RevealKEM( s ) @ #r) ⇒ ⊥) ∧
+  (∀ x y #o. (OracleLeak( x, y ) @ #o) ⇒ ⊥) ∧
+  (∀ x y #o. (OracleOverride( x, y ) @ #o) ⇒ ⊥) ∧
+  (∀ x y #o. (OracleReuse( x, y ) @ #o) ⇒ ⊥)"
+*/
+by sorry
+
+lemma P1_secrecy_alice:
+  all-traces
+  "∀ sa A B kid tr k #i #x.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sa ) @ #r) ∨
+      (∃ sb kp #a #r.
+        (B_Accept( sb, B, A, kid, tr, kp ) @ #a) ∧ (RevealKey( sb ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      (((∃ #r. RevealKEM( sa ) @ #r) ∨
+        (∃ sb kp #a #r.
+          (B_Accept( sb, B, A, kid, tr, kp ) @ #a) ∧ (RevealKEM( sb ) @ #r))) ∨
+       (∃ #r. RevealLtk( B ) @ #r))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  (∀ sb kp #a #r.
+    (B_Accept( sb, B, A, kid, tr, kp ) @ #a) ∧ (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    ((∀ #r. (RevealKEM( sa ) @ #r) ⇒ ⊥) ∧
+     (∀ sb kp #a #r.
+       (B_Accept( sb, B, A, kid, tr, kp ) @ #a) ∧ (RevealKEM( sb ) @ #r) ⇒ ⊥) ∧
+     (∀ #r. (RevealLtk( B ) @ #r) ⇒ ⊥))))"
+*/
+by sorry
+
+lemma P1_secrecy_bob:
+  all-traces
+  "∀ sb B A kid tr k #j #x.
+    ((B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sb ) @ #r) ∨
+      (∃ sa kp #a #r.
+        (A_Accept( sa, A, B, kid, tr, kp ) @ #a) ∧ (RevealKey( sa ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      (((∃ #r. RevealKEM( sb ) @ #r) ∨
+        (∃ sa kp #a #r.
+          (A_Accept( sa, A, B, kid, tr, kp ) @ #a) ∧ (RevealKEM( sa ) @ #r))) ∨
+       (∃ #r. RevealLtk( A ) @ #r))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j #x.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  (∀ sa kp #a #r.
+    (A_Accept( sa, A, B, kid, tr, kp ) @ #a) ∧ (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    ((∀ #r. (RevealKEM( sb ) @ #r) ⇒ ⊥) ∧
+     (∀ sa kp #a #r.
+       (A_Accept( sa, A, B, kid, tr, kp ) @ #a) ∧ (RevealKEM( sa ) @ #r) ⇒ ⊥) ∧
+     (∀ #r. (RevealLtk( A ) @ #r) ⇒ ⊥))))"
+*/
+by sorry
+
+lemma P2_agreement_alice:
+  all-traces
+  "∀ sa A B kid tr k #i.
+    (A_Accept( sa, A, B, kid, tr, k ) @ #i) ⇒
+    (((∃ sb #j. (B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (#j < #i)) ∧
+      (¬(∃ sa2 A2 B2 #i2.
+          (A_Accept( sa2, A2, B2, kid, tr, k ) @ #i2) ∧ (¬(#i2 = #i))))) ∨
+     ((∃ #r. (RevealLtk( B ) @ #r) ∧ (#r < #i)) ∧
+      ((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i)
+ ∧
+  (((∀ sb #j. (B_Accept( sb, B, A, kid, tr, k ) @ #j) ⇒ ¬(#j < #i)) ∨
+    (∃ sa2 A2 B2 #i2.
+      (A_Accept( sa2, A2, B2, kid, tr, k ) @ #i2) ∧ ¬(#i2 = #i)))) ∧
+  (((∀ #r. (RevealLtk( B ) @ #r) ⇒ ¬(#r < #i)) ∨
+    ((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥))))"
+*/
+by sorry
+
+lemma P2_agreement_bob:
+  all-traces
+  "∀ sb B A kid tr k #j.
+    (B_Accept( sb, B, A, kid, tr, k ) @ #j) ⇒
+    ((∃ sa #i. A_Accept( sa, A, B, kid, tr, k ) @ #i) ∨
+     (∃ #r. (RevealLtk( A ) @ #r) ∧ (#r < #j)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j)
+ ∧
+  (∀ sa #i. (A_Accept( sa, A, B, kid, tr, k ) @ #i) ⇒ ⊥) ∧
+  (∀ #r. (RevealLtk( A ) @ #r) ⇒ ¬(#r < #j))"
+*/
+by sorry
+
+lemma P3_forward_secrecy_alice:
+  all-traces
+  "∀ sa A B kid tr k #i #x.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sa ) @ #r) ∨
+      (∃ sb kp #a #r.
+        (B_Accept( sb, B, A, kid, tr, kp ) @ #a) ∧ (RevealKey( sb ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      (((∃ #r. RevealKEM( sa ) @ #r) ∨
+        (∃ sb kp #a #r.
+          (B_Accept( sb, B, A, kid, tr, kp ) @ #a) ∧ (RevealKEM( sb ) @ #r))) ∨
+       (∃ #r. (RevealLtk( B ) @ #r) ∧ (#r < #i)))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  (∀ sb kp #a #r.
+    (B_Accept( sb, B, A, kid, tr, kp ) @ #a) ∧ (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    ((∀ #r. (RevealKEM( sa ) @ #r) ⇒ ⊥) ∧
+     (∀ sb kp #a #r.
+       (B_Accept( sb, B, A, kid, tr, kp ) @ #a) ∧ (RevealKEM( sb ) @ #r) ⇒ ⊥) ∧
+     (∀ #r. (RevealLtk( B ) @ #r) ⇒ ¬(#r < #i)))))"
+*/
+by sorry
+
+lemma P3_forward_secrecy_bob:
+  all-traces
+  "∀ sb B A kid tr k #j #x.
+    ((B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sb ) @ #r) ∨
+      (∃ sa kp #a #r.
+        (A_Accept( sa, A, B, kid, tr, kp ) @ #a) ∧ (RevealKey( sa ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      (((∃ #r. RevealKEM( sb ) @ #r) ∨
+        (∃ sa kp #a #r.
+          (A_Accept( sa, A, B, kid, tr, kp ) @ #a) ∧ (RevealKEM( sa ) @ #r))) ∨
+       (∃ #r. (RevealLtk( A ) @ #r) ∧ (#r < #j)))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j #x.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  (∀ sa kp #a #r.
+    (A_Accept( sa, A, B, kid, tr, kp ) @ #a) ∧ (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    ((∀ #r. (RevealKEM( sb ) @ #r) ⇒ ⊥) ∧
+     (∀ sa kp #a #r.
+       (A_Accept( sa, A, B, kid, tr, kp ) @ #a) ∧ (RevealKEM( sa ) @ #r) ⇒ ⊥) ∧
+     (∀ #r. (RevealLtk( A ) @ #r) ⇒ ¬(#r < #j)))))"
+*/
+by sorry
+
+lemma P4_same_key_same_kid:
+  all-traces
+  "∀ sa sb A B A2 B2 kid kid2 tr tr2 k #i #j.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+     (B_Accept( sb, B2, A2, kid2, tr2, k ) @ #j)) ⇒
+    (kid = kid2)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa sb A B A2 B2 kid kid2 tr tr2 k #i #j.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B2, A2, kid2, tr2, k ) @ #j)
+ ∧
+  ¬(kid = kid2)"
+*/
+by sorry
+
+lemma P4_same_kid_same_key:
+  all-traces
+  "∀ sa sb A B kid tr tr2 k k2 #i #j.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+     (B_Accept( sb, B, A, kid, tr2, k2 ) @ #j)) ⇒
+    (k = k2)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa sb A B kid tr tr2 k k2 #i #j.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid, tr2, k2 ) @ #j)
+ ∧
+  ¬(k = k2)"
+*/
+by sorry
+
+lemma P5_dependent_key_alice:
+  all-traces
+  "∀ sa A B kid tr k #i #x.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)) ⇒
+    ((∃ #r. RevealKey( sa ) @ #r) ∨
+     (∃ sb kb #a #r.
+       (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  (∀ sb kb #a #r.
+    (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma P5_dependent_key_bob:
+  all-traces
+  "∀ sb B A kid tr k #j #x.
+    ((B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)) ⇒
+    ((∃ #r. RevealKey( sb ) @ #r) ∨
+     (∃ sa ka #a #r.
+       (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j #x.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  (∀ sa ka #a #r.
+    (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma split_key_partners_differ:
+  exists-trace
+  "∃ sa sb A B kid tr k k2 #i #j.
+    (((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+      (B_Accept( sb, B, A, kid, tr, k2 ) @ #j)) ∧
+     (¬(k = k2))) ∧
+    (¬(∃ s #r. RevealKey( s ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid tr k k2 #i #j.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid, tr, k2 ) @ #j)
+ ∧
+  (¬(k = k2)) ∧ (∀ s #r. (RevealKey( s ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma nonpartners_same_key:
+  exists-trace
+  "∃ sa sb A B kid tr tr2 k #i #j #r #x.
+    (((((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+        (B_Accept( sb, B, A, kid, tr2, k ) @ #j)) ∧
+       (¬(tr = tr2))) ∧
+      (RevealKey( sb ) @ #r)) ∧
+     (K( k ) @ #x)) ∧
+    (¬(∃ s #r2. (RevealKey( s ) @ #r2) ∧ (¬(s = sb))))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid tr tr2 k #i #j #r #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid, tr2, k ) @ #j) ∧
+  (RevealKey( sb ) @ #r) ∧
+  (K( k ) @ #x)
+ ∧
+  (¬(tr = tr2)) ∧ (∀ s #r2. (RevealKey( s ) @ #r2) ⇒ s = sb)"
+*/
+by sorry
+
+lemma split_partners_differ_pinned:
+  exists-trace
+  "∃ sa sb A B kid tr k k2 m s1 s2 #i #j #o1 #o2.
+    (((((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+        (B_Accept( sb, B, A, kid, tr, k2 ) @ #j)) ∧
+       (OracleOverride( kid, <m, s1> ) @ #o1)) ∧
+      (OracleOverride( kid, <m, s2> ) @ #o2)) ∧
+     (¬(s1 = s2))) ∧
+    (¬(∃ s3 #r. RevealKey( s3 ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid tr k k2 m s1 s2 #i #j #o1 #o2.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid, tr, k2 ) @ #j) ∧
+  (OracleOverride( kid, <m, s1> ) @ #o1) ∧
+  (OracleOverride( kid, <m, s2> ) @ #o2)
+ ∧
+  (¬(s1 = s2)) ∧ (∀ s3 #r. (RevealKey( s3 ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma rev_nonpartners_same_key_pinned:
+  exists-trace
+  "∃ sa sb A B kid tr tr2 k m1 m2 s #i #j #o1 #o2.
+    ((((((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+         (B_Accept( sb, B, A, kid, tr2, k ) @ #j)) ∧
+        (¬(tr = tr2))) ∧
+       (OracleOverride( kid, <m1, s> ) @ #o1)) ∧
+      (OracleOverride( kid, <m2, s> ) @ #o2)) ∧
+     (¬(m1 = m2))) ∧
+    (¬(∃ s3 #r. RevealKey( s3 ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid tr tr2 k m1 m2 s #i #j #o1 #o2.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid, tr2, k ) @ #j) ∧
+  (OracleOverride( kid, <m1, s> ) @ #o1) ∧
+  (OracleOverride( kid, <m2, s> ) @ #o2)
+ ∧
+  (¬(tr = tr2)) ∧ (¬(m1 = m2)) ∧ (∀ s3 #r. (RevealKey( s3 ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma P2r_agreement_alice:
+  all-traces
+  "∀ sa A B kid tr k #i.
+    (A_Accept( sa, A, B, kid, tr, k ) @ #i) ⇒
+    (((∃ sb #j. (B_Run( sb, B, A, kid, k ) @ #j) ∧ (#j < #i)) ∧
+      (¬(∃ sa2 tr2 #i2.
+          (A_Accept( sa2, A, B, kid, tr2, k ) @ #i2) ∧ (¬(#i2 = #i))))) ∨
+     ((∃ #r. (RevealLtk( B ) @ #r) ∧ (#r < #i)) ∧
+      ((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i)
+ ∧
+  (((∀ sb #j. (B_Run( sb, B, A, kid, k ) @ #j) ⇒ ¬(#j < #i)) ∨
+    (∃ sa2 tr2 #i2.
+      (A_Accept( sa2, A, B, kid, tr2, k ) @ #i2) ∧ ¬(#i2 = #i)))) ∧
+  (((∀ #r. (RevealLtk( B ) @ #r) ⇒ ¬(#r < #i)) ∨
+    ((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥))))"
+*/
+by sorry
+
+lemma P2r_agreement_bob:
+  all-traces
+  "∀ sb B A kid tr k #j.
+    (B_Accept( sb, B, A, kid, tr, k ) @ #j) ⇒
+    (((∃ sa #i. (A_Run( sa, A, B, kid, k ) @ #i) ∧ (#i < #j)) ∧
+      (¬(∃ sb2 tr2 #j2.
+          (B_Accept( sb2, B, A, kid, tr2, k ) @ #j2) ∧ (¬(#j2 = #j))))) ∨
+     (∃ #r. (RevealLtk( A ) @ #r) ∧ (#r < #j)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j)
+ ∧
+  (((∀ sa #i. (A_Run( sa, A, B, kid, k ) @ #i) ⇒ ¬(#i < #j)) ∨
+    (∃ sb2 tr2 #j2.
+      (B_Accept( sb2, B, A, kid, tr2, k ) @ #j2) ∧ ¬(#j2 = #j)))) ∧
+  (∀ #r. (RevealLtk( A ) @ #r) ⇒ ¬(#r < #j))"
+*/
+simplify
+solve( (∀ sa #i. (A_Run( sa, A, B, kid, k ) @ #i) ⇒ ¬(#i < #j))  ∥
+       (∃ sb2 tr2 #j2.
+         (B_Accept( sb2, B, A, kid, tr2, k ) @ #j2) ∧ ¬(#j2 = #j)) )
+  case case_1
+  solve( B_KC( sb, B, A, kid, tr, k ) ▶₀ #j )
+    case B_2
+    solve( !KU( kcm(kcf((
+                         ps(kdf(<kemkey(rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pke)>))⊕
+                         qs(~q))),
+                    'A')
+           ) @ #vk )
+      case A_3
+      by contradiction /* from formulas */
+    next
+      case c_kcm
+      solve( !KU( kcf((
+                       ps(kdf(<kemkey(rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pke)>))⊕
+                       qs(~q)))
+             ) @ #vk.4 )
+        case c_kcf
+        solve( !KU( aenc(rb, pk(~sk)) ) @ #vk.3 )
+          case A_1
+          solve( !KU( (
+                       ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pke)
+                              >))⊕
+                       qs(~q))
+                 ) @ #vk.6 )
+            case c_xor
+            solve( !KU( qs(~q) ) @ #vk.7 )
+              case Reveal_Key_case_1
+              solve( !KU( ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                  kemkey(~re, pke)>))
+                     ) @ #vk.8 )
+                case Reveal_Key_case_1
+                solve( !KU( kcm(kcf((
+                                     ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.1, pk(~sk.1)), 
+                                             kemkey(re.1, pk(~ske.1))>))⊕
+                                     qs(~q))),
+                                'B')
+                       ) @ #vk.9 )
+                  case B_2
+                  by contradiction /* cyclic */
+                next
+                  case c_kcm
+                  solve( !KU( kcf((
+                                   ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.1, pk(~sk.1)), 
+                                           kemkey(re.1, pk(~ske.1))>))⊕
+                                   qs(~q)))
+                         ) @ #vk.34 )
+                    case c_kcf
+                    by contradiction /* cyclic */
+                  qed
+                qed
+              next
+                case Reveal_Key_case_2
+                by contradiction /* cyclic */
+              next
+                case c_ps
+                solve( !KU( kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                 kemkey(~re, pke)>)
+                       ) @ #vk.20 )
+                  case c_kdf
+                  solve( !KU( kemkey(~rb, pk(~sk)) ) @ #vk.22 )
+                    case c_kemkey
+                    solve( !KU( ~rb ) @ #vk.26 )
+                      case A_1
+                      solve( !KU( ~sk ) @ #vk.28 )
+                        case Reveal_Ltk
+                        solve( !KU( kemkey(~ra, pk(~sk.1)) ) @ #vk.26 )
+                          case c_kemkey
+                          solve( !KU( ~ra ) @ #vk.29 )
+                            case B_2
+                            solve( !KU( ~sk.1 ) @ #vk.31 )
+                              case Reveal_Ltk
+                              by contradiction /* from formulas */
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            next
+              case Reveal_Key_case_2
+              by contradiction /* cyclic */
+            next
+              case c_qs
+              by solve( !KU( ~q ) @ #vk.9 )
+            qed
+          next
+            case coerce
+            solve( !KD( (
+                         ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pke)
+                                >))⊕
+                         qs(~q))
+                   ) ▶₀ #vk.3 )
+              case A_1
+              solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+                case d_0_fst
+                solve( (#vr.8, 0) ~~> (#vk.3, 0) )
+                  case d_0_adec
+                  by contradiction /* impossible chain */
+                qed
+              next
+                case d_0_snd
+                by contradiction /* impossible chain */
+              qed
+            next
+              case A_3
+              by solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+            next
+              case B_2_case_1
+              solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+                case d_0_fst
+                solve( (#vr.8, 0) ~~> (#vk.3, 0) )
+                  case d_0_adec
+                  by contradiction /* impossible chain */
+                qed
+              next
+                case d_0_snd
+                solve( (#vr.8, 0) ~~> (#vk.3, 0) )
+                  case d_0_fst
+                  solve( (#vr.9, 0) ~~> (#vk.3, 0) )
+                    case d_0_adec
+                    by contradiction /* impossible chain */
+                  qed
+                next
+                  case d_0_snd
+                  solve( (#vr.9, 0) ~~> (#vk.3, 0) )
+                    case d_0_fst
+                    solve( B_St1( sid.2, B.1, A.1, kb, cb, pke.1, pkA ) ▶₀ #vr.7 )
+                      case B_1
+                      solve( GetKeyResp( ~sid.2, $B.1, $A.1, kid.1, q.1 ) ▶₁ #vr.7 )
+                        case KME_GetKey
+                        by contradiction /* impossible chain */
+                      qed
+                    qed
+                  next
+                    case d_0_snd
+                    solve( (#vr.10, 0) ~~> (#vk.3, 0) )
+                      case d_0_fst
+                      by solve( (#vr.11, 0) ~~> (#vk.3, 0) )
+                    next
+                      case d_0_snd
+                      by solve( (#vr.11, 0) ~~> (#vk.3, 0) )
+                    qed
+                  qed
+                qed
+              qed
+            next
+              case B_2_case_2
+              by solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+            next
+              case KME_GetKey
+              by contradiction /* impossible chain */
+            next
+              case Register
+              by contradiction /* impossible chain */
+            next
+              case Reveal_Key
+              solve( !SessKey( sid.2, t ) ▶₀ #vr.7 )
+                case A_3
+                solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+                  case Xor
+                  by contradiction /* from formulas */
+                next
+                  case d_xor_case_1
+                  solve( (#vr.16, 0) ~~> (#vk.3, 0) )
+                    case Xor
+                    solve( !KU( kcm(kcf((
+                                         ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                                 kemkey(~re, pk(~ske))>))⊕
+                                         qs(~q.1))),
+                                    'B')
+                           ) @ #vk.7 )
+                      case c_kcm
+                      solve( !KU( kcf((
+                                       ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                               kemkey(~re, pk(~ske))>))⊕
+                                       qs(~q.1)))
+                             ) @ #vk.21 )
+                        case c_kcf
+                        by contradiction /* cyclic */
+                      qed
+                    qed
+                  qed
+                next
+                  case d_xor_case_2
+                  solve( (#vr.16, 0) ~~> (#vk.3, 0) )
+                    case Xor
+                    solve( !KU( kcm(kcf((
+                                         ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.1, pk(~sk.1)), 
+                                                 kemkey(re.1, pk(~ske.1))>))⊕
+                                         qs(~q))),
+                                    'B')
+                           ) @ #vk.7 )
+                      case c_kcm
+                      solve( !KU( kcf((
+                                       ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.1, pk(~sk.1)), 
+                                               kemkey(re.1, pk(~ske.1))>))⊕
+                                       qs(~q)))
+                             ) @ #vk.18 )
+                        case c_kcf
+                        by contradiction /* cyclic */
+                      qed
+                    qed
+                  qed
+                next
+                  case d_xor_case_3
+                  by solve( (#vr.16, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_4
+                  by contradiction /* impossible chain */
+                qed
+              next
+                case B_KC
+                solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+                  case Xor
+                  by contradiction /* cyclic */
+                next
+                  case d_xor_case_1
+                  by solve( (#vr.14, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_2
+                  by solve( (#vr.14, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_3
+                  by solve( (#vr.14, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_4
+                  by contradiction /* impossible chain */
+                qed
+              qed
+            next
+              case Reveal_Ltk
+              solve( !Ltk( P, t ) ▶₀ #vr.7 )
+                case Register
+                by contradiction /* impossible chain */
+              qed
+            qed
+          qed
+        next
+          case B_2_case_1
+          solve( !KU( (
+                       ps(kdf(<kemkey(~ra, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re, pke)
+                              >))⊕
+                       qs(~q))
+                 ) @ #vk.6 )
+            case c_xor
+            solve( !KU( aenc(rb, pk(~sk.2)) ) @ #vk.8 )
+              case A_1
+              solve( !KU( qs(~q) ) @ #vk.10 )
+                case Reveal_Key_case_1
+                solve( !KU( ps(kdf(<kemkey(~ra, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), 
+                                    kemkey(~re, pke)>))
+                       ) @ #vk.11 )
+                  case Reveal_Key
+                  by contradiction /* cyclic */
+                next
+                  case c_ps
+                  solve( !KU( kdf(<kemkey(~ra, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), 
+                                   kemkey(~re, pke)>)
+                         ) @ #vk.23 )
+                    case c_kdf
+                    solve( !KU( kemkey(~ra, pk(~sk)) ) @ #vk.25 )
+                      case c_kemkey
+                      solve( !KU( ~ra ) @ #vk.29 )
+                        case B_2
+                        solve( !KU( ~sk ) @ #vk.31 )
+                          case Reveal_Ltk
+                          solve( !KU( kemkey(~ra.1, pk(~sk.1)) ) @ #vk.29 )
+                            case c_kemkey
+                            solve( !KU( ~ra.1 ) @ #vk.32 )
+                              case B_2
+                              solve( !KU( ~sk.1 ) @ #vk.34 )
+                                case Reveal_Ltk
+                                by contradiction /* from formulas */
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case Reveal_Key_case_2
+                by contradiction /* cyclic */
+              next
+                case c_qs
+                by solve( !KU( ~q ) @ #vk.12 )
+              qed
+            next
+              case B_2_case_1
+              solve( !KU( qs(~q) ) @ #vk.10 )
+                case Reveal_Key_case_1
+                solve( !KU( ps(kdf(<kemkey(~ra, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), 
+                                    kemkey(~re, pke)>))
+                       ) @ #vk.11 )
+                  case Reveal_Key
+                  by contradiction /* cyclic */
+                next
+                  case c_ps
+                  solve( !KU( kdf(<kemkey(~ra, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), 
+                                   kemkey(~re, pke)>)
+                         ) @ #vk.26 )
+                    case c_kdf
+                    solve( !KU( kemkey(~ra, pk(~sk)) ) @ #vk.28 )
+                      case c_kemkey
+                      solve( !KU( ~ra ) @ #vk.32 )
+                        case B_2
+                        solve( !KU( ~sk ) @ #vk.34 )
+                          case Reveal_Ltk
+                          solve( !KU( kemkey(~ra.1, pk(~sk.1)) ) @ #vk.32 )
+                            case c_kemkey
+                            solve( !KU( ~ra.1 ) @ #vk.35 )
+                              case B_2
+                              solve( !KU( ~sk.1 ) @ #vk.37 )
+                                case Reveal_Ltk
+                                by contradiction /* from formulas */
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case Reveal_Key_case_2
+                by contradiction /* cyclic */
+              next
+                case c_qs
+                by solve( !KU( ~q ) @ #vk.15 )
+              qed
+            next
+              case B_2_case_2
+              solve( !KU( qs(~q) ) @ #vk.10 )
+                case Reveal_Key_case_1
+                solve( !KU( ps(kdf(<kemkey(~ra, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), 
+                                    kemkey(~re, pke)>))
+                       ) @ #vk.11 )
+                  case Reveal_Key
+                  by contradiction /* cyclic */
+                next
+                  case c_ps
+                  solve( !KU( kdf(<kemkey(~ra, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), 
+                                   kemkey(~re, pke)>)
+                         ) @ #vk.26 )
+                    case c_kdf
+                    solve( !KU( kemkey(~ra, pk(~sk)) ) @ #vk.28 )
+                      case c_kemkey
+                      solve( !KU( ~ra ) @ #vk.32 )
+                        case B_2
+                        solve( !KU( ~sk ) @ #vk.34 )
+                          case Reveal_Ltk
+                          solve( !KU( kemkey(~ra.1, pk(~sk.1)) ) @ #vk.32 )
+                            case c_kemkey
+                            solve( !KU( ~ra.1 ) @ #vk.35 )
+                              case B_2
+                              solve( !KU( ~sk.1 ) @ #vk.37 )
+                                case Reveal_Ltk
+                                by contradiction /* from formulas */
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case Reveal_Key_case_2
+                by contradiction /* cyclic */
+              next
+                case c_qs
+                by solve( !KU( ~q ) @ #vk.15 )
+              qed
+            next
+              case c_aenc
+              solve( !KU( qs(~q) ) @ #vk.10 )
+                case Reveal_Key_case_1
+                solve( !KU( ps(kdf(<kemkey(~ra, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), 
+                                    kemkey(~re, pke)>))
+                       ) @ #vk.11 )
+                  case Reveal_Key
+                  by contradiction /* cyclic */
+                next
+                  case c_ps
+                  solve( !KU( kdf(<kemkey(~ra, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), 
+                                   kemkey(~re, pke)>)
+                         ) @ #vk.25 )
+                    case c_kdf
+                    solve( !KU( kemkey(~ra, pk(~sk)) ) @ #vk.27 )
+                      case c_kemkey
+                      solve( !KU( ~ra ) @ #vk.31 )
+                        case B_2
+                        solve( !KU( ~sk ) @ #vk.33 )
+                          case Reveal_Ltk
+                          solve( !KU( kemkey(~ra.1, pk(~sk.1)) ) @ #vk.31 )
+                            case c_kemkey
+                            solve( !KU( ~ra.1 ) @ #vk.34 )
+                              case B_2
+                              solve( !KU( ~sk.1 ) @ #vk.36 )
+                                case Reveal_Ltk
+                                by contradiction /* from formulas */
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case Reveal_Key_case_2
+                by contradiction /* cyclic */
+              next
+                case c_qs
+                by solve( !KU( ~q ) @ #vk.14 )
+              qed
+            qed
+          next
+            case coerce
+            solve( !KD( (
+                         ps(kdf(<kemkey(~ra, pk(~sk)), kemkey(~ra.1, pk(~sk.1)), kemkey(~re, pke)
+                                >))⊕
+                         qs(~q))
+                   ) ▶₀ #vk.3 )
+              case A_1
+              solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+                case d_0_fst
+                solve( (#vr.11, 0) ~~> (#vk.3, 0) )
+                  case d_0_adec
+                  by contradiction /* impossible chain */
+                qed
+              next
+                case d_0_snd
+                by contradiction /* impossible chain */
+              qed
+            next
+              case A_3
+              by solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+            next
+              case B_2_case_1
+              solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+                case d_0_fst
+                solve( (#vr.11, 0) ~~> (#vk.3, 0) )
+                  case d_0_adec
+                  by contradiction /* impossible chain */
+                qed
+              next
+                case d_0_snd
+                solve( (#vr.11, 0) ~~> (#vk.3, 0) )
+                  case d_0_fst
+                  solve( (#vr.12, 0) ~~> (#vk.3, 0) )
+                    case d_0_adec
+                    by contradiction /* impossible chain */
+                  qed
+                next
+                  case d_0_snd
+                  solve( (#vr.12, 0) ~~> (#vk.3, 0) )
+                    case d_0_fst
+                    solve( B_St1( sid.2, B.2, A.1, kb, cb, pke.2, pkA ) ▶₀ #vr.10 )
+                      case B_1
+                      solve( GetKeyResp( ~sid.2, $B.2, $A.1, kid.2, q.2 ) ▶₁ #vr.10 )
+                        case KME_GetKey
+                        by contradiction /* impossible chain */
+                      qed
+                    qed
+                  next
+                    case d_0_snd
+                    solve( (#vr.13, 0) ~~> (#vk.3, 0) )
+                      case d_0_fst
+                      by solve( (#vr.14, 0) ~~> (#vk.3, 0) )
+                    next
+                      case d_0_snd
+                      by solve( (#vr.14, 0) ~~> (#vk.3, 0) )
+                    qed
+                  qed
+                qed
+              qed
+            next
+              case B_2_case_2
+              by solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+            next
+              case KME_GetKey
+              by contradiction /* impossible chain */
+            next
+              case Register
+              by contradiction /* impossible chain */
+            next
+              case Reveal_Key
+              solve( !SessKey( sid.2, t ) ▶₀ #vr.10 )
+                case A_3
+                solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+                  case d_xor_case_1
+                  by solve( (#vr.19, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_2
+                  solve( (#vr.19, 0) ~~> (#vk.3, 0) )
+                    case Xor
+                    solve( !KU( aenc(rb, pk(~sk.2)) ) @ #vk.8 )
+                      case A_1
+                      solve( !KU( kcm(kcf((
+                                           ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.2, pk(~sk.1)), 
+                                                   kemkey(re.2, pk(~ske))>))⊕
+                                           qs(~q))),
+                                      'B')
+                             ) @ #vk.10 )
+                        case c_kcm
+                        solve( !KU( kcf((
+                                         ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.2, pk(~sk.1)), 
+                                                 kemkey(re.2, pk(~ske))>))⊕
+                                         qs(~q)))
+                               ) @ #vk.21 )
+                          case c_kcf
+                          by contradiction /* cyclic */
+                        qed
+                      qed
+                    next
+                      case B_2_case_1
+                      solve( !KU( kcm(kcf((
+                                           ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(ra.3, pk(~sk.1)), 
+                                                   kemkey(re.2, pk(~ske))>))⊕
+                                           qs(~q))),
+                                      'B')
+                             ) @ #vk.10 )
+                        case c_kcm
+                        solve( !KU( kcf((
+                                         ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(ra.3, pk(~sk.1)), 
+                                                 kemkey(re.2, pk(~ske))>))⊕
+                                         qs(~q)))
+                               ) @ #vk.24 )
+                          case c_kcf
+                          by contradiction /* cyclic */
+                        qed
+                      qed
+                    next
+                      case B_2_case_2
+                      solve( !KU( kcm(kcf((
+                                           ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(ra.2, pk(~sk.1)), 
+                                                   kemkey(re.3, pk(~ske))>))⊕
+                                           qs(~q))),
+                                      'B')
+                             ) @ #vk.10 )
+                        case c_kcm
+                        solve( !KU( kcf((
+                                         ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(ra.2, pk(~sk.1)), 
+                                                 kemkey(re.3, pk(~ske))>))⊕
+                                         qs(~q)))
+                               ) @ #vk.24 )
+                          case c_kcf
+                          by contradiction /* cyclic */
+                        qed
+                      qed
+                    next
+                      case c_aenc
+                      solve( !KU( kcm(kcf((
+                                           ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.2, pk(~sk.1)), 
+                                                   kemkey(re.2, pk(~ske))>))⊕
+                                           qs(~q))),
+                                      'B')
+                             ) @ #vk.10 )
+                        case c_kcm
+                        solve( !KU( kcf((
+                                         ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.2, pk(~sk.1)), 
+                                                 kemkey(re.2, pk(~ske))>))⊕
+                                         qs(~q)))
+                               ) @ #vk.23 )
+                          case c_kcf
+                          by contradiction /* cyclic */
+                        qed
+                      qed
+                    qed
+                  qed
+                next
+                  case d_xor_case_3
+                  by solve( (#vr.19, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_4
+                  by contradiction /* impossible chain */
+                qed
+              next
+                case B_KC
+                solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+                  case Xor
+                  by contradiction /* cyclic */
+                next
+                  case d_xor_case_1
+                  by solve( (#vr.17, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_2
+                  by solve( (#vr.17, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_3
+                  by solve( (#vr.17, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_4
+                  by contradiction /* impossible chain */
+                qed
+              qed
+            next
+              case Reveal_Ltk
+              solve( !Ltk( P, t ) ▶₀ #vr.10 )
+                case Register
+                by contradiction /* impossible chain */
+              qed
+            qed
+          qed
+        next
+          case B_2_case_2
+          solve( !KU( (
+                       ps(kdf(<kemkey(~re, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re.1, pke)
+                              >))⊕
+                       qs(~q))
+                 ) @ #vk.6 )
+            case c_xor
+            solve( !KU( aenc(rb, pk(~sk.3)) ) @ #vk.8 )
+              case A_1
+              solve( !KU( qs(~q) ) @ #vk.10 )
+                case Reveal_Key_case_1
+                solve( !KU( ps(kdf(<kemkey(~re, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                    kemkey(~re.1, pke)>))
+                       ) @ #vk.11 )
+                  case Reveal_Key
+                  by contradiction /* cyclic */
+                next
+                  case c_ps
+                  solve( !KU( kdf(<kemkey(~re, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                   kemkey(~re.1, pke)>)
+                         ) @ #vk.23 )
+                    case c_kdf
+                    solve( !KU( kemkey(~re, pk(~sk)) ) @ #vk.25 )
+                      case c_kemkey
+                      solve( !KU( ~re ) @ #vk.29 )
+                        case B_2
+                        solve( !KU( ~sk ) @ #vk.30 )
+                          case Reveal_Ltk
+                          solve( !KU( kemkey(~ra, pk(~sk.1)) ) @ #vk.29 )
+                            case c_kemkey
+                            solve( !KU( ~ra ) @ #vk.31 )
+                              case B_2
+                              solve( !KU( ~sk.1 ) @ #vk.33 )
+                                case Reveal_Ltk
+                                by contradiction /* from formulas */
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case Reveal_Key_case_2
+                by contradiction /* cyclic */
+              next
+                case c_qs
+                by solve( !KU( ~q ) @ #vk.12 )
+              qed
+            next
+              case B_2_case_1
+              solve( !KU( qs(~q) ) @ #vk.10 )
+                case Reveal_Key_case_1
+                solve( !KU( ps(kdf(<kemkey(~re, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                    kemkey(~re.1, pke)>))
+                       ) @ #vk.11 )
+                  case Reveal_Key
+                  by contradiction /* cyclic */
+                next
+                  case c_ps
+                  solve( !KU( kdf(<kemkey(~re, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                   kemkey(~re.1, pke)>)
+                         ) @ #vk.26 )
+                    case c_kdf
+                    solve( !KU( kemkey(~re, pk(~sk)) ) @ #vk.28 )
+                      case c_kemkey
+                      solve( !KU( ~re ) @ #vk.32 )
+                        case B_2
+                        solve( !KU( ~sk ) @ #vk.33 )
+                          case Reveal_Ltk
+                          solve( !KU( kemkey(~ra, pk(~sk.1)) ) @ #vk.32 )
+                            case c_kemkey
+                            solve( !KU( ~ra ) @ #vk.34 )
+                              case B_2
+                              solve( !KU( ~sk.1 ) @ #vk.36 )
+                                case Reveal_Ltk
+                                by contradiction /* from formulas */
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case Reveal_Key_case_2
+                by contradiction /* cyclic */
+              next
+                case c_qs
+                by solve( !KU( ~q ) @ #vk.15 )
+              qed
+            next
+              case B_2_case_2
+              solve( !KU( qs(~q) ) @ #vk.10 )
+                case Reveal_Key_case_1
+                solve( !KU( ps(kdf(<kemkey(~re, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                    kemkey(~re.1, pke)>))
+                       ) @ #vk.11 )
+                  case Reveal_Key
+                  by contradiction /* cyclic */
+                next
+                  case c_ps
+                  solve( !KU( kdf(<kemkey(~re, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                   kemkey(~re.1, pke)>)
+                         ) @ #vk.26 )
+                    case c_kdf
+                    solve( !KU( kemkey(~re, pk(~sk)) ) @ #vk.28 )
+                      case c_kemkey
+                      solve( !KU( ~re ) @ #vk.32 )
+                        case B_2
+                        solve( !KU( ~sk ) @ #vk.33 )
+                          case Reveal_Ltk
+                          solve( !KU( kemkey(~ra, pk(~sk.1)) ) @ #vk.32 )
+                            case c_kemkey
+                            solve( !KU( ~ra ) @ #vk.34 )
+                              case B_2
+                              solve( !KU( ~sk.1 ) @ #vk.36 )
+                                case Reveal_Ltk
+                                by contradiction /* from formulas */
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case Reveal_Key_case_2
+                by contradiction /* cyclic */
+              next
+                case c_qs
+                by solve( !KU( ~q ) @ #vk.15 )
+              qed
+            next
+              case c_aenc
+              solve( !KU( qs(~q) ) @ #vk.10 )
+                case Reveal_Key_case_1
+                solve( !KU( ps(kdf(<kemkey(~re, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                    kemkey(~re.1, pke)>))
+                       ) @ #vk.11 )
+                  case Reveal_Key
+                  by contradiction /* cyclic */
+                next
+                  case c_ps
+                  solve( !KU( kdf(<kemkey(~re, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                   kemkey(~re.1, pke)>)
+                         ) @ #vk.25 )
+                    case c_kdf
+                    solve( !KU( kemkey(~re, pk(~sk)) ) @ #vk.27 )
+                      case c_kemkey
+                      solve( !KU( ~re ) @ #vk.31 )
+                        case B_2
+                        solve( !KU( ~sk ) @ #vk.32 )
+                          case Reveal_Ltk
+                          solve( !KU( kemkey(~ra, pk(~sk.1)) ) @ #vk.31 )
+                            case c_kemkey
+                            solve( !KU( ~ra ) @ #vk.33 )
+                              case B_2
+                              solve( !KU( ~sk.1 ) @ #vk.35 )
+                                case Reveal_Ltk
+                                by contradiction /* from formulas */
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case Reveal_Key_case_2
+                by contradiction /* cyclic */
+              next
+                case c_qs
+                by solve( !KU( ~q ) @ #vk.14 )
+              qed
+            qed
+          next
+            case coerce
+            solve( !KD( (
+                         ps(kdf(<kemkey(~re, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re.1, pke)
+                                >))⊕
+                         qs(~q))
+                   ) ▶₀ #vk.3 )
+              case A_1
+              solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+                case d_0_fst
+                solve( (#vr.13, 0) ~~> (#vk.3, 0) )
+                  case d_0_adec
+                  by contradiction /* impossible chain */
+                qed
+              next
+                case d_0_snd
+                by contradiction /* impossible chain */
+              qed
+            next
+              case A_3
+              by solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+            next
+              case B_2_case_1
+              solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+                case d_0_fst
+                solve( (#vr.13, 0) ~~> (#vk.3, 0) )
+                  case d_0_adec
+                  by contradiction /* impossible chain */
+                qed
+              next
+                case d_0_snd
+                solve( (#vr.13, 0) ~~> (#vk.3, 0) )
+                  case d_0_fst
+                  solve( (#vr.14, 0) ~~> (#vk.3, 0) )
+                    case d_0_adec
+                    by contradiction /* impossible chain */
+                  qed
+                next
+                  case d_0_snd
+                  solve( (#vr.14, 0) ~~> (#vk.3, 0) )
+                    case d_0_fst
+                    solve( B_St1( sid.2, B.2, A.2, kb, cb, pke.1, pkA ) ▶₀ #vr.12 )
+                      case B_1
+                      solve( GetKeyResp( ~sid.2, $B.2, $A.2, kid.2, q.2 ) ▶₁ #vr.12 )
+                        case KME_GetKey
+                        by contradiction /* impossible chain */
+                      qed
+                    qed
+                  next
+                    case d_0_snd
+                    solve( (#vr.15, 0) ~~> (#vk.3, 0) )
+                      case d_0_fst
+                      by solve( (#vr.16, 0) ~~> (#vk.3, 0) )
+                    next
+                      case d_0_snd
+                      by solve( (#vr.16, 0) ~~> (#vk.3, 0) )
+                    qed
+                  qed
+                qed
+              qed
+            next
+              case B_2_case_2
+              by solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+            next
+              case KME_GetKey
+              by contradiction /* impossible chain */
+            next
+              case Register
+              by contradiction /* impossible chain */
+            next
+              case Reveal_Key
+              solve( !SessKey( sid.2, t ) ▶₀ #vr.12 )
+                case A_3
+                solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+                  case d_xor_case_1
+                  by solve( (#vr.21, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_2
+                  solve( (#vr.21, 0) ~~> (#vk.3, 0) )
+                    case Xor
+                    solve( !KU( aenc(rb, pk(~sk.3)) ) @ #vk.8 )
+                      case A_1
+                      solve( !KU( kcm(kcf((
+                                           ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.2, pk(~sk.1)), 
+                                                   kemkey(re.2, pk(~ske))>))⊕
+                                           qs(~q))),
+                                      'B')
+                             ) @ #vk.10 )
+                        case c_kcm
+                        solve( !KU( kcf((
+                                         ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.2, pk(~sk.1)), 
+                                                 kemkey(re.2, pk(~ske))>))⊕
+                                         qs(~q)))
+                               ) @ #vk.21 )
+                          case c_kcf
+                          by contradiction /* cyclic */
+                        qed
+                      qed
+                    next
+                      case B_2_case_1
+                      solve( !KU( kcm(kcf((
+                                           ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(ra.3, pk(~sk.1)), 
+                                                   kemkey(re.2, pk(~ske))>))⊕
+                                           qs(~q))),
+                                      'B')
+                             ) @ #vk.10 )
+                        case c_kcm
+                        solve( !KU( kcf((
+                                         ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(ra.3, pk(~sk.1)), 
+                                                 kemkey(re.2, pk(~ske))>))⊕
+                                         qs(~q)))
+                               ) @ #vk.24 )
+                          case c_kcf
+                          by contradiction /* cyclic */
+                        qed
+                      qed
+                    next
+                      case B_2_case_2
+                      solve( !KU( kcm(kcf((
+                                           ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(ra.2, pk(~sk.1)), 
+                                                   kemkey(re.3, pk(~ske))>))⊕
+                                           qs(~q))),
+                                      'B')
+                             ) @ #vk.10 )
+                        case c_kcm
+                        solve( !KU( kcf((
+                                         ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(ra.2, pk(~sk.1)), 
+                                                 kemkey(re.3, pk(~ske))>))⊕
+                                         qs(~q)))
+                               ) @ #vk.24 )
+                          case c_kcf
+                          by contradiction /* cyclic */
+                        qed
+                      qed
+                    next
+                      case c_aenc
+                      solve( !KU( kcm(kcf((
+                                           ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.2, pk(~sk.1)), 
+                                                   kemkey(re.2, pk(~ske))>))⊕
+                                           qs(~q))),
+                                      'B')
+                             ) @ #vk.10 )
+                        case c_kcm
+                        solve( !KU( kcf((
+                                         ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.2, pk(~sk.1)), 
+                                                 kemkey(re.2, pk(~ske))>))⊕
+                                         qs(~q)))
+                               ) @ #vk.23 )
+                          case c_kcf
+                          by contradiction /* cyclic */
+                        qed
+                      qed
+                    qed
+                  qed
+                next
+                  case d_xor_case_3
+                  by solve( (#vr.21, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_4
+                  by contradiction /* impossible chain */
+                qed
+              next
+                case B_KC
+                solve( (#vl.1, 0) ~~> (#vk.3, 0) )
+                  case Xor
+                  by contradiction /* cyclic */
+                next
+                  case d_xor_case_1
+                  by solve( (#vr.19, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_2
+                  by solve( (#vr.19, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_3
+                  by solve( (#vr.19, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_4
+                  by contradiction /* impossible chain */
+                qed
+              qed
+            next
+              case Reveal_Ltk
+              solve( !Ltk( P, t ) ▶₀ #vr.12 )
+                case Register
+                by contradiction /* impossible chain */
+              qed
+            qed
+          qed
+        next
+          case c_aenc
+          solve( !KU( (
+                       ps(kdf(<kemkey(rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pke)>))⊕
+                       qs(~q))
+                 ) @ #vk.6 )
+            case c_xor
+            solve( !KU( qs(~q) ) @ #vk.9 )
+              case Reveal_Key_case_1
+              solve( !KU( ps(kdf(<kemkey(rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                  kemkey(~re, pke)>))
+                     ) @ #vk.10 )
+                case Reveal_Key_case_1
+                solve( !KU( ~rb ) @ #vk.9 )
+                  case A_1
+                  solve( !KU( ~sk ) @ #vk.36 )
+                    case Reveal_Ltk
+                    solve( !KU( kcm(kcf((
+                                         ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.1, pk(~sk.1)), 
+                                                 kemkey(re.1, pk(~ske.1))>))⊕
+                                         qs(~q))),
+                                    'B')
+                           ) @ #vk.12 )
+                      case B_2
+                      by contradiction /* cyclic */
+                    next
+                      case c_kcm
+                      solve( !KU( kcf((
+                                       ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.1, pk(~sk.1)), 
+                                               kemkey(re.1, pk(~ske.1))>))⊕
+                                       qs(~q)))
+                             ) @ #vk.37 )
+                        case c_kcf
+                        by contradiction /* cyclic */
+                      qed
+                    qed
+                  qed
+                qed
+              next
+                case Reveal_Key_case_2
+                by contradiction /* cyclic */
+              next
+                case c_ps
+                solve( !KU( kdf(<kemkey(rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                 kemkey(~re, pke)>)
+                       ) @ #vk.22 )
+                  case c_kdf
+                  solve( !KU( kemkey(rb, pk(~sk)) ) @ #vk.24 )
+                    case c_kemkey
+                    solve( !KU( kemkey(~ra, pk(~sk.1)) ) @ #vk.26 )
+                      case c_kemkey
+                      solve( !KU( ~ra ) @ #vk.28 )
+                        case B_2
+                        solve( !KU( ~sk.1 ) @ #vk.30 )
+                          case Reveal_Ltk
+                          by contradiction /* from formulas */
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            next
+              case Reveal_Key_case_2
+              by contradiction /* cyclic */
+            next
+              case c_qs
+              by solve( !KU( ~q ) @ #vk.11 )
+            qed
+          next
+            case coerce
+            solve( !KD( (
+                         ps(kdf(<kemkey(rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pke)>))⊕
+                         qs(~q))
+                   ) ▶₀ #vk.3 )
+              case A_1
+              solve( (#vl, 0) ~~> (#vk.3, 0) )
+                case d_0_fst
+                solve( (#vr.6, 0) ~~> (#vk.3, 0) )
+                  case d_0_adec
+                  by contradiction /* impossible chain */
+                qed
+              next
+                case d_0_snd
+                by contradiction /* impossible chain */
+              qed
+            next
+              case A_3
+              by solve( (#vl, 0) ~~> (#vk.3, 0) )
+            next
+              case B_2_case_1
+              solve( (#vl, 0) ~~> (#vk.3, 0) )
+                case d_0_fst
+                solve( (#vr.6, 0) ~~> (#vk.3, 0) )
+                  case d_0_adec
+                  by contradiction /* impossible chain */
+                qed
+              next
+                case d_0_snd
+                solve( (#vr.6, 0) ~~> (#vk.3, 0) )
+                  case d_0_fst
+                  solve( (#vr.7, 0) ~~> (#vk.3, 0) )
+                    case d_0_adec
+                    by contradiction /* impossible chain */
+                  qed
+                next
+                  case d_0_snd
+                  solve( (#vr.7, 0) ~~> (#vk.3, 0) )
+                    case d_0_fst
+                    solve( B_St1( sid.1, B.1, A.1, kb, cb, pke.1, pkA ) ▶₀ #vr.5 )
+                      case B_1
+                      solve( GetKeyResp( ~sid.1, $B.1, $A.1, kid.1, q.1 ) ▶₁ #vr.5 )
+                        case KME_GetKey
+                        by contradiction /* impossible chain */
+                      qed
+                    qed
+                  next
+                    case d_0_snd
+                    solve( (#vr.8, 0) ~~> (#vk.3, 0) )
+                      case d_0_fst
+                      by solve( (#vr.9, 0) ~~> (#vk.3, 0) )
+                    next
+                      case d_0_snd
+                      by solve( (#vr.9, 0) ~~> (#vk.3, 0) )
+                    qed
+                  qed
+                qed
+              qed
+            next
+              case B_2_case_2
+              by solve( (#vl, 0) ~~> (#vk.3, 0) )
+            next
+              case KME_GetKey
+              by contradiction /* impossible chain */
+            next
+              case Register
+              by contradiction /* impossible chain */
+            next
+              case Reveal_Key
+              solve( !SessKey( sid.1, t ) ▶₀ #vr.5 )
+                case A_3
+                solve( (#vl, 0) ~~> (#vk.3, 0) )
+                  case Xor
+                  by contradiction /* from formulas */
+                next
+                  case d_xor_case_1
+                  solve( (#vr.14, 0) ~~> (#vk.3, 0) )
+                    case Xor
+                    solve( !KU( ~rb ) @ #vk.7 )
+                      case A_1
+                      solve( !KU( ~sk ) @ #vk.23 )
+                        case Reveal_Ltk
+                        solve( !KU( kcm(kcf((
+                                             ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                                     kemkey(~re, pk(~ske))>))⊕
+                                             qs(~q.1))),
+                                        'B')
+                               ) @ #vk.10 )
+                          case c_kcm
+                          solve( !KU( kcf((
+                                           ps(kdf(<kemkey(~rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), 
+                                                   kemkey(~re, pk(~ske))>))⊕
+                                           qs(~q.1)))
+                                 ) @ #vk.24 )
+                            case c_kcf
+                            by contradiction /* cyclic */
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                next
+                  case d_xor_case_2
+                  solve( (#vr.14, 0) ~~> (#vk.3, 0) )
+                    case Xor
+                    solve( !KU( kcm(kcf((
+                                         ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.1, pk(~sk.1)), 
+                                                 kemkey(re.1, pk(~ske))>))⊕
+                                         qs(~q))),
+                                    'B')
+                           ) @ #vk.9 )
+                      case c_kcm
+                      solve( !KU( kcf((
+                                       ps(kdf(<kemkey(~rb.1, pk(~sk)), kemkey(ra.1, pk(~sk.1)), 
+                                               kemkey(re.1, pk(~ske))>))⊕
+                                       qs(~q)))
+                             ) @ #vk.20 )
+                        case c_kcf
+                        by contradiction /* cyclic */
+                      qed
+                    qed
+                  qed
+                next
+                  case d_xor_case_3
+                  by solve( (#vr.14, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_4
+                  by contradiction /* impossible chain */
+                qed
+              next
+                case B_KC
+                solve( (#vl, 0) ~~> (#vk.3, 0) )
+                  case Xor
+                  by contradiction /* cyclic */
+                next
+                  case d_xor_case_1
+                  by solve( (#vr.12, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_2
+                  by solve( (#vr.12, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_3
+                  by solve( (#vr.12, 0) ~~> (#vk.3, 0) )
+                next
+                  case d_xor_case_4
+                  by contradiction /* impossible chain */
+                qed
+              qed
+            next
+              case Reveal_Ltk
+              solve( !Ltk( P, t ) ▶₀ #vr.5 )
+                case Register
+                by contradiction /* impossible chain */
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+next
+  case case_2
+  solve( (#j2 < #j)  ∥ (#j < #j2) )
+    case case_1
+    solve( B_KC( sb, B, A, kid, tr, k ) ▶₀ #j )
+      case B_2
+      solve( B_KC( sb2, $B, $A, ~kid, tr2,
+                   (
+                    ps(kdf(<kemkey(rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pke)>))⊕
+                    qs(~q))
+             ) ▶₀ #j2 )
+        case B_2
+        by contradiction /* cyclic */
+      qed
+    qed
+  next
+    case case_2
+    solve( B_KC( sb, B, A, kid, tr, k ) ▶₀ #j )
+      case B_2
+      solve( B_KC( sb2, $B, $A, ~kid, tr2,
+                   (
+                    ps(kdf(<kemkey(rb, pk(~sk)), kemkey(~ra, pk(~sk.1)), kemkey(~re, pke)>))⊕
+                    qs(~q))
+             ) ▶₀ #j2 )
+        case B_2
+        by contradiction /* cyclic */
+      qed
+    qed
+  qed
+qed
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.5.1
+Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+Compiled at: 2026-03-07 14:22:39.174278293 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: /home/claude/bm/tamarin/models/hovelmanns_kc.spthy
+
+  processing time: 24.95s
+  
+  executable (exists-trace): analysis incomplete (1 steps)
+  P1_secrecy_alice (all-traces): analysis incomplete (1 steps)
+  P1_secrecy_bob (all-traces): analysis incomplete (1 steps)
+  P2_agreement_alice (all-traces): analysis incomplete (1 steps)
+  P2_agreement_bob (all-traces): analysis incomplete (1 steps)
+  P3_forward_secrecy_alice (all-traces): analysis incomplete (1 steps)
+  P3_forward_secrecy_bob (all-traces): analysis incomplete (1 steps)
+  P4_same_key_same_kid (all-traces): analysis incomplete (1 steps)
+  P4_same_kid_same_key (all-traces): analysis incomplete (1 steps)
+  P5_dependent_key_alice (all-traces): analysis incomplete (1 steps)
+  P5_dependent_key_bob (all-traces): analysis incomplete (1 steps)
+  split_key_partners_differ (exists-trace): analysis incomplete (1 steps)
+  nonpartners_same_key (exists-trace): analysis incomplete (1 steps)
+  split_partners_differ_pinned (exists-trace): analysis incomplete (1 steps)
+  rev_nonpartners_same_key_pinned (exists-trace): analysis incomplete (1 steps)
+  P2r_agreement_alice (all-traces): analysis incomplete (1 steps)
+  P2r_agreement_bob (all-traces): verified (344 steps)
+
+==============================================================================

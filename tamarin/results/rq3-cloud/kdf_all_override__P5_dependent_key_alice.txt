@@ -1,0 +1,9 @@
+$ tamarin-prover +RTS -M2500m -RTS --derivcheck-timeout=0 --prove=P5_dependent_key_alice --output-json=/home/claude/bm/tamarin/results/rq3-cloud/kdf_all_override__P5_dependent_key_alice.json --output-dot=/home/claude/bm/tamarin/results/rq3-cloud/kdf_all_override__P5_dependent_key_alice.dot -D=KDF_BOUND -D=OVERRIDE /home/claude/bm/tamarin/models/rq3_generic.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory RQ3_Generic] Theory loaded
+[Theory RQ3_Generic] Theory translated
+[Theory RQ3_Generic] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done

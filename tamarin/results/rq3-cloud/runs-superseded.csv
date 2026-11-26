@@ -1,0 +1,74 @@
+design,binding,setting,flags,run_id,lemma,verdict,detail,steps,seconds,peak_mb,heap,limit_s,host,date,tamarin,model_sha
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=OVERRIDE,kdf_all_override,executable,verified,exists-trace: verified (11 steps),11,4.4,94,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=REUSE,kdf_all_reuse,executable,verified,exists-trace: verified (11 steps),11,20.2,648,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=LEAK,kdf_all_leak,executable,verified,exists-trace: verified (11 steps),11,2.5,82,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND,kdf_all_honest,executable,verified,exists-trace: verified (11 steps),11,2.2,82,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=OVERRIDE,kdf_all_override,P4_same_key_same_kid,verified,all-traces: verified (2 steps),2,0.3,36,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=REUSE,kdf_all_reuse,P4_same_key_same_kid,verified,all-traces: verified (2 steps),2,0.2,36,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=LEAK,kdf_all_leak,P4_same_key_same_kid,verified,all-traces: verified (2 steps),2,0.2,37,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND,kdf_all_honest,P4_same_key_same_kid,verified,all-traces: verified (2 steps),2,0.2,36,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=OVERRIDE,kdf_all_override,P4_same_kid_same_key,falsified,all-traces: falsified - found trace (12 steps),12,14.5,558,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=REUSE,kdf_all_reuse,P4_same_kid_same_key,falsified,all-traces: falsified - found trace (12 steps),12,20.9,681,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=LEAK,kdf_all_leak,P4_same_kid_same_key,falsified,all-traces: falsified - found trace (12 steps),12,4.0,128,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND,kdf_all_honest,P4_same_kid_same_key,falsified,all-traces: falsified - found trace (12 steps),12,3.6,126,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=OVERRIDE,mac_all_override,P5_dependent_key_alice,inconclusive,no verdict: out of memory,,291.4,3464,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=REUSE,mac_all_reuse,P5_dependent_key_alice,inconclusive,no verdict: out of memory,,282.6,3455,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=OVERRIDE,kdf_all_override,P5_dependent_key_alice,inconclusive,no verdict: time limit,,600.1,3321,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=OVERRIDE,mac_all_override,P5_dependent_key_bob,inconclusive,no verdict: out of memory,,329.4,3497,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=REUSE,mac_all_reuse,P5_dependent_key_bob,inconclusive,no verdict: out of memory,,161.2,3455,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=REUSE,kdf_all_reuse,P5_dependent_key_alice,inconclusive,no verdict: time limit,,600.1,3074,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=LEAK,kdf_all_leak,P5_dependent_key_alice,verified,all-traces: verified (1012 steps),1012,40.2,670,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND,kdf_all_honest,P5_dependent_key_alice,verified,all-traces: verified (788 steps),788,27.4,549,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=OVERRIDE,kdf_all_override,P5_dependent_key_bob,verified,all-traces: verified (381 steps),381,13.6,250,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=REUSE,kdf_all_reuse,P5_dependent_key_bob,verified,all-traces: verified (1281 steps),1281,52.1,905,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=LEAK,kdf_all_leak,P5_dependent_key_bob,verified,all-traces: verified (133 steps),133,4.9,104,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND,kdf_all_honest,P5_dependent_key_bob,verified,all-traces: verified (104 steps),104,3.5,96,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=OVERRIDE -D=LTK,kdf_all_override_ltk,P2_agreement_alice,falsified,all-traces: falsified - found trace (12 steps),12,16.9,688,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=REUSE -D=LTK,kdf_all_reuse_ltk,P2_agreement_alice,falsified,all-traces: falsified - found trace (12 steps),12,34.8,1353,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=LEAK -D=LTK,kdf_all_leak_ltk,P2_agreement_alice,falsified,all-traces: falsified - found trace (12 steps),12,4.6,168,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND -D=LTK,kdf_all_honest_ltk,P2_agreement_alice,falsified,all-traces: falsified - found trace (12 steps),12,4.6,159,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=OVERRIDE -D=LTK,kdf_all_override_ltk,P2_agreement_bob,falsified,all-traces: falsified - found trace (7 steps),7,2.2,90,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=REUSE -D=LTK,kdf_all_reuse_ltk,P2_agreement_bob,falsified,all-traces: falsified - found trace (7 steps),7,2.9,104,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=LEAK -D=LTK,kdf_all_leak_ltk,P2_agreement_bob,falsified,all-traces: falsified - found trace (7 steps),7,1.7,80,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND -D=LTK,kdf_all_honest_ltk,P2_agreement_bob,falsified,all-traces: falsified - found trace (7 steps),7,1.7,79,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=OVERRIDE -D=LTK,mac_all_override_ltk,P1_secrecy_alice,inconclusive,no verdict: out of memory,,282.9,3636,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=REUSE -D=LTK,mac_all_reuse_ltk,P1_secrecy_alice,inconclusive,no verdict: out of memory,,218.9,3455,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=OVERRIDE -D=LTK,kdf_all_override_ltk,P1_secrecy_alice,inconclusive,no verdict: out of memory,,465.0,3142,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=OVERRIDE -D=LTK,mac_all_override_ltk,P1_secrecy_bob,inconclusive,no verdict: out of memory,,355.4,3455,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=REUSE -D=LTK,mac_all_reuse_ltk,P1_secrecy_bob,inconclusive,no verdict: out of memory,,184.2,3454,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=REUSE -D=LTK,kdf_all_reuse_ltk,P1_secrecy_alice,inconclusive,no verdict: time limit,,600.1,3040,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=LEAK -D=LTK,kdf_all_leak_ltk,P1_secrecy_alice,verified,all-traces: verified (2056 steps),2056,72.8,1515,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND -D=LTK,kdf_all_honest_ltk,P1_secrecy_alice,verified,all-traces: verified (1704 steps),1704,59.1,1225,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=OVERRIDE -D=LTK,kdf_all_override_ltk,P1_secrecy_bob,verified,all-traces: verified (622 steps),622,21.0,375,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=REUSE -D=LTK,kdf_all_reuse_ltk,P1_secrecy_bob,verified,all-traces: verified (2730 steps),2730,109.4,1832,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=LEAK -D=LTK,kdf_all_leak_ltk,P1_secrecy_bob,verified,all-traces: verified (278 steps),278,8.1,187,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND -D=LTK,kdf_all_honest_ltk,P1_secrecy_bob,verified,all-traces: verified (224 steps),224,5.8,158,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=OVERRIDE -D=LTK,kdf_all_override_ltk,P3_forward_secrecy_alice,inconclusive,no verdict: time limit,,600.2,2784,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=REUSE -D=LTK,mac_all_reuse_ltk,P3_forward_secrecy_alice,inconclusive,no verdict: out of memory,,232.4,3495,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=REUSE -D=LTK,kdf_all_reuse_ltk,P3_forward_secrecy_alice,inconclusive,no verdict: time limit,,600.2,3677,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=LEAK -D=LTK,kdf_all_leak_ltk,P3_forward_secrecy_alice,falsified,all-traces: falsified - found trace (27 steps),27,70.5,1554,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND -D=LTK,kdf_all_honest_ltk,P3_forward_secrecy_alice,verified,all-traces: verified (1704 steps),1704,56.3,1190,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=OVERRIDE -D=LTK,kdf_all_override_ltk,P3_forward_secrecy_bob,falsified,all-traces: falsified - found trace (27 steps),27,21.5,405,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=OVERRIDE -D=LTK,mac_all_override_ltk,P3_forward_secrecy_bob,inconclusive,no verdict: out of memory,,517.4,4580,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=REUSE -D=LTK,kdf_all_reuse_ltk,P3_forward_secrecy_bob,verified,all-traces: verified (2730 steps),2730,109.4,1846,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=LEAK -D=LTK,kdf_all_leak_ltk,P3_forward_secrecy_bob,falsified,all-traces: falsified - found trace (28 steps),28,9.1,200,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND -D=LTK,kdf_all_honest_ltk,P3_forward_secrecy_bob,verified,all-traces: verified (224 steps),224,6.2,152,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=KC -D=OVERRIDE,kdf_kc_all_override,executable,verified,exists-trace: verified (12 steps),12,8.5,172,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=REUSE -D=LTK,mac_all_reuse_ltk,P3_forward_secrecy_bob,inconclusive,no verdict: out of memory,,225.3,3569,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=KC -D=REUSE,kdf_kc_all_reuse,executable,verified,exists-trace: verified (12 steps),12,197.9,2665,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=KC -D=LEAK,kdf_kc_all_leak,executable,verified,exists-trace: verified (12 steps),12,4.5,111,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND -D=KC,kdf_kc_all_honest,executable,verified,exists-trace: verified (12 steps),12,4.4,109,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=KC -D=OVERRIDE,kdf_kc_all_override,P4_same_key_same_kid,verified,all-traces: verified (9 steps),9,3.0,114,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=KC -D=REUSE,kdf_kc_all_reuse,P4_same_key_same_kid,verified,all-traces: verified (11 steps),11,3.7,140,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=KC -D=LEAK,kdf_kc_all_leak,P4_same_key_same_kid,verified,all-traces: verified (5 steps),5,2.3,93,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND -D=KC,kdf_kc_all_honest,P4_same_key_same_kid,verified,all-traces: verified (5 steps),5,2.1,88,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KC -D=REUSE,mac_kc_all_reuse,executable,inconclusive,no verdict: out of memory,,109.1,3452,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KDF_BOUND -D=KC -D=OVERRIDE,kdf_kc_all_override,P4_same_kid_same_key,inconclusive,no verdict: time limit,,600.1,3064,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KDF_BOUND -D=KC -D=REUSE,kdf_kc_all_reuse,P4_same_kid_same_key,inconclusive,no verdict: out of memory,,465.3,3079,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KC -D=OVERRIDE,mac_kc_all_override,P5_dependent_key_alice,inconclusive,no verdict: out of memory,,303.3,3451,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KC -D=REUSE,mac_kc_all_reuse,P5_dependent_key_alice,inconclusive,no verdict: out of memory,,267.0,3452,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,LEAK,-D=KDF_BOUND -D=KC -D=LEAK,kdf_kc_all_leak,P4_same_kid_same_key,inconclusive,no verdict: time limit,,600.1,3307,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=KC -D=OVERRIDE,mac_kc_all_override,P5_dependent_key_bob,inconclusive,no verdict: out of memory,,216.8,3453,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,REUSE,-D=KC -D=REUSE,mac_kc_all_reuse,P5_dependent_key_bob,inconclusive,no verdict: out of memory,,113.9,3452,5400m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,honest,-D=KDF_BOUND -D=KC,kdf_kc_all_honest,P4_same_kid_same_key,inconclusive,no verdict: time limit,,600.2,3407,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c
+rq3_generic,on,OVERRIDE,-D=DROP_KID -D=KDF_BOUND -D=KC -D=OVERRIDE,kdf_kc_nokid_override,executable,verified,exists-trace: verified (12 steps),12,9.2,187,2500m,600,cloud,2026-11-26,1.12.0,7312a415395c

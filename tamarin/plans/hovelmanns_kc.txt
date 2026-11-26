@@ -1,0 +1,33 @@
+# AI-BEGIN A-036
+# S8 re-verification: Hovelmanns et al. with the binding rule (its key-ID binding on, plus key confirmation both
+# ways), tamarin/models/hovelmanns_kc.spthy made by make_kc.py. Cloud triage: 10 min per run; P1 and P3 are left
+# to the Mac (4 h each), with P4 and P5 at 8 h.
+honest none executable 600
+honest none P4_same_key_same_kid 600
+honest none P4_same_kid_same_key 600
+honest none P5_dependent_key_alice 600
+honest none P5_dependent_key_bob 600
+honest_ltk -D=LTK P2r_agreement_alice 600
+honest_ltk -D=LTK P2r_agreement_bob 600
+leak -D=LEAK executable 600
+leak -D=LEAK P4_same_key_same_kid 600
+leak -D=LEAK P4_same_kid_same_key 600
+leak -D=LEAK P5_dependent_key_alice 600
+leak -D=LEAK P5_dependent_key_bob 600
+leak_ltk -D=LEAK,-D=LTK P2r_agreement_alice 600
+leak_ltk -D=LEAK,-D=LTK P2r_agreement_bob 600
+override -D=OVERRIDE executable 600
+override -D=OVERRIDE P4_same_key_same_kid 600
+override -D=OVERRIDE P4_same_kid_same_key 600
+override -D=OVERRIDE P5_dependent_key_alice 600
+override -D=OVERRIDE P5_dependent_key_bob 600
+override_ltk -D=OVERRIDE,-D=LTK P2r_agreement_alice 600
+override_ltk -D=OVERRIDE,-D=LTK P2r_agreement_bob 600
+reuse -D=REUSE executable 600
+reuse -D=REUSE P4_same_key_same_kid 600
+reuse -D=REUSE P4_same_kid_same_key 600
+reuse -D=REUSE P5_dependent_key_alice 600
+reuse -D=REUSE P5_dependent_key_bob 600
+reuse_ltk -D=REUSE,-D=LTK P2r_agreement_alice 600
+reuse_ltk -D=REUSE,-D=LTK P2r_agreement_bob 600
+# AI-END A-036

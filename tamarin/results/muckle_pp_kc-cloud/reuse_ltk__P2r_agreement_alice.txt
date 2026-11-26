@@ -1,0 +1,9 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P2r_agreement_alice --output-json=results/muckle_pp_kc-cloud/reuse_ltk__P2r_agreement_alice.json --output-dot=results/muckle_pp_kc-cloud/reuse_ltk__P2r_agreement_alice.dot -D=REUSE -D=LTK /home/claude/bm/tamarin/models/muckle_pp_kc.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory MucklePP_KC] Theory loaded
+[Theory MucklePP_KC] Theory translated
+[Theory MucklePP_KC] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
