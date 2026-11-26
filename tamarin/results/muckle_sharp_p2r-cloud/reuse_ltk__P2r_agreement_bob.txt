@@ -1,0 +1,9 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P2r_agreement_bob --output-json=results/muckle_sharp_p2r-cloud/reuse_ltk__P2r_agreement_bob.json --output-dot=results/muckle_sharp_p2r-cloud/reuse_ltk__P2r_agreement_bob.dot -D=BIND_OFF -D=REUSE -D=LTK /home/claude/bm/tamarin/models/muckle_sharp_p2r.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory MuckleSharp_P2R] Theory loaded
+[Theory MuckleSharp_P2R] Theory translated
+[Theory MuckleSharp_P2R] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done

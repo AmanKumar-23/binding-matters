@@ -17,3 +17,13 @@ hovelmanns_kc,on,OVERRIDE,-D=OVERRIDE,override,executable,verified,exists-trace:
 hovelmanns_kc,on,OVERRIDE,-D=OVERRIDE,override,P4_same_key_same_kid,verified,all-traces: verified (26 steps),26,5.6,183,5400m,600,cloud,2026-11-26,1.12.0,f13e9089f854
 hovelmanns_kc,on,OVERRIDE,-D=OVERRIDE,override,P4_same_kid_same_key,verified,all-traces: verified (688 steps),688,119.1,1136,5400m,600,cloud,2026-11-26,1.12.0,f13e9089f854
 hovelmanns_kc,on,OVERRIDE,-D=OVERRIDE,override,P5_dependent_key_alice,verified,all-traces: verified (2940 steps),2940,391.8,4349,5400m,600,cloud,2026-11-26,1.12.0,f13e9089f854
+hovelmanns_kc,on,OVERRIDE,-D=OVERRIDE,override,P5_dependent_key_bob,inconclusive,no verdict: time limit,,600.2,5725,5400m,600,cloud,2026-11-26,1.12.0,f13e9089f854
+hovelmanns_kc,on,OVERRIDE,-D=OVERRIDE -D=LTK,override_ltk,P2r_agreement_alice,verified,all-traces: verified (520 steps),520,62.6,807,5400m,600,cloud,2026-11-26,1.12.0,f13e9089f854
+hovelmanns_kc,on,OVERRIDE,-D=OVERRIDE -D=LTK,override_ltk,P2r_agreement_bob,inconclusive,no verdict: time limit,,600.2,5725,5400m,600,cloud,2026-11-26,1.12.0,f13e9089f854
+hovelmanns_kc,on,REUSE,-D=REUSE,reuse,executable,verified,exists-trace: verified (14 steps),14,8.0,257,5400m,600,cloud,2026-11-26,1.12.0,f13e9089f854
+hovelmanns_kc,on,REUSE,-D=REUSE,reuse,P4_same_key_same_kid,verified,all-traces: verified (29 steps),29,7.8,250,5400m,600,cloud,2026-11-26,1.12.0,f13e9089f854
+hovelmanns_kc,on,REUSE,-D=REUSE,reuse,P4_same_kid_same_key,verified,all-traces: verified (1316 steps),1316,277.2,1989,5400m,600,cloud,2026-11-26,1.12.0,f13e9089f854
+hovelmanns_kc,on,REUSE,-D=REUSE,reuse,P5_dependent_key_alice,inconclusive,no verdict: time limit,,600.2,5799,5400m,600,cloud,2026-11-26,1.12.0,f13e9089f854
+hovelmanns_kc,on,REUSE,-D=REUSE,reuse,P5_dependent_key_bob,inconclusive,no verdict: time limit,,600.3,5984,5400m,600,cloud,2026-11-26,1.12.0,f13e9089f854
+hovelmanns_kc,on,REUSE,-D=REUSE -D=LTK,reuse_ltk,P2r_agreement_alice,verified,all-traces: verified (630 steps),630,80.2,889,5400m,600,cloud,2026-11-26,1.12.0,f13e9089f854
+hovelmanns_kc,on,REUSE,-D=REUSE -D=LTK,reuse_ltk,P2r_agreement_bob,inconclusive,no verdict: time limit,,600.2,5514,5400m,600,cloud,2026-11-26,1.12.0,f13e9089f854

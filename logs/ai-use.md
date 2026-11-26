@@ -345,5 +345,5 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
 - Got: `tamarin/models/rq3_generic.spthy`; `tamarin/models/<design>_kc.spthy` (`make_kc.py`) and `<design>_p2r.spthy` (`make_p2r.py`); `tamarin/rq3_search.py`; `tamarin/run_s8_designs.sh`; the plans `tamarin/plans/<design>_kc.txt` and `<design>_p2r.txt`; `tamarin/results/rq3-cloud/`, `rq3-search-kdf.csv`, `rq3-search-mac.csv`, `<design>_kc-cloud/`, `<design>_p2r-cloud/`; `tamarin/results/binding-rule.md`; research-log entry (`verdicts.csv` is regenerated in the next commit, with the Mac's pass-2 results)
 - Kept: all as written, pending my review; the P2 reading (Lowe's injective agreement) and the generic model's KDF-bound key are decisions for me and my supervisor
-- Where: the files above (marked AI-BEGIN/END A-036; generated models say so in their header) · commit `s8-binding-rule`
+- Where: the files above (marked AI-BEGIN/END A-036; generated models say so in their header) · commits `s8-binding-rule`, `s8-binding-rule-2`
 - Counted: yes, as code (about 670 lines: the generic model, the driver and the generators; the copies are generated) and as report text (about 5,500 words in `binding-rule.md`)

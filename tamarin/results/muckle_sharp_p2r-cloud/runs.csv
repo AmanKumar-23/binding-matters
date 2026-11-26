@@ -5,3 +5,5 @@ muckle_sharp_p2r,on,OVERRIDE,-D=OVERRIDE -D=LTK,override_on_ltk,P2r_agreement_bo
 muckle_sharp_p2r,on,REUSE,-D=REUSE -D=LTK,reuse_on_ltk,P2r_agreement_bob,inconclusive,no verdict: time limit,,600.2,4840,5400m,600,cloud,2026-11-26,1.12.0,eab0990eabe2
 muckle_sharp_p2r,off,honest,-D=BIND_OFF -D=LTK,honest_ltk,P2r_agreement_bob,verified,all-traces: verified (765 steps),765,309.3,4328,5400m,600,cloud,2026-11-26,1.12.0,eab0990eabe2
 muckle_sharp_p2r,off,LEAK,-D=BIND_OFF -D=LEAK -D=LTK,leak_ltk,P2r_agreement_bob,verified,all-traces: verified (803 steps),803,314.8,4524,5400m,600,cloud,2026-11-26,1.12.0,eab0990eabe2
+muckle_sharp_p2r,off,OVERRIDE,-D=BIND_OFF -D=OVERRIDE -D=LTK,override_ltk,P2r_agreement_bob,inconclusive,no verdict: time limit,,600.2,4579,5400m,600,cloud,2026-11-26,1.12.0,eab0990eabe2
+muckle_sharp_p2r,off,REUSE,-D=BIND_OFF -D=REUSE -D=LTK,reuse_ltk,P2r_agreement_bob,inconclusive,no verdict: time limit,,600.2,4496,5400m,600,cloud,2026-11-26,1.12.0,eab0990eabe2

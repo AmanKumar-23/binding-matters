@@ -1,0 +1,9 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P5_dependent_key_alice --output-json=results/hovelmanns_kc-cloud/reuse__P5_dependent_key_alice.json --output-dot=results/hovelmanns_kc-cloud/reuse__P5_dependent_key_alice.dot -D=REUSE /home/claude/bm/tamarin/models/hovelmanns_kc.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory Hovelmanns_KC] Theory loaded
+[Theory Hovelmanns_KC] Theory translated
+[Theory Hovelmanns_KC] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
