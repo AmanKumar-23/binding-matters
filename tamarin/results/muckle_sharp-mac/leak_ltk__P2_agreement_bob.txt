@@ -1,0 +1,1515 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P2_agreement_bob --output-json=results/muckle_sharp-mac/leak_ltk__P2_agreement_bob.json --output-dot=results/muckle_sharp-mac/leak_ltk__P2_agreement_bob.dot -D=BIND_OFF -D=LEAK -D=LTK /Users/aman/Projects/binding-matters/tamarin/models/muckle_sharp.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory MuckleSharp] Theory loaded
+[Theory MuckleSharp] Theory translated
+[Theory MuckleSharp] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory MuckleSharp
+
+begin
+
+// Function signature and definition of the equational theory E
+
+functions: adec/2, aenc/2, f/2, fst/1, h/1, kemkey/2, mac/2, pair/2,
+           pk/1, sdec/2, senc/2, snd/1
+equations:
+    adec(aenc(x.1, pk(x.2)), x.2) = x.1,
+    fst(<x.1, x.2>) = x.1,
+    sdec(senc(x.1, x.2), x.2) = x.1,
+    snd(<x.1, x.2>) = x.2
+
+macros: kq2( q, k1, kid, ma, sl ) =  f(q, <'l4', k1>)
+
+rule (modulo E) KME_GetKey:
+   [ GetKeyReq( sid, A, B ), Fr( ~kid ), Fr( ~q ) ]
+  --[ MasterGot( A, B, ~kid, ~q ) ]->
+   [
+   GetKeyResp( sid, A, B, ~kid, ~q ),
+   KMEPending( A, B, ~kid, ~q, 'honest' ), !KMELog( A, B, ~kid, ~q ),
+   !KMEFresh( ~q ), Out( ~kid )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) KME_GetKeyWithIDs:
+   [ GetKeyWithIDReq( sid, B, A, kid ), KMEPending( A, B, kid, q, st ) ]
+  --[ SlaveGot( A, B, kid, q ) ]->
+   [ GetKeyWithIDResp( sid, B, A, kid, q ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Oracle_Leak:
+   [ !KMELog( A, B, kid, q ) ] --[ OracleLeak( kid, q ) ]-> [ Out( q ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_Key:
+   [ !SessKey( sid, k ) ] --[ RevealKey( sid ) ]-> [ Out( k ) ]
+
+  /* has exactly the trivial AC variant */
+
+restriction OneStaticKeyPerParty:
+  "∀ P #i #j. ((Register( P ) @ #i) ∧ (Register( P ) @ #j)) ⇒ (#i = #j)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ P #i #j. ((Register( P ) @ #i) ∧ (Register( P ) @ #j)) ⇒ (#i = #j)"
+  */
+
+rule (modulo E) Register:
+   [ Fr( ~sk ) ]
+  --[ Register( $P ) ]->
+   [ !Ltk( $P, ~sk ), !Pk( $P, pk(~sk) ), Out( pk(~sk) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_Ltk:
+   [ !Ltk( P, sk ) ] --[ RevealLtk( P ) ]-> [ Out( sk ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) A_1:
+   [ Fr( ~sid ), !Pk( $B, pkB ) ]
+  --[ A_Start( ~sid, $A, $B ) ]->
+   [ A_St0( ~sid, $A, $B ), GetKeyReq( ~sid, $A, $B ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) A_2:
+   [
+   A_St0( sid, A, B ), GetKeyResp( sid, A, B, kid, q ), Fr( ~xc ),
+   Fr( ~skpq ), Fr( ~nI )
+   ]
+  --[ A_Send1( sid, A, B, kid, <pk(~xc), pk(~skpq), ~nI> ) ]->
+   [
+   A_St1( sid, A, B, kid, q, ~xc, ~skpq, <pk(~xc), pk(~skpq), ~nI> ),
+   !DHSecret( sid, ~xc ), !KEMSecret( sid, ~skpq ),
+   Out( <<pk(~xc), pk(~skpq), ~nI>, kid> )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) B_1:
+   [
+   Fr( ~sid ), !Ltk( $B, skB ), !Pk( $A, pkA ), In( <<pkc, pkpq, nI>, kid> )
+   ]
+  --[ B_Start( ~sid, $B, $A ) ]->
+   [
+   B_St1( ~sid, $B, $A, <pkc, pkpq, nI>, kid ),
+   GetKeyWithIDReq( ~sid, $B, $A, kid )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) B_2:
+   [
+   B_St1( sid, B, A, <pkc, pkpq, nI>, kid ),
+   GetKeyWithIDResp( sid, B, A, kid, q ), !Ltk( B, skB ), Fr( ~y ),
+   Fr( ~rpq ), Fr( ~nR )
+   ]
+  --[ B_Send2( sid, B, A, <aenc(~y, pkc), aenc(~rpq, pkpq), ~nR> ) ]->
+   [
+   B_St2( sid, B, A, skB, kid, <pkc, pkpq, nI>,
+          <aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>,
+          senc(<'m3', 'cert', B, pk(skB)>,
+               f(f('empty',
+                   <'l5', 
+                    kq2(q,
+                        f(f(kemkey(~y, pkc),
+                            <'l0', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                          <'l3', 
+                           f(f(kemkey(~rpq, pkpq),
+                               <'l1', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                             <'l2', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>)
+                          >),
+                        kid, A, B)
+                   >),
+                 <'l8', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>)),
+          h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>),
+          f(f('empty',
+              <'l5', 
+               kq2(q,
+                   f(f(kemkey(~y, pkc),
+                       <'l0', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                     <'l3', 
+                      f(f(kemkey(~rpq, pkpq),
+                          <'l1', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                        <'l2', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>)
+                     >),
+                   kid, A, B)
+              >),
+            <'l7', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+          f(f('empty',
+              <'l5', 
+               kq2(q,
+                   f(f(kemkey(~y, pkc),
+                       <'l0', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                     <'l3', 
+                      f(f(kemkey(~rpq, pkpq),
+                          <'l1', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                        <'l2', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>)
+                     >),
+                   kid, A, B)
+              >),
+            <'l6', h('empty')>)
+   ),
+   !DHSecret( sid, ~y ), !KEMSecret( sid, kemkey(~rpq, pkpq) ),
+   Out( <<aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>, 
+         senc(<'m3', 'cert', B, pk(skB)>,
+              f(f('empty',
+                  <'l5', 
+                   kq2(q,
+                       f(f(kemkey(~y, pkc),
+                           <'l0', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                         <'l3', 
+                          f(f(kemkey(~rpq, pkpq),
+                              <'l1', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                            <'l2', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>)
+                         >),
+                       kid, A, B)
+                  >),
+                <'l8', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>))
+        >
+   )
+   ]
+
+  /*
+  rule (modulo AC) B_2:
+     [
+     B_St1( sid, B, A, <pkc, pkpq, nI>, kid ),
+     GetKeyWithIDResp( sid, B, A, kid, q ), !Ltk( B, skB ), Fr( ~y ),
+     Fr( ~rpq ), Fr( ~nR )
+     ]
+    --[ B_Send2( sid, B, A, <aenc(~y, pkc), aenc(~rpq, pkpq), ~nR> ) ]->
+     [
+     B_St2( sid, B, A, skB, kid, <pkc, pkpq, nI>,
+            <aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>,
+            senc(<'m3', 'cert', B, pk(skB)>,
+                 f(f('empty',
+                     <'l5', 
+                      f(q,
+                        <'l4', 
+                         f(f(kemkey(~y, pkc),
+                             <'l0', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                           <'l3', 
+                            f(f(kemkey(~rpq, pkpq),
+                                <'l1', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                              <'l2', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>)
+                           >)
+                        >)
+                     >),
+                   <'l8', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>)),
+            h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>),
+            f(f('empty',
+                <'l5', 
+                 f(q,
+                   <'l4', 
+                    f(f(kemkey(~y, pkc),
+                        <'l0', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                      <'l3', 
+                       f(f(kemkey(~rpq, pkpq),
+                           <'l1', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                         <'l2', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>)
+                      >)
+                   >)
+                >),
+              <'l7', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+            f(f('empty',
+                <'l5', 
+                 f(q,
+                   <'l4', 
+                    f(f(kemkey(~y, pkc),
+                        <'l0', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                      <'l3', 
+                       f(f(kemkey(~rpq, pkpq),
+                           <'l1', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                         <'l2', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>)
+                      >)
+                   >)
+                >),
+              <'l6', h('empty')>)
+     ),
+     !DHSecret( sid, ~y ), !KEMSecret( sid, kemkey(~rpq, pkpq) ),
+     Out( <<aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>, 
+           senc(<'m3', 'cert', B, pk(skB)>,
+                f(f('empty',
+                    <'l5', 
+                     f(q,
+                       <'l4', 
+                        f(f(kemkey(~y, pkc),
+                            <'l0', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                          <'l3', 
+                           f(f(kemkey(~rpq, pkpq),
+                               <'l1', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                             <'l2', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>)
+                          >)
+                       >)
+                    >),
+                  <'l8', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>))
+          >
+     )
+     ]
+  */
+
+rule (modulo E) A_3:
+   [
+   A_St1( sid, A, B, kid, q, ~xc, ~skpq, m1 ), !Pk( B, pkB ),
+   !Ltk( A, skA ), Fr( ~ri ),
+   In( <<aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>, 
+        senc(<'m3', 'cert', B, pkB>,
+             f(f('empty',
+                 <'l5', 
+                  kq2(q,
+                      f(f(kemkey(yc, pk(~xc)),
+                          <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                        <'l3', 
+                         f(f(kemkey(rpq, pk(~skpq)),
+                             <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                           <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                        >),
+                      kid, A, B)
+                 >),
+               <'l8', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>))
+       >
+   )
+   ]
+  -->
+   [
+   A_St3( sid, A, B, skA, kid, m1,
+          <aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>,
+          senc(<'m3', 'cert', B, pkB>,
+               f(f('empty',
+                   <'l5', 
+                    kq2(q,
+                        f(f(kemkey(yc, pk(~xc)),
+                            <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                          <'l3', 
+                           f(f(kemkey(rpq, pk(~skpq)),
+                               <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                             <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                          >),
+                        kid, A, B)
+                   >),
+                 <'l8', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)),
+          senc(<'m4', aenc(~ri, pkB)>,
+               f(f('empty',
+                   <'l5', 
+                    kq2(q,
+                        f(f(kemkey(yc, pk(~xc)),
+                            <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                          <'l3', 
+                           f(f(kemkey(rpq, pk(~skpq)),
+                               <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                             <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                          >),
+                        kid, A, B)
+                   >),
+                 <'l7', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)),
+          senc(<'m5', 'cert', A, pk(skA)>,
+               f(f(f(f('empty',
+                       <'l5', 
+                        kq2(q,
+                            f(f(kemkey(yc, pk(~xc)),
+                                <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                              <'l3', 
+                               f(f(kemkey(rpq, pk(~skpq)),
+                                   <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                                 <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                              >),
+                            kid, A, B)
+                       >),
+                     <'l6', h('empty')>),
+                   <'l9', kemkey(~ri, pkB)>),
+                 <'l10', 
+                  h(<h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>), 
+                     <'cert', B, pkB>, aenc(~ri, pkB)>)
+                 >)),
+          h(<h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>), 
+             <'cert', B, pkB>, aenc(~ri, pkB)>),
+          f(f(f(f('empty',
+                  <'l5', 
+                   kq2(q,
+                       f(f(kemkey(yc, pk(~xc)),
+                           <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                         <'l3', 
+                          f(f(kemkey(rpq, pk(~skpq)),
+                              <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                            <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                         >),
+                       kid, A, B)
+                  >),
+                <'l6', h('empty')>),
+              <'l9', kemkey(~ri, pkB)>),
+            <'l10', 
+             h(<h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>), 
+                <'cert', B, pkB>, aenc(~ri, pkB)>)
+            >),
+          f(f(f(f('empty',
+                  <'l5', 
+                   kq2(q,
+                       f(f(kemkey(yc, pk(~xc)),
+                           <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                         <'l3', 
+                          f(f(kemkey(rpq, pk(~skpq)),
+                              <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                            <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                         >),
+                       kid, A, B)
+                  >),
+                <'l6', h('empty')>),
+              <'l9', kemkey(~ri, pkB)>),
+            <'l11', 
+             h(<h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>), 
+                <'cert', B, pkB>, aenc(~ri, pkB)>)
+            >),
+          f(f(f(f('empty',
+                  <'l5', 
+                   kq2(q,
+                       f(f(kemkey(yc, pk(~xc)),
+                           <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                         <'l3', 
+                          f(f(kemkey(rpq, pk(~skpq)),
+                              <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                            <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                         >),
+                       kid, A, B)
+                  >),
+                <'l6', h('empty')>),
+              <'l9', kemkey(~ri, pkB)>),
+            <'l12', h('empty')>)
+   ),
+   Out( <
+         senc(<'m4', aenc(~ri, pkB)>,
+              f(f('empty',
+                  <'l5', 
+                   kq2(q,
+                       f(f(kemkey(yc, pk(~xc)),
+                           <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                         <'l3', 
+                          f(f(kemkey(rpq, pk(~skpq)),
+                              <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                            <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                         >),
+                       kid, A, B)
+                  >),
+                <'l7', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)), 
+         senc(<'m5', 'cert', A, pk(skA)>,
+              f(f(f(f('empty',
+                      <'l5', 
+                       kq2(q,
+                           f(f(kemkey(yc, pk(~xc)),
+                               <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                             <'l3', 
+                              f(f(kemkey(rpq, pk(~skpq)),
+                                  <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                                <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                             >),
+                           kid, A, B)
+                      >),
+                    <'l6', h('empty')>),
+                  <'l9', kemkey(~ri, pkB)>),
+                <'l10', 
+                 h(<h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>), 
+                    <'cert', B, pkB>, aenc(~ri, pkB)>)
+                >))
+        >
+   )
+   ]
+
+  /*
+  rule (modulo AC) A_3:
+     [
+     A_St1( sid, A, B, kid, q, ~xc, ~skpq, m1 ), !Pk( B, pkB ),
+     !Ltk( A, skA ), Fr( ~ri ),
+     In( <<aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>, 
+          senc(<'m3', 'cert', B, pkB>,
+               f(f('empty',
+                   <'l5', 
+                    f(q,
+                      <'l4', 
+                       f(f(kemkey(yc, pk(~xc)),
+                           <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                         <'l3', 
+                          f(f(kemkey(rpq, pk(~skpq)),
+                              <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                            <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                         >)
+                      >)
+                   >),
+                 <'l8', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>))
+         >
+     )
+     ]
+    -->
+     [
+     A_St3( sid, A, B, skA, kid, m1,
+            <aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>,
+            senc(<'m3', 'cert', B, pkB>,
+                 f(f('empty',
+                     <'l5', 
+                      f(q,
+                        <'l4', 
+                         f(f(kemkey(yc, pk(~xc)),
+                             <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                           <'l3', 
+                            f(f(kemkey(rpq, pk(~skpq)),
+                                <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                              <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                           >)
+                        >)
+                     >),
+                   <'l8', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)),
+            senc(<'m4', aenc(~ri, pkB)>,
+                 f(f('empty',
+                     <'l5', 
+                      f(q,
+                        <'l4', 
+                         f(f(kemkey(yc, pk(~xc)),
+                             <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                           <'l3', 
+                            f(f(kemkey(rpq, pk(~skpq)),
+                                <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                              <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                           >)
+                        >)
+                     >),
+                   <'l7', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)),
+            senc(<'m5', 'cert', A, pk(skA)>,
+                 f(f(f(f('empty',
+                         <'l5', 
+                          f(q,
+                            <'l4', 
+                             f(f(kemkey(yc, pk(~xc)),
+                                 <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                               <'l3', 
+                                f(f(kemkey(rpq, pk(~skpq)),
+                                    <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                                  <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                               >)
+                            >)
+                         >),
+                       <'l6', h('empty')>),
+                     <'l9', kemkey(~ri, pkB)>),
+                   <'l10', 
+                    h(<h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>), 
+                       <'cert', B, pkB>, aenc(~ri, pkB)>)
+                   >)),
+            h(<h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>), 
+               <'cert', B, pkB>, aenc(~ri, pkB)>),
+            f(f(f(f('empty',
+                    <'l5', 
+                     f(q,
+                       <'l4', 
+                        f(f(kemkey(yc, pk(~xc)),
+                            <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                          <'l3', 
+                           f(f(kemkey(rpq, pk(~skpq)),
+                               <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                             <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                          >)
+                       >)
+                    >),
+                  <'l6', h('empty')>),
+                <'l9', kemkey(~ri, pkB)>),
+              <'l10', 
+               h(<h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>), 
+                  <'cert', B, pkB>, aenc(~ri, pkB)>)
+              >),
+            f(f(f(f('empty',
+                    <'l5', 
+                     f(q,
+                       <'l4', 
+                        f(f(kemkey(yc, pk(~xc)),
+                            <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                          <'l3', 
+                           f(f(kemkey(rpq, pk(~skpq)),
+                               <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                             <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                          >)
+                       >)
+                    >),
+                  <'l6', h('empty')>),
+                <'l9', kemkey(~ri, pkB)>),
+              <'l11', 
+               h(<h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>), 
+                  <'cert', B, pkB>, aenc(~ri, pkB)>)
+              >),
+            f(f(f(f('empty',
+                    <'l5', 
+                     f(q,
+                       <'l4', 
+                        f(f(kemkey(yc, pk(~xc)),
+                            <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                          <'l3', 
+                           f(f(kemkey(rpq, pk(~skpq)),
+                               <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                             <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                          >)
+                       >)
+                    >),
+                  <'l6', h('empty')>),
+                <'l9', kemkey(~ri, pkB)>),
+              <'l12', h('empty')>)
+     ),
+     Out( <
+           senc(<'m4', aenc(~ri, pkB)>,
+                f(f('empty',
+                    <'l5', 
+                     f(q,
+                       <'l4', 
+                        f(f(kemkey(yc, pk(~xc)),
+                            <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                          <'l3', 
+                           f(f(kemkey(rpq, pk(~skpq)),
+                               <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                             <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                          >)
+                       >)
+                    >),
+                  <'l7', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)), 
+           senc(<'m5', 'cert', A, pk(skA)>,
+                f(f(f(f('empty',
+                        <'l5', 
+                         f(q,
+                           <'l4', 
+                            f(f(kemkey(yc, pk(~xc)),
+                                <'l0', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                              <'l3', 
+                               f(f(kemkey(rpq, pk(~skpq)),
+                                   <'l1', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>),
+                                 <'l2', h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>)>)
+                              >)
+                           >)
+                        >),
+                      <'l6', h('empty')>),
+                    <'l9', kemkey(~ri, pkB)>),
+                  <'l10', 
+                   h(<h(<m1, aenc(yc, pk(~xc)), aenc(rpq, pk(~skpq)), nR>), 
+                      <'cert', B, pkB>, aenc(~ri, pkB)>)
+                  >))
+          >
+     )
+     ]
+  */
+
+rule (modulo E) B_3:
+   [
+   B_St2( sid, B, A, skB, kid, m1, m2, m3, h1, ihts, dhs ), !Pk( A, pkA ),
+   Fr( ~rr ),
+   In( <senc(<'m4', aenc(ri, pk(skB))>, ihts), 
+        senc(<'m5', 'cert', A, pkA>,
+             f(f(dhs, <'l9', kemkey(ri, pk(skB))>),
+               <'l10', h(<h1, <'cert', B, pk(skB)>, aenc(ri, pk(skB))>)>))
+       >
+   )
+   ]
+  -->
+   [
+   B_St3( sid, B, A, kid, m1, m2, m3, senc(<'m4', aenc(ri, pk(skB))>, ihts),
+          senc(<'m5', 'cert', A, pkA>,
+               f(f(dhs, <'l9', kemkey(ri, pk(skB))>),
+                 <'l10', h(<h1, <'cert', B, pk(skB)>, aenc(ri, pk(skB))>)>)),
+          senc(<'m6', aenc(~rr, pkA)>,
+               f(f(dhs, <'l9', kemkey(ri, pk(skB))>),
+                 <'l11', h(<h1, <'cert', B, pk(skB)>, aenc(ri, pk(skB))>)>)),
+          f(f(dhs, <'l9', kemkey(ri, pk(skB))>),
+            <'l10', h(<h1, <'cert', B, pk(skB)>, aenc(ri, pk(skB))>)>),
+          f(f(dhs, <'l9', kemkey(ri, pk(skB))>),
+            <'l11', h(<h1, <'cert', B, pk(skB)>, aenc(ri, pk(skB))>)>),
+          f(f(dhs, <'l9', kemkey(ri, pk(skB))>), <'l12', h('empty')>),
+          f(f(f(dhs, <'l9', kemkey(ri, pk(skB))>), <'l12', h('empty')>),
+            <'l13', kemkey(~rr, pkA)>),
+          h(<h(<h1, <'cert', B, pk(skB)>, aenc(ri, pk(skB))>), <'cert', A, pkA>, 
+             aenc(~rr, pkA)>)
+   ),
+   Out( senc(<'m6', aenc(~rr, pkA)>,
+             f(f(dhs, <'l9', kemkey(ri, pk(skB))>),
+               <'l11', h(<h1, <'cert', B, pk(skB)>, aenc(ri, pk(skB))>)>))
+   )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) A_4:
+   [
+   A_St3( sid, A, B, skA, kid, m1, m2, m3, m4, m5, h2, iahts, rahts, dahs ),
+   In( senc(<'m6', aenc(rr, pk(skA))>, rahts) )
+   ]
+  -->
+   [
+   A_St4( sid, A, B, kid, m1, m2, m3, m4, m5,
+          senc(<'m6', aenc(rr, pk(skA))>, rahts),
+          senc(<'m7', 
+                mac(f(f(dahs, <'l13', kemkey(rr, pk(skA))>),
+                      <'l14', h(<h2, <'cert', A, pk(skA)>, aenc(rr, pk(skA))>)>),
+                    h(<h2, <'cert', A, pk(skA)>, aenc(rr, pk(skA))>))
+               >,
+               iahts),
+          rahts, dahs, f(dahs, <'l13', kemkey(rr, pk(skA))>),
+          h(<h2, <'cert', A, pk(skA)>, aenc(rr, pk(skA))>),
+          h(<h(<h2, <'cert', A, pk(skA)>, aenc(rr, pk(skA))>), 
+             mac(f(f(dahs, <'l13', kemkey(rr, pk(skA))>),
+                   <'l14', h(<h2, <'cert', A, pk(skA)>, aenc(rr, pk(skA))>)>),
+                 h(<h2, <'cert', A, pk(skA)>, aenc(rr, pk(skA))>))
+            >)
+   ),
+   Out( senc(<'m7', 
+              mac(f(f(dahs, <'l13', kemkey(rr, pk(skA))>),
+                    <'l14', h(<h2, <'cert', A, pk(skA)>, aenc(rr, pk(skA))>)>),
+                  h(<h2, <'cert', A, pk(skA)>, aenc(rr, pk(skA))>))
+             >,
+             iahts)
+   )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) B_4:
+   [
+   B_St3( sid, B, A, kid, m1, m2, m3, m4, m5, m6, iahts, rahts, dahs, ms, h3
+   ),
+   In( senc(<'m7', mac(f(ms, <'l14', h3>), h3)>, iahts) )
+   ]
+  --[
+  B_Accept( sid, B, A, kid,
+            <m1, kid, m2, m3, m4, m5, m6, 
+             senc(<'m7', mac(f(ms, <'l14', h3>), h3)>, iahts), 
+             senc(<'m8', mac(f(ms, <'l15', h3>), h(<h3, mac(f(ms, <'l14', h3>), h3)>))
+                  >,
+                  rahts)
+            >,
+            <f(ms, <'l16', h(<h3, mac(f(ms, <'l14', h3>), h3)>)>), 
+             f(dahs,
+               <'l17', 
+                h(<h(<h3, mac(f(ms, <'l14', h3>), h3)>), 
+                   mac(f(ms, <'l15', h3>), h(<h3, mac(f(ms, <'l14', h3>), h3)>))>)
+               >)
+            >
+  )
+  ]->
+   [
+   !SessKey( sid,
+             <f(ms, <'l16', h(<h3, mac(f(ms, <'l14', h3>), h3)>)>), 
+              f(dahs,
+                <'l17', 
+                 h(<h(<h3, mac(f(ms, <'l14', h3>), h3)>), 
+                    mac(f(ms, <'l15', h3>), h(<h3, mac(f(ms, <'l14', h3>), h3)>))>)
+                >)
+             >
+   ),
+   Out( senc(<'m8', 
+              mac(f(ms, <'l15', h3>), h(<h3, mac(f(ms, <'l14', h3>), h3)>))>,
+             rahts)
+   )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) A_5:
+   [
+   A_St4( sid, A, B, kid, m1, m2, m3, m4, m5, m6, m7, rahts, dahs, ms, h3,
+          h4
+   ),
+   In( senc(<'m8', mac(f(ms, <'l15', h3>), h4)>, rahts) )
+   ]
+  --[
+  A_Accept( sid, A, B, kid,
+            <m1, kid, m2, m3, m4, m5, m6, m7, 
+             senc(<'m8', mac(f(ms, <'l15', h3>), h4)>, rahts)>,
+            <f(ms, <'l16', h4>), 
+             f(dahs, <'l17', h(<h4, mac(f(ms, <'l15', h3>), h4)>)>)>
+  )
+  ]->
+   [
+   !SessKey( sid,
+             <f(ms, <'l16', h4>), 
+              f(dahs, <'l17', h(<h4, mac(f(ms, <'l15', h3>), h4)>)>)>
+   )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+lemma executable:
+  exists-trace
+  "∃ sa sb A B kid tr k #i #j.
+    (((((((((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+            (B_Accept( sb, B, A, kid, tr, k ) @ #j)) ∧
+           (¬(A = B))) ∧
+          (¬(∃ s #r. RevealKey( s ) @ #r))) ∧
+         (¬(∃ P #r. RevealLtk( P ) @ #r))) ∧
+        (¬(∃ s #r. RevealKEM( s ) @ #r))) ∧
+       (¬(∃ s #r. RevealDH( s ) @ #r))) ∧
+      (¬(∃ x y #o. OracleLeak( x, y ) @ #o))) ∧
+     (¬(∃ x y #o. OracleOverride( x, y ) @ #o))) ∧
+    (¬(∃ x y #o. OracleReuse( x, y ) @ #o))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid tr k #i #j.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j)
+ ∧
+  (¬(A = B)) ∧
+  (∀ s #r. (RevealKey( s ) @ #r) ⇒ ⊥) ∧
+  (∀ P #r. (RevealLtk( P ) @ #r) ⇒ ⊥) ∧
+  (∀ s #r. (RevealKEM( s ) @ #r) ⇒ ⊥) ∧
+  (∀ s #r. (RevealDH( s ) @ #r) ⇒ ⊥) ∧
+  (∀ x y #o. (OracleLeak( x, y ) @ #o) ⇒ ⊥) ∧
+  (∀ x y #o. (OracleOverride( x, y ) @ #o) ⇒ ⊥) ∧
+  (∀ x y #o. (OracleReuse( x, y ) @ #o) ⇒ ⊥)"
+*/
+by sorry
+
+lemma P1_secrecy_alice:
+  all-traces
+  "∀ sa A B kid tr k #i #x.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sa ) @ #r) ∨
+      (∃ sb kb #a #r.
+        (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      (∃ #r. RevealLtk( B ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  (∀ sb kb #a #r.
+    (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    (∀ #r. (RevealLtk( B ) @ #r) ⇒ ⊥)))"
+*/
+by sorry
+
+lemma P1_secrecy_bob:
+  all-traces
+  "∀ sb B A kid tr k #j #x.
+    ((B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sb ) @ #r) ∨
+      (∃ sa ka #a #r.
+        (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      (∃ #r. RevealLtk( A ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j #x.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  (∀ sa ka #a #r.
+    (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    (∀ #r. (RevealLtk( A ) @ #r) ⇒ ⊥)))"
+*/
+by sorry
+
+lemma P2_agreement_alice:
+  all-traces
+  "∀ sa A B kid tr k #i.
+    (A_Accept( sa, A, B, kid, tr, k ) @ #i) ⇒
+    (((∃ sb #j. (B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (#j < #i)) ∧
+      (¬(∃ sa2 A2 B2 #i2.
+          (A_Accept( sa2, A2, B2, kid, tr, k ) @ #i2) ∧ (¬(#i2 = #i))))) ∨
+     ((∃ #r. (RevealLtk( B ) @ #r) ∧ (#r < #i)) ∧
+      ((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i)
+ ∧
+  (((∀ sb #j. (B_Accept( sb, B, A, kid, tr, k ) @ #j) ⇒ ¬(#j < #i)) ∨
+    (∃ sa2 A2 B2 #i2.
+      (A_Accept( sa2, A2, B2, kid, tr, k ) @ #i2) ∧ ¬(#i2 = #i)))) ∧
+  (((∀ #r. (RevealLtk( B ) @ #r) ⇒ ¬(#r < #i)) ∨
+    ((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥))))"
+*/
+by sorry
+
+lemma P2_agreement_bob:
+  all-traces
+  "∀ sb B A kid tr k #j.
+    (B_Accept( sb, B, A, kid, tr, k ) @ #j) ⇒
+    ((∃ sa #i. A_Accept( sa, A, B, kid, tr, k ) @ #i) ∨
+     ((∃ #r. (RevealLtk( A ) @ #r) ∧ (#r < #j)) ∧
+      ((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j)
+ ∧
+  (∀ sa #i. (A_Accept( sa, A, B, kid, tr, k ) @ #i) ⇒ ⊥) ∧
+  (((∀ #r. (RevealLtk( A ) @ #r) ⇒ ¬(#r < #j)) ∨
+    ((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥))))"
+*/
+simplify
+solve( (∀ #r. (RevealLtk( A ) @ #r) ⇒ ¬(#r < #j))  ∥
+       ((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+        (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) )
+  case case_1
+  solve( B_St3( sb, B, A, kid, m1, m2, m3, m4, m5, m6, iahts, rahts, dahs,
+                ms, h3
+         ) ▶₀ #j )
+    case B_3
+    solve( !KU( senc(<'m7', 
+                      mac(f(f(f(f(f(f('empty',
+                                      <'l5', 
+                                       f(~q,
+                                         <'l4', 
+                                          f(f(kemkey(~y, pkc),
+                                              <'l0', 
+                                               h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                                            <'l3', 
+                                             f(f(kemkey(~rpq, pkpq),
+                                                 <'l1', 
+                                                  h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)
+                                                 >),
+                                               <'l2', 
+                                                h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>)
+                                            >)
+                                         >)
+                                      >),
+                                    <'l6', h('empty')>),
+                                  <'l9', kemkey(ri, pk(~sk))>),
+                                <'l12', h('empty')>),
+                              <'l13', kemkey(~rr, pk(~sk.1))>),
+                            <'l14', 
+                             h(<
+                                h(<h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>), 
+                                   <'cert', $B, pk(~sk)>, aenc(ri, pk(~sk))>), 
+                                <'cert', $P, pk(~sk.1)>, aenc(~rr, pk(~sk.1))>)
+                            >),
+                          h(<
+                             h(<h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>), 
+                                <'cert', $B, pk(~sk)>, aenc(ri, pk(~sk))>), 
+                             <'cert', $P, pk(~sk.1)>, aenc(~rr, pk(~sk.1))>))
+                     >,
+                     f(f(f(f('empty',
+                             <'l5', 
+                              f(~q,
+                                <'l4', 
+                                 f(f(kemkey(~y, pkc),
+                                     <'l0', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                                   <'l3', 
+                                    f(f(kemkey(~rpq, pkpq),
+                                        <'l1', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>),
+                                      <'l2', h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>)>)
+                                   >)
+                                >)
+                             >),
+                           <'l6', h('empty')>),
+                         <'l9', kemkey(ri, pk(~sk))>),
+                       <'l10', 
+                        h(<h(<<pkc, pkpq, nI>, aenc(~y, pkc), aenc(~rpq, pkpq), ~nR>), 
+                           <'cert', $B, pk(~sk)>, aenc(ri, pk(~sk))>)
+                       >))
+           ) @ #vk )
+      case A_4
+      solve( !KU( ~kid ) @ #vk.10 )
+        case A_2
+        solve( !KU( ~nR ) @ #vk.17 )
+          case B_2
+          solve( !KU( ~nI ) @ #vk.11 )
+            case A_2
+            solve( !KU( senc(<'m4', aenc(~ri, pk(~sk))>,
+                             f(f('empty',
+                                 <'l5', 
+                                  f(~q,
+                                    <'l4', 
+                                     f(f(kemkey(~y, pk(~xc)),
+                                         <'l0', 
+                                          h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                             aenc(~rpq, pk(~skpq)), ~nR>)
+                                         >),
+                                       <'l3', 
+                                        f(f(kemkey(~rpq, pk(~skpq)),
+                                            <'l1', 
+                                             h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                                aenc(~rpq, pk(~skpq)), ~nR>)
+                                            >),
+                                          <'l2', 
+                                           h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                              aenc(~rpq, pk(~skpq)), ~nR>)
+                                          >)
+                                       >)
+                                    >)
+                                 >),
+                               <'l7', 
+                                h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), aenc(~rpq, pk(~skpq)), 
+                                   ~nR>)
+                               >))
+                   ) @ #vk.8 )
+              case A_3
+              solve( !KU( senc(<'m5', 'cert', $P, pk(~sk.1)>,
+                               f(f(f(f('empty',
+                                       <'l5', 
+                                        f(~q,
+                                          <'l4', 
+                                           f(f(kemkey(~y, pk(~xc)),
+                                               <'l0', 
+                                                h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                                   aenc(~rpq, pk(~skpq)), ~nR>)
+                                               >),
+                                             <'l3', 
+                                              f(f(kemkey(~rpq, pk(~skpq)),
+                                                  <'l1', 
+                                                   h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                                      aenc(~rpq, pk(~skpq)), ~nR>)
+                                                  >),
+                                                <'l2', 
+                                                 h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                                    aenc(~rpq, pk(~skpq)), ~nR>)
+                                                >)
+                                             >)
+                                          >)
+                                       >),
+                                     <'l6', h('empty')>),
+                                   <'l9', kemkey(~ri, pk(~sk))>),
+                                 <'l10', 
+                                  h(<
+                                     h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), aenc(~rpq, pk(~skpq)), 
+                                        ~nR>), 
+                                     <'cert', $B, pk(~sk)>, aenc(~ri, pk(~sk))>)
+                                 >))
+                     ) @ #vk.11 )
+                case A_3
+                solve( !KU( senc(<'m6', aenc(~rr, pk(~sk.1))>,
+                                 f(f(f(f('empty',
+                                         <'l5', 
+                                          f(~q,
+                                            <'l4', 
+                                             f(f(kemkey(~y, pk(~xc)),
+                                                 <'l0', 
+                                                  h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                                     aenc(~rpq, pk(~skpq)), ~nR>)
+                                                 >),
+                                               <'l3', 
+                                                f(f(kemkey(~rpq, pk(~skpq)),
+                                                    <'l1', 
+                                                     h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                                        aenc(~rpq, pk(~skpq)), ~nR>)
+                                                    >),
+                                                  <'l2', 
+                                                   h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                                      aenc(~rpq, pk(~skpq)), ~nR>)
+                                                  >)
+                                               >)
+                                            >)
+                                         >),
+                                       <'l6', h('empty')>),
+                                     <'l9', kemkey(~ri, pk(~sk))>),
+                                   <'l11', 
+                                    h(<
+                                       h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                          aenc(~rpq, pk(~skpq)), ~nR>), 
+                                       <'cert', $B, pk(~sk)>, aenc(~ri, pk(~sk))>)
+                                   >))
+                       ) @ #vk.15 )
+                  case B_3
+                  solve( !KU( aenc(~y, pk(~xc)) ) @ #vk.16 )
+                    case B_2
+                    solve( !KU( aenc(~rpq, pk(~skpq)) ) @ #vk.17 )
+                      case B_2
+                      solve( !KU( senc(<'m3', 'cert', $B, pk(~sk)>,
+                                       f(f('empty',
+                                           <'l5', 
+                                            f(~q,
+                                              <'l4', 
+                                               f(f(kemkey(~y, pk(~xc)),
+                                                   <'l0', 
+                                                    h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                                       aenc(~rpq, pk(~skpq)), ~nR>)
+                                                   >),
+                                                 <'l3', 
+                                                  f(f(kemkey(~rpq, pk(~skpq)),
+                                                      <'l1', 
+                                                       h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                                          aenc(~rpq, pk(~skpq)), ~nR>)
+                                                      >),
+                                                    <'l2', 
+                                                     h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                                        aenc(~rpq, pk(~skpq)), ~nR>)
+                                                    >)
+                                                 >)
+                                              >)
+                                           >),
+                                         <'l8', 
+                                          h(<<pk(~xc), pk(~skpq), ~nI>, aenc(~y, pk(~xc)), 
+                                             aenc(~rpq, pk(~skpq)), ~nR>)
+                                         >))
+                             ) @ #vk.18 )
+                        case B_2
+                        solve( !KU( pk(~xc) ) @ #vk.17 )
+                          case A_2
+                          solve( !KU( pk(~skpq) ) @ #vk.18 )
+                            case A_2
+                            SOLVED // trace found
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma P3_forward_secrecy_alice:
+  all-traces
+  "∀ sa A B kid m1 m2 m3 m4 m5 m6 m7 m8 k #i #x.
+    ((A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+      ) @ #i) ∧
+     (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sa ) @ #r) ∨
+      (∃ sb kb #a #r.
+        (B_Accept( sb, B, A, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, kb
+         ) @ #a) ∧
+        (RevealKey( sb ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      ((∃ #r. (RevealLtk( B ) @ #r) ∧ (#r < #i)) ∨
+       ((((∃ #r. RevealLtk( A ) @ #r) ∧ (∃ #r. RevealLtk( B ) @ #r)) ∧
+         ((∃ #r. RevealDH( sa ) @ #r) ∨
+          (∃ sb #s #r. (B_Send2( sb, B, A, m2 ) @ #s) ∧ (RevealDH( sb ) @ #r)))) ∧
+        ((∃ #r. RevealKEM( sa ) @ #r) ∨
+         (∃ sb #s #r.
+           (B_Send2( sb, B, A, m2 ) @ #s) ∧ (RevealKEM( sb ) @ #r)))))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid m1 m2 m3 m4 m5 m6 m7 m8 k #i #x.
+  (A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #i) ∧
+  (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  (∀ sb kb #a #r.
+    (B_Accept( sb, B, A, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, kb
+     ) @ #a) ∧
+    (RevealKey( sb ) @ #r)
+   ⇒
+    ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    ((∀ #r. (RevealLtk( B ) @ #r) ⇒ ¬(#r < #i)) ∧
+     (((∀ #r. (RevealLtk( A ) @ #r) ⇒ ⊥) ∨
+       (∀ #r. (RevealLtk( B ) @ #r) ⇒ ⊥) ∨
+       ((∀ #r. (RevealDH( sa ) @ #r) ⇒ ⊥) ∧
+        (∀ sb #s #r.
+          (B_Send2( sb, B, A, m2 ) @ #s) ∧ (RevealDH( sb ) @ #r) ⇒ ⊥)) ∨
+       ((∀ #r. (RevealKEM( sa ) @ #r) ⇒ ⊥) ∧
+        (∀ sb #s #r.
+          (B_Send2( sb, B, A, m2 ) @ #s) ∧ (RevealKEM( sb ) @ #r) ⇒ ⊥)))))))"
+*/
+by sorry
+
+lemma P3_forward_secrecy_bob:
+  all-traces
+  "∀ sb B A kid m1 m2 m3 m4 m5 m6 m7 m8 k #j #x.
+    ((B_Accept( sb, B, A, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+      ) @ #j) ∧
+     (K( k ) @ #x)) ⇒
+    (((∃ #r. RevealKey( sb ) @ #r) ∨
+      (∃ sa ka #a #r.
+        (A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, ka
+         ) @ #a) ∧
+        (RevealKey( sa ) @ #r))) ∨
+     (((∃ q #l. OracleLeak( kid, q ) @ #l) ∨
+       (∃ y #o. OracleOverride( kid, y ) @ #o)) ∧
+      ((∃ #r. (RevealLtk( A ) @ #r) ∧ (#r < #j)) ∨
+       ((((∃ #r. RevealLtk( A ) @ #r) ∧ (∃ #r. RevealLtk( B ) @ #r)) ∧
+         ((∃ #r. RevealDH( sb ) @ #r) ∨
+          (∃ sa kid2 #s #r.
+            (A_Send1( sa, A, B, kid2, m1 ) @ #s) ∧ (RevealDH( sa ) @ #r)))) ∧
+        ((∃ #r. RevealKEM( sb ) @ #r) ∨
+         (∃ sa kid2 #s #r.
+           (A_Send1( sa, A, B, kid2, m1 ) @ #s) ∧ (RevealKEM( sa ) @ #r)))))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid m1 m2 m3 m4 m5 m6 m7 m8 k #j #x.
+  (B_Accept( sb, B, A, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #j) ∧
+  (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  (∀ sa ka #a #r.
+    (A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, ka
+     ) @ #a) ∧
+    (RevealKey( sa ) @ #r)
+   ⇒
+    ⊥) ∧
+  ((((∀ q #l. (OracleLeak( kid, q ) @ #l) ⇒ ⊥) ∧
+     (∀ y #o. (OracleOverride( kid, y ) @ #o) ⇒ ⊥)) ∨
+    ((∀ #r. (RevealLtk( A ) @ #r) ⇒ ¬(#r < #j)) ∧
+     (((∀ #r. (RevealLtk( A ) @ #r) ⇒ ⊥) ∨
+       (∀ #r. (RevealLtk( B ) @ #r) ⇒ ⊥) ∨
+       ((∀ #r. (RevealDH( sb ) @ #r) ⇒ ⊥) ∧
+        (∀ sa kid2 #s #r.
+          (A_Send1( sa, A, B, kid2, m1 ) @ #s) ∧ (RevealDH( sa ) @ #r) ⇒ ⊥)) ∨
+       ((∀ #r. (RevealKEM( sb ) @ #r) ⇒ ⊥) ∧
+        (∀ sa kid2 #s #r.
+          (A_Send1( sa, A, B, kid2, m1 ) @ #s) ∧ (RevealKEM( sa ) @ #r) ⇒ ⊥)))))))"
+*/
+by sorry
+
+lemma P4_same_key_same_kid:
+  all-traces
+  "∀ sa sb A B A2 B2 kid kid2 tr tr2 k #i #j.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+     (B_Accept( sb, B2, A2, kid2, tr2, k ) @ #j)) ⇒
+    (kid = kid2)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa sb A B A2 B2 kid kid2 tr tr2 k #i #j.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B2, A2, kid2, tr2, k ) @ #j)
+ ∧
+  ¬(kid = kid2)"
+*/
+by sorry
+
+lemma P4_same_kid_same_key:
+  all-traces
+  "∀ sa sb A B kid tr tr2 k k2 #i #j.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+     (B_Accept( sb, B, A, kid, tr2, k2 ) @ #j)) ⇒
+    (k = k2)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa sb A B kid tr tr2 k k2 #i #j.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid, tr2, k2 ) @ #j)
+ ∧
+  ¬(k = k2)"
+*/
+by sorry
+
+lemma P5_dependent_key_alice:
+  all-traces
+  "∀ sa A B kid tr k #i #x.
+    ((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)) ⇒
+    ((∃ #r. RevealKey( sa ) @ #r) ∨
+     (∃ sb kb #a #r.
+       (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sa A B kid tr k #i #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sa ) @ #r) ⇒ ⊥) ∧
+  (∀ sb kb #a #r.
+    (B_Accept( sb, B, A, kid, tr, kb ) @ #a) ∧ (RevealKey( sb ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma P5_dependent_key_bob:
+  all-traces
+  "∀ sb B A kid tr k #j #x.
+    ((B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)) ⇒
+    ((∃ #r. RevealKey( sb ) @ #r) ∨
+     (∃ sa ka #a #r.
+       (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sb B A kid tr k #j #x.
+  (B_Accept( sb, B, A, kid, tr, k ) @ #j) ∧ (K( k ) @ #x)
+ ∧
+  (∀ #r. (RevealKey( sb ) @ #r) ⇒ ⊥) ∧
+  (∀ sa ka #a #r.
+    (A_Accept( sa, A, B, kid, tr, ka ) @ #a) ∧ (RevealKey( sa ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma swap_same_key_alice_trace:
+  exists-trace
+  "∃ sa sb A B kid kid2 tr tr2 k #i #j #r #x.
+    (((((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+        (B_Accept( sb, B, A, kid2, tr2, k ) @ #j)) ∧
+       (¬(kid = kid2))) ∧
+      (RevealKey( sb ) @ #r)) ∧
+     (K( k ) @ #x)) ∧
+    (¬(∃ s #r2. (RevealKey( s ) @ #r2) ∧ (¬(s = sb))))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid kid2 tr tr2 k #i #j #r #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid2, tr2, k ) @ #j) ∧
+  (RevealKey( sb ) @ #r) ∧
+  (K( k ) @ #x)
+ ∧
+  (¬(kid = kid2)) ∧ (∀ s #r2. (RevealKey( s ) @ #r2) ⇒ s = sb)"
+*/
+by sorry
+
+lemma swap_same_key_bob_trace:
+  exists-trace
+  "∃ sa sb A B kid kid2 tr tr2 k #i #j #r #x.
+    (((((A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+        (B_Accept( sb, B, A, kid2, tr2, k ) @ #j)) ∧
+       (¬(kid = kid2))) ∧
+      (RevealKey( sa ) @ #r)) ∧
+     (K( k ) @ #x)) ∧
+    (¬(∃ s #r2. (RevealKey( s ) @ #r2) ∧ (¬(s = sa))))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid kid2 tr tr2 k #i #j #r #x.
+  (A_Accept( sa, A, B, kid, tr, k ) @ #i) ∧
+  (B_Accept( sb, B, A, kid2, tr2, k ) @ #j) ∧
+  (RevealKey( sa ) @ #r) ∧
+  (K( k ) @ #x)
+ ∧
+  (¬(kid = kid2)) ∧ (∀ s #r2. (RevealKey( s ) @ #r2) ⇒ s = sa)"
+*/
+by sorry
+
+lemma swap_same_key_alice_pinned:
+  exists-trace
+  "∃ sa sb A B kid kid2 m1 m2 m3 m4 m5 m6 m7 m8 k #i #j #r #x.
+    (((((A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+         ) @ #i) ∧
+        (B_Accept( sb, B, A, kid2, <m1, kid2, m2, m3, m4, m5, m6, m7, m8>, k
+         ) @ #j)) ∧
+       (¬(kid = kid2))) ∧
+      (RevealKey( sb ) @ #r)) ∧
+     (K( k ) @ #x)) ∧
+    (¬(∃ s #r2. (RevealKey( s ) @ #r2) ∧ (¬(s = sb))))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid kid2 m1 m2 m3 m4 m5 m6 m7 m8 k #i #j #r #x.
+  (A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #i) ∧
+  (B_Accept( sb, B, A, kid2, <m1, kid2, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #j) ∧
+  (RevealKey( sb ) @ #r) ∧
+  (K( k ) @ #x)
+ ∧
+  (¬(kid = kid2)) ∧ (∀ s #r2. (RevealKey( s ) @ #r2) ⇒ s = sb)"
+*/
+by sorry
+
+lemma swap_same_key_bob_pinned:
+  exists-trace
+  "∃ sa sb A B kid kid2 m1 m2 m3 m4 m5 m6 m7 m8 k #i #j #r #x.
+    (((((A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+         ) @ #i) ∧
+        (B_Accept( sb, B, A, kid2, <m1, kid2, m2, m3, m4, m5, m6, m7, m8>, k
+         ) @ #j)) ∧
+       (¬(kid = kid2))) ∧
+      (RevealKey( sa ) @ #r)) ∧
+     (K( k ) @ #x)) ∧
+    (¬(∃ s #r2. (RevealKey( s ) @ #r2) ∧ (¬(s = sa))))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid kid2 m1 m2 m3 m4 m5 m6 m7 m8 k #i #j #r #x.
+  (A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #i) ∧
+  (B_Accept( sb, B, A, kid2, <m1, kid2, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #j) ∧
+  (RevealKey( sa ) @ #r) ∧
+  (K( k ) @ #x)
+ ∧
+  (¬(kid = kid2)) ∧ (∀ s #r2. (RevealKey( s ) @ #r2) ⇒ s = sa)"
+*/
+by sorry
+
+lemma swap_same_key_alice_reuse_pinned:
+  exists-trace
+  "∃ sa sb A B kid kid2 q m1 m2 m3 m4 m5 m6 m7 m8 k #i #j #r #x #o1 #o2
+     #o3.
+    ((((((((MasterGot( A, B, kid, q ) @ #o1) ∧
+           (MasterGot( A, B, kid2, q ) @ #o2)) ∧
+          (SlaveGot( A, B, kid2, q ) @ #o3)) ∧
+         (A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+          ) @ #i)) ∧
+        (B_Accept( sb, B, A, kid2, <m1, kid2, m2, m3, m4, m5, m6, m7, m8>, k
+         ) @ #j)) ∧
+       (¬(kid = kid2))) ∧
+      (RevealKey( sb ) @ #r)) ∧
+     (K( k ) @ #x)) ∧
+    (¬(∃ s #r2. (RevealKey( s ) @ #r2) ∧ (¬(s = sb))))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid kid2 q m1 m2 m3 m4 m5 m6 m7 m8 k #i #j #r #x #o1 #o2
+   #o3.
+  (MasterGot( A, B, kid, q ) @ #o1) ∧
+  (MasterGot( A, B, kid2, q ) @ #o2) ∧
+  (SlaveGot( A, B, kid2, q ) @ #o3) ∧
+  (A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #i) ∧
+  (B_Accept( sb, B, A, kid2, <m1, kid2, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #j) ∧
+  (RevealKey( sb ) @ #r) ∧
+  (K( k ) @ #x)
+ ∧
+  (¬(kid = kid2)) ∧ (∀ s #r2. (RevealKey( s ) @ #r2) ⇒ s = sb)"
+*/
+by sorry
+
+lemma swap_same_key_bob_reuse_pinned:
+  exists-trace
+  "∃ sa sb A B kid kid2 q m1 m2 m3 m4 m5 m6 m7 m8 k #i #j #r #x #o1 #o2
+     #o3.
+    ((((((((MasterGot( A, B, kid, q ) @ #o1) ∧
+           (MasterGot( A, B, kid2, q ) @ #o2)) ∧
+          (SlaveGot( A, B, kid2, q ) @ #o3)) ∧
+         (A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+          ) @ #i)) ∧
+        (B_Accept( sb, B, A, kid2, <m1, kid2, m2, m3, m4, m5, m6, m7, m8>, k
+         ) @ #j)) ∧
+       (¬(kid = kid2))) ∧
+      (RevealKey( sa ) @ #r)) ∧
+     (K( k ) @ #x)) ∧
+    (¬(∃ s #r2. (RevealKey( s ) @ #r2) ∧ (¬(s = sa))))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb A B kid kid2 q m1 m2 m3 m4 m5 m6 m7 m8 k #i #j #r #x #o1 #o2
+   #o3.
+  (MasterGot( A, B, kid, q ) @ #o1) ∧
+  (MasterGot( A, B, kid2, q ) @ #o2) ∧
+  (SlaveGot( A, B, kid2, q ) @ #o3) ∧
+  (A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #i) ∧
+  (B_Accept( sb, B, A, kid2, <m1, kid2, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #j) ∧
+  (RevealKey( sa ) @ #r) ∧
+  (K( k ) @ #x)
+ ∧
+  (¬(kid = kid2)) ∧ (∀ s #r2. (RevealKey( s ) @ #r2) ⇒ s = sa)"
+*/
+by sorry
+
+lemma cross_kid_pinned:
+  exists-trace
+  "∃ sa sb sa2 sb2 A B kid kid2 m1 m2 m3 m4 m5 m6 m7 m8 n1 n2 n3 n4 n5 n6
+     n7 n8 k k2 #i #j #i2 #j2.
+    (((((((A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+           ) @ #i) ∧
+          (B_Accept( sb, B, A, kid2, <m1, kid2, m2, m3, m4, m5, m6, m7, m8>, k
+           ) @ #j)) ∧
+         (A_Accept( sa2, A, B, kid2, <n1, kid2, n2, n3, n4, n5, n6, n7, n8>, k2
+          ) @ #i2)) ∧
+        (B_Accept( sb2, B, A, kid, <n1, kid, n2, n3, n4, n5, n6, n7, n8>, k2
+         ) @ #j2)) ∧
+       (¬(kid = kid2))) ∧
+      (¬(k = k2))) ∧
+     (¬(A = B))) ∧
+    (¬(∃ s #r. RevealKey( s ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb sa2 sb2 A B kid kid2 m1 m2 m3 m4 m5 m6 m7 m8 n1 n2 n3 n4 n5 n6
+   n7 n8 k k2 #i #j #i2 #j2.
+  (A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #i) ∧
+  (B_Accept( sb, B, A, kid2, <m1, kid2, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #j) ∧
+  (A_Accept( sa2, A, B, kid2, <n1, kid2, n2, n3, n4, n5, n6, n7, n8>, k2
+   ) @ #i2) ∧
+  (B_Accept( sb2, B, A, kid, <n1, kid, n2, n3, n4, n5, n6, n7, n8>, k2
+   ) @ #j2)
+ ∧
+  (¬(kid = kid2)) ∧
+  (¬(k = k2)) ∧
+  (¬(A = B)) ∧
+  (∀ s #r. (RevealKey( s ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma cross_kid_reuse_pinned:
+  exists-trace
+  "∃ sa sb sa2 sb2 A B kid kid2 q m1 m2 m3 m4 m5 m6 m7 m8 n1 n2 n3 n4 n5 n6
+     n7 n8 k k2 #i #j #i2 #j2 #o1 #o2 #o3 #o4.
+    (((((((((((MasterGot( A, B, kid, q ) @ #o1) ∧
+              (MasterGot( A, B, kid2, q ) @ #o2)) ∧
+             (SlaveGot( A, B, kid2, q ) @ #o3)) ∧
+            (SlaveGot( A, B, kid, q ) @ #o4)) ∧
+           (A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+            ) @ #i)) ∧
+          (B_Accept( sb, B, A, kid2, <m1, kid2, m2, m3, m4, m5, m6, m7, m8>, k
+           ) @ #j)) ∧
+         (A_Accept( sa2, A, B, kid2, <n1, kid2, n2, n3, n4, n5, n6, n7, n8>, k2
+          ) @ #i2)) ∧
+        (B_Accept( sb2, B, A, kid, <n1, kid, n2, n3, n4, n5, n6, n7, n8>, k2
+         ) @ #j2)) ∧
+       (¬(kid = kid2))) ∧
+      (¬(k = k2))) ∧
+     (¬(A = B))) ∧
+    (¬(∃ s #r. RevealKey( s ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sa sb sa2 sb2 A B kid kid2 q m1 m2 m3 m4 m5 m6 m7 m8 n1 n2 n3 n4 n5 n6
+   n7 n8 k k2 #i #j #i2 #j2 #o1 #o2 #o3 #o4.
+  (MasterGot( A, B, kid, q ) @ #o1) ∧
+  (MasterGot( A, B, kid2, q ) @ #o2) ∧
+  (SlaveGot( A, B, kid2, q ) @ #o3) ∧
+  (SlaveGot( A, B, kid, q ) @ #o4) ∧
+  (A_Accept( sa, A, B, kid, <m1, kid, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #i) ∧
+  (B_Accept( sb, B, A, kid2, <m1, kid2, m2, m3, m4, m5, m6, m7, m8>, k
+   ) @ #j) ∧
+  (A_Accept( sa2, A, B, kid2, <n1, kid2, n2, n3, n4, n5, n6, n7, n8>, k2
+   ) @ #i2) ∧
+  (B_Accept( sb2, B, A, kid, <n1, kid, n2, n3, n4, n5, n6, n7, n8>, k2
+   ) @ #j2)
+ ∧
+  (¬(kid = kid2)) ∧
+  (¬(k = k2)) ∧
+  (¬(A = B)) ∧
+  (∀ s #r. (RevealKey( s ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.5.1
+Git revision: UNKNOWN, branch: UNKNOWN
+Compiled at: 2026-03-08 09:49:47.765662 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: /Users/aman/Projects/binding-matters/tamarin/models/muckle_sharp.spthy
+
+  processing time: 8.90s
+  
+  executable (exists-trace): analysis incomplete (1 steps)
+  P1_secrecy_alice (all-traces): analysis incomplete (1 steps)
+  P1_secrecy_bob (all-traces): analysis incomplete (1 steps)
+  P2_agreement_alice (all-traces): analysis incomplete (1 steps)
+  P2_agreement_bob (all-traces): falsified - found trace (16 steps)
+  P3_forward_secrecy_alice (all-traces): analysis incomplete (1 steps)
+  P3_forward_secrecy_bob (all-traces): analysis incomplete (1 steps)
+  P4_same_key_same_kid (all-traces): analysis incomplete (1 steps)
+  P4_same_kid_same_key (all-traces): analysis incomplete (1 steps)
+  P5_dependent_key_alice (all-traces): analysis incomplete (1 steps)
+  P5_dependent_key_bob (all-traces): analysis incomplete (1 steps)
+  swap_same_key_alice_trace (exists-trace): analysis incomplete (1 steps)
+  swap_same_key_bob_trace (exists-trace): analysis incomplete (1 steps)
+  swap_same_key_alice_pinned (exists-trace): analysis incomplete (1 steps)
+  swap_same_key_bob_pinned (exists-trace): analysis incomplete (1 steps)
+  swap_same_key_alice_reuse_pinned (exists-trace): analysis incomplete (1 steps)
+  swap_same_key_bob_reuse_pinned (exists-trace): analysis incomplete (1 steps)
+  cross_kid_pinned (exists-trace): analysis incomplete (1 steps)
+  cross_kid_reuse_pinned (exists-trace): analysis incomplete (1 steps)
+
+==============================================================================

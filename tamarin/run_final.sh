@@ -6,10 +6,11 @@
 #   Pass 1: in every design, the runs that reached a verdict in the cloud triage, quickest first.
 #   Pass 2: in every design, the remaining runs, each up to its full limit (P4, P5 and P2 first, the
 #           published protocol before its variants), designs in this order.
-# Usage (from the repository root):  caffeinate -dimsu bash tamarin/run_final.sh
+# Usage (from the repository root):  caffeinate -dimsu bash tamarin/run_final.sh [design ...]
+#   e.g. bash tamarin/run_final.sh hovelmanns clermont_henrich muckle_sharp   (A-035)
 set -u
 cd "$(dirname "$0")"
-DESIGNS="muckle_pp clermont_henrich muckle_sharp hovelmanns"
+DESIGNS="${*:-muckle_pp clermont_henrich muckle_sharp hovelmanns}"   # or name the designs, in the order to run (A-035)
 plan() { if [ -f "plans/$1-final.txt" ]; then echo "plans/$1-final.txt"; else echo "plans/$1.txt"; fi; }
 run() {   # design, extra options
   local d=$1; shift

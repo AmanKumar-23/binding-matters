@@ -277,3 +277,10 @@ Never edit an old entry; add a dated correction instead.
 - Check (`python -m analysis.e1_check`, no H4 test; `results/e1-session2-rerun-check.txt`): AC power, Low Power Mode off, clean tree; no exclusions; thermal level 0 at the start and end of every sub-block, no sub-block reruns; every design run in QKD mode; constant bytes and QKD bits per protocol. Session valid, no rerun
 - This is session 2's one pre-registered rerun ("in full on another day"). It counts unless my supervisor counts the aborted start of 25 Nov 10:08 as the rerun (deviation 2); then H4 is reported as not decided
 - Plan: Fri 27 session 3 (stop `run_final.sh` with Ctrl-C first), then the H4 test (S9) on sessions 1, 2 (this file) and 3, without `bench_20261125-060153.csv` and `bench_20261125-100824.csv` <!-- A-034 -->
+
+## 2026-11-26 (Thu) · ~00:50–09:20 IST run by me; checked and committed by Claude · Final Tamarin runs on the Mac (S5): pass 1 and the start of pass 2
+- Done: `caffeinate -dimsu bash tamarin/run_final.sh` on the M2, stopped with Ctrl-C before E1 session 2. Pass 1 (the 262 runs that reached a verdict in the cloud, all four designs) in about 2 h; pass 2: all 10 runs of Muckle++-style and 4 of 9 of Clermont and Henrich (A-035). Note: `tamarin/results/mac-final.md`; Mac runs in `tamarin/results/<design>-mac/`, collected in `tamarin/results/verdicts.csv`
+- Result: every one of the 262 pass-1 verdicts is the same as in the cloud; the Mac is about 2.2 times as fast
+- Result: pass 2 gave 12 new verdicts, none against the notes: Muckle++-style with binding on now verifies P1, P3, P4 (same key ⇒ same kID) and P5 in every setting tested; Clermont and Henrich's published protocol now verifies P1 and P3 for Bob under override too; seven F* cells became F. Two Muckle++-style runs (`P4_same_kid_same_key` under reuse, both bindings) reached the 5.4 GB heap cap and stay F*
+- H1: unchanged
+- Next: the rest of pass 2, Hövelmanns et al. first (its open P5 lemmas bear on H1): `bash tamarin/run_final.sh hovelmanns clermont_henrich muckle_sharp`, between E1 sessions only <!-- A-035 -->

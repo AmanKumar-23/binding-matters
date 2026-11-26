@@ -329,3 +329,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written
 - Where: the files above (`<!-- A-034 -->` in the log) · commit `e1-session-2-rerun`
 - Counted: yes, as report text (about 200 words)
+
+### A-035 · 2026-11-26 · Sprint S5, final Tamarin runs on the Mac (pass 1, start of pass 2): check · Claude Opus 5.5 (claude.ai)
+- Type: review (Mac verdicts against the cloud triage) + code (`tamarin/run_final.sh` takes the design order as arguments; `.gitignore` rule for uncompressed Muckle# traces) + text (`tamarin/results/mac-final.md`, research-log entry); the Mac runs are mine
+- Prompt: my "Pass 1, DONE"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `tamarin/results/mac-final.md`; `tamarin/results/verdicts.csv` with the Mac rows; the change in `tamarin/run_final.sh` and `.gitignore` (`A-035` on the changed lines); Muckle#'s Mac traces gzip-compressed; research-log entry
+- Kept: all as written
+- Where: the files above · commit `tamarin-mac-pass1`
+- Counted: yes, as code (3 lines) and as report text (about 1,000 words)

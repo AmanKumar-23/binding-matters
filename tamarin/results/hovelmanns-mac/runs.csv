@@ -1,0 +1,52 @@
+design,binding,setting,flags,run_id,lemma,verdict,detail,steps,seconds,peak_mb,heap,limit_s,host,date,tamarin,model_sha
+hovelmanns,on,honest,-D=LTK,honest_ltk,P2_agreement_bob,falsified,all-traces: falsified - found trace (5 steps),5,0.6,155,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,honest,,honest,P4_same_key_same_kid,verified,all-traces: verified (6 steps),6,0.5,140,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,LEAK,-D=LEAK -D=LTK,leak_ltk,P2_agreement_bob,falsified,all-traces: falsified - found trace (5 steps),5,0.6,154,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,LEAK,-D=BIND_OFF -D=LEAK,leak_off,P4_same_key_same_kid,verified,all-traces: verified (6 steps),6,0.5,145,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,LEAK,-D=LEAK,leak,P4_same_key_same_kid,verified,all-traces: verified (6 steps),6,0.6,137,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,honest,-D=BIND_OFF,honest_off,P4_same_key_same_kid,verified,all-traces: verified (6 steps),6,0.5,136,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=LTK,override_ltk,P2_agreement_bob,falsified,all-traces: falsified - found trace (5 steps),5,0.8,189,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,honest,,honest,executable,verified,exists-trace: verified (13 steps),13,1.1,159,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,LEAK,-D=LEAK,leak,executable,verified,exists-trace: verified (13 steps),13,1.2,155,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,REUSE,-D=REUSE -D=LTK,reuse_ltk,P2_agreement_bob,falsified,all-traces: falsified - found trace (5 steps),5,0.9,225,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,honest,-D=MAC_REVERSED,honest_rev,executable,verified,exists-trace: verified (13 steps),13,1.2,165,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,honest,,honest,P4_same_kid_same_key,verified,all-traces: verified (38 steps),38,1.6,156,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,honest,-D=BIND_OFF,honest_off,P4_same_kid_same_key,verified,all-traces: verified (38 steps),38,1.4,156,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE,override,P4_same_key_same_kid,verified,all-traces: verified (29 steps),29,1.6,187,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE,override,executable,verified,exists-trace: verified (13 steps),13,1.6,219,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,REUSE,-D=REUSE,reuse,executable,verified,exists-trace: verified (13 steps),13,1.8,256,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,REUSE,-D=REUSE,reuse,P4_same_key_same_kid,verified,all-traces: verified (33 steps),33,1.8,245,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,honest,-D=LTK,honest_ltk,P2_agreement_alice,verified,all-traces: verified (92 steps),92,2.6,225,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,honest,,honest,P5_dependent_key_alice,verified,all-traces: verified (109 steps),109,3.2,211,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,honest,-D=BIND_OFF,honest_off,P5_dependent_key_alice,verified,all-traces: verified (109 steps),109,2.8,195,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,honest,-D=MAC_REVERSED,honest_rev,P5_dependent_key_alice,verified,all-traces: verified (109 steps),109,3.4,222,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,LEAK,-D=BIND_OFF -D=LEAK,leak_off,P4_same_kid_same_key,verified,all-traces: verified (90 steps),90,3.5,189,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,LEAK,-D=LEAK,leak,P4_same_kid_same_key,verified,all-traces: verified (90 steps),90,3.9,199,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,LEAK,-D=LEAK -D=LTK,leak_ltk,P2_agreement_alice,verified,all-traces: verified (160 steps),160,5.1,326,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,honest,-D=LTK -D=KEMREV,honest_ltk_kem,P1_secrecy_alice,verified,all-traces: verified (238 steps),238,6.8,355,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,honest,-D=LTK -D=KEMREV,honest_ltk_kem,P3_forward_secrecy_alice,verified,all-traces: verified (238 steps),238,6.8,358,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,honest,-D=BIND_OFF,honest_off,P5_dependent_key_bob,verified,all-traces: verified (206 steps),206,6.2,260,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,honest,,honest,P5_dependent_key_bob,verified,all-traces: verified (206 steps),206,6.9,288,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,honest,-D=MAC_REVERSED,honest_rev,P5_dependent_key_bob,verified,all-traces: verified (206 steps),206,7.4,301,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,LEAK,-D=BIND_OFF -D=LEAK,leak_off,P5_dependent_key_alice,verified,all-traces: verified (237 steps),237,7.8,291,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,LEAK,-D=LEAK,leak,P5_dependent_key_alice,verified,all-traces: verified (237 steps),237,8.8,323,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,REUSE,-D=BIND_OFF -D=REUSE,reuse_off,P4_same_kid_same_key,falsified,all-traces: falsified - found trace (14 steps),14,6.6,580,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,OVERRIDE,-D=BIND_OFF -D=OVERRIDE,override_off,P4_same_key_same_kid,falsified,all-traces: falsified - found trace (14 steps),14,10.6,1756,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,OVERRIDE,-D=BIND_OFF -D=OVERRIDE,override_off,P4_same_kid_same_key,falsified,all-traces: falsified - found trace (14 steps),14,8.7,451,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=SPLIT_KEYS -D=MAC_REVERSED,override_rev,rev_nonpartners_same_key_pinned,verified,exists-trace: verified (16 steps),16,8.8,1296,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,LEAK,-D=BIND_OFF -D=LEAK,leak_off,P5_dependent_key_bob,verified,all-traces: verified (461 steps),461,18.1,458,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=SPLIT_KEYS,override_split,split_key_partners_differ,verified,exists-trace: verified (16 steps),16,12.4,1732,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,LEAK,-D=LEAK,leak,P5_dependent_key_bob,verified,all-traces: verified (461 steps),461,20.1,506,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE,override,P4_same_kid_same_key,verified,all-traces: verified (356 steps),356,18.9,498,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,REUSE,-D=REUSE,reuse,P4_same_kid_same_key,verified,all-traces: verified (271 steps),271,15.1,495,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,OVERRIDE,-D=BIND_OFF -D=OVERRIDE,override_off,P5_dependent_key_alice,falsified,all-traces: falsified - found trace (15 steps),15,19.5,915,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=LTK,override_ltk,P2_agreement_alice,verified,all-traces: verified (488 steps),488,21.0,826,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=SPLIT_KEYS -D=MAC_REVERSED,override_rev,executable,verified,exists-trace: verified (13 steps),13,19.4,2607,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=SPLIT_KEYS,override_split,executable,verified,exists-trace: verified (13 steps),13,18.5,2538,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,REUSE,-D=REUSE -D=LTK,reuse_ltk,P2_agreement_alice,verified,all-traces: verified (570 steps),570,28.5,877,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,REUSE,-D=BIND_OFF -D=REUSE,reuse_off,P4_same_key_same_kid,falsified,all-traces: falsified - found trace (14 steps),14,105.6,2964,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,OVERRIDE,-D=BIND_OFF -D=OVERRIDE,override_off,P5_dependent_key_bob,falsified,all-traces: falsified - found trace (15 steps),15,36.3,930,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,honest,-D=LTK -D=KEMREV,honest_ltk_kem,P1_secrecy_bob,verified,all-traces: verified (1206 steps),1206,53.8,1489,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,honest,-D=LTK -D=KEMREV,honest_ltk_kem,P3_forward_secrecy_bob,verified,all-traces: verified (1206 steps),1206,53.8,1476,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,REUSE,-D=REUSE -D=LTK -D=KEMREV,reuse_ltk_kem,P3_forward_secrecy_bob,falsified,all-traces: falsified - found trace (13 steps),13,262.7,3640,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE,override,P5_dependent_key_alice,verified,all-traces: verified (3552 steps),3552,235.3,3230,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16

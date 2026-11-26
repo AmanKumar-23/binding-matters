@@ -45,3 +45,8 @@ lit/code/
 
 # Smoke-run output (A-025)
 data/smoke/
+
+# AI-BEGIN A-035
+# Muckle# traces are committed gzip-compressed (.json.gz); the uncompressed .json (up to 54 MB) stay local
+tamarin/results/muckle_sharp-*/*.json
+# AI-END A-035

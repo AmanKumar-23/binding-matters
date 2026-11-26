@@ -1,0 +1,158 @@
+digraph "trace_ClermontHenrich_SL2-AS0-CL0-A1-C1-NB_P2_agreement_alice-case_1-case_1-A_3_case_1-B_3_case_2-B_1-A_3-B_1-B_1-A_3-A_3-A_1-B_1-B_1-A_1-B_1" {
+nodesep="0.3";
+ranksep="0.3";
+node[fontsize="8",fontname="Helvetica",width="0.3",height="0.2"];
+edge[fontsize="8",fontname="Helvetica"];
+n4[shape="record",label="{{<n0> A_St3( ~sid, $A, $B, pk(~sk), pk(~sk.1), AE1, KE1, pk(~ske), MA2, AE4, KE3,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AE2, KE4, ~kid, ~q, MA4\l)\l|<n1> In( MA1 )}|{<n2> #i : A_4[A_Accept( ~sid, $A, $B, ~kid, \<AE1, pk(~ske), MA2, AE4, AE2, ~kid, MA4, MA1\>,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KS1\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)]\l}|{<n3> !SessKey( ~sid, KS1 )}}",fillcolor="#d5d897",style="filled",fontcolor="black",role="Undefined"];
+n5[label="#vf : isend",shape="ellipse"];
+n6[label="#vk : coerce[!KU( MA1 )]",shape="ellipse"];
+n12[shape="record",label="{{<n7> A_St2( ~sid, $A, $B, pk(~sk), pk(~sk.1), AE1, KE1, pk(~ske),\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MA2, AE4, KE3, AE2, KE4\l)\l|<n8> GetKeyResp( ~sid, $A, $B,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;~kid, ~q\l)\l}|{<n9> #vr : A_3[A_Send( ~sid, $A, $B, ~kid )]}|{<n10> A_St3( ~sid, $A, $B, pk(~sk), pk(~sk.1), AE1, KE1, pk(~ske), MA2,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AE4, KE3, AE2, KE4, ~kid, ~q, MA4\l)\l|<n11> Out( \<AE2, ~kid, MA4\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\>\l)\l}}",fillcolor="#a1dd9b",style="filled",fontcolor="black",role="Undefined"];
+n13[label="#vk.1 : coerce[!KU( MA3 )]",shape="ellipse"];
+n14[label="#vl.1 : irecv",shape="ellipse"];
+n23[shape="record",label="{{<n15> A_St1( ~sid, $A, $B, pk(~sk.1), AE1,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KE1\l)\l|<n16> !Ltk( $A, ~sk )|<n17> Fr( ~rs )|<n18> In( \<pk(~ske), MA2, AE4\> )}|{<n19> #vr.1 : A_2[A_Eph( ~sid, AE2 )]}|{<n20> A_St2( ~sid, $A, $B, pk(~sk), pk(~sk.1), AE1, KE1,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pk(~ske), MA2, AE4, KE3, AE2, KE4\l)\l|<n21> !KEMSecret( ~sid,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KE4\l)\l|<n22> GetKeyReq( ~sid, $A,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$B\l)\l}}",fillcolor="#a8dd9a",style="filled",fontcolor="black",role="Undefined"];
+n24[label="#vf.2 : isend",shape="ellipse"];
+n25[label="#vk.2 : coerce[!KU( ~kid.1 )]",shape="ellipse"];
+n26[label="#vl.2 : irecv",shape="ellipse"];
+n36[shape="record",label="{{<n27> GetKeyReq( ~sid, $A, $B )|<n28> Fr( ~kid )|<n29> Fr( ~q )}|{<n30> #vr.2 : KME_GetKey[MasterGot( $A, $B, ~kid, ~q )]}|{<n31> GetKeyResp( ~sid, $A,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$B, ~kid, ~q\l)\l|<n32> KMEPending( $A, $B, ~kid,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;~q, 'honest'\l)\l|<n33> !KMELog( $A, $B,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;~kid, ~q\l)\l|<n34> !KMEFresh( ~q )|<n35> Out( ~kid )}}",fillcolor="#c7d998",style="filled",fontcolor="black",role="Undefined"];
+n37[label="#vk.3 : coerce[!KU( MA2 )]",shape="ellipse"];
+n38[label="#vl.3 : irecv",shape="ellipse"];
+n45[shape="record",label="{{<n39> Fr( ~sid )|<n40> Fr( ~r1 )|<n41> !Pk( $B, pk(~sk.1) )}|{<n42> #vr.3 : A_1[A_Start( ~sid, $A, $B )]}|{<n43> A_St1( ~sid, $A, $B, pk(~sk.1), AE1, KE1 )|<n44> Out( AE1 )}}",fillcolor="#a5dd9a",style="filled",fontcolor="black",role="Undefined"];
+n46[label="#vk.4 : coerce[!KU( AE4 )]",shape="ellipse"];
+n47[label="#vl.4 : irecv",shape="ellipse"];
+n53[shape="record",label="{{<n48> Fr( ~sk )}|{<n49> #vr.4 : Register[Register( $A )]}|{<n50> !Ltk( $A, ~sk )|<n51> !Pk( $A, pk(~sk) )|<n52> Out( pk(~sk) )}}",fillcolor="#b9db99",style="filled",fontcolor="black",role="Undefined"];
+n54[label="#vk.5 : coerce[!KU( AE2 )]",shape="ellipse"];
+n60[shape="record",label="{{<n55> Fr( ~sk.1 )}|{<n56> #vr.5 : Register[Register( $B )]}|{<n57> !Ltk( $B, ~sk.1 )|<n58> !Pk( $B, pk(~sk.1) )|<n59> Out( pk(~sk.1) )}}",fillcolor="#b9db99",style="filled",fontcolor="black",role="Undefined"];
+n61[label="#vk.6 : coerce[!KU( MA4 )]",shape="ellipse"];
+n67[shape="record",label="{{<n62> B_St2( ~sid.1, $B, $A, pk(~sk), pk(~sk.1), pk(~ske), AE1,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AE4, KE1, KE3, MA2, AE2, KE4, ~kid.1, MA4\l)\l|<n63> GetKeyWithIDResp( ~sid.1,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$B, $A, ~kid.1, ~q\l)\l}|{<n64> #vr.6 : B_3[B_Accept( ~sid.1, $B, $A, ~kid.1,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\<AE1, pk(~ske), MA2, AE4, AE2, ~kid.1, MA4, MA1\>, KS1\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)]\l}|{<n65> !SessKey( ~sid.1, KS1 )|<n66> Out( MA1 )}}",fillcolor="#b4db99",style="filled",fontcolor="black",role="Undefined"];
+n68[label="#vk.7 : coerce[!KU( AE1 )]",shape="ellipse"];
+n74[shape="record",label="{{<n69> B_St1( ~sid.1, $B, $A, pk(~sk), pk(~sk.1), ~ske, AE1, AE4, KE1,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KE3, MA2\l)\l|<n70> In( \<AE2, ~kid.1, MA4\> )}|{<n71> #vr.7 : B_2}|{<n72> B_St2( ~sid.1, $B, $A, pk(~sk), pk(~sk.1), pk(~ske), AE1,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AE4, KE1, KE3, MA2, AE2, KE4, ~kid.1, MA4\l)\l|<n73> GetKeyWithIDReq( ~sid.1,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$B, $A, ~kid.1\l)\l}}",fillcolor="#b1dc9a",style="filled",fontcolor="black",role="Undefined"];
+n75[label="#vk.8 : coerce[!KU( AE5 )]",shape="ellipse"];
+n80[shape="record",label="{{<n76> GetKeyWithIDReq( ~sid.1, $B, $A, ~kid.1 )|<n77> KMEPending( $A, $B, ~kid.1, ~q, 'reuse' )}|{<n78> #vr.8 : KME_GetKeyWithIDs[SlaveGot( $A, $B, ~kid.1, ~q )]}|{<n79> GetKeyWithIDResp( ~sid.1, $B, $A, ~kid.1, ~q )}}",fillcolor="#afdc9a",style="filled",fontcolor="black",role="Undefined"];
+n81[label="#vf.9 : isend",shape="ellipse"];
+n82[label="#vk.9 : coerce[!KU( pk(~ske) )]",shape="ellipse"];
+n93[shape="record",label="{{<n83> Fr( ~sid.1 )|<n84> Fr( ~ske )|<n85> Fr( ~r2 )|<n86> !Ltk( $B, ~sk.1 )|<n87> !Pk( $A, pk(~sk) )|<n88> In( AE1 )}|{<n89> #vr.9 : B_1[B_Start( ~sid.1, $B, $A ),\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;B_Eph( ~sid.1, pk(~ske) )]\l}|{<n90> B_St1( ~sid.1, $B, $A, pk(~sk), pk(~sk.1), ~ske,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AE1, AE4, KE1, KE3, MA2\l)\l|<n91> !KEMSecret( ~sid.1,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;~ske\l)\l|<n92> Out( \<pk(~ske), MA2, \l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AE4\>\l)\l}}",fillcolor="#a3dd9b",style="filled",fontcolor="black",role="Undefined"];
+n94[label="#vk.10 : coerce[!KU( AE3 )]",shape="ellipse"];
+n103[shape="record",label="{{<n95> GetKeyReq( ~sid.2, $A, $B )|<n96> !KMEFresh( ~q )|<n97> Fr( ~kid.1 )}|{<n98> #vr.10 : Oracle_Reuse_Issue[MasterGot( $A, $B, ~kid.1, ~q ),\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OracleReuse( ~kid.1, ~q )]\l}|{<n99> GetKeyResp( ~sid.2, $A, $B,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;~kid.1, ~q\l)\l|<n100> KMEPending( $A, $B, ~kid.1,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;~q, 'reuse'\l)\l|<n101> !KMELog( $A, $B,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;~kid.1, ~q\l)\l|<n102> Out( ~kid.1 )}}",fillcolor="#aadc9a",style="filled",fontcolor="black",role="Undefined"];
+n104[label="#vk.11 : coerce[!KU( PK1 )]",shape="ellipse"];
+n113[shape="record",label="{{<n105> A_St1( ~sid.2, $A, $B, pk(~sk.1), AE3,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KE2\l)\l|<n106> !Ltk( $A, ~sk )|<n107> Fr( ~rs.1 )|<n108> In( \<PK1, MA3, AE5\> )}|{<n109> #vr.11 : A_2[A_Eph( ~sid.2, AE6 )]}|{<n110> A_St2( ~sid.2, $A, $B, pk(~sk), pk(~sk.1), AE3, KE2,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PK1, MA3, AE5, KE5, AE6, KE6\l)\l|<n111> !KEMSecret( ~sid.2,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KE6\l)\l|<n112> GetKeyReq( ~sid.2,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$A, $B\l)\l}}",fillcolor="#a8dd9a",style="filled",fontcolor="black",role="Undefined"];
+n120[shape="record",label="{{<n114> Fr( ~sid.2 )|<n115> Fr( ~r1.1 )|<n116> !Pk( $B, pk(~sk.1) )}|{<n117> #vr.12 : A_1[A_Start( ~sid.2, $A, $B )]}|{<n118> A_St1( ~sid.2, $A, $B, pk(~sk.1), AE3, KE2 )|<n119> Out( AE3 )}}",fillcolor="#a5dd9a",style="filled",fontcolor="black",role="Undefined"];
+n121[label="#vf.13 : isend",shape="ellipse"];
+n132[shape="record",label="{{<n122> Fr( ~sid.3 )|<n123> Fr( ~ske.1 )|<n124> Fr( ~r2.1 )|<n125> !Ltk( $B, ~sk.1 )|<n126> !Pk( $A, pk(~sk) )|<n127> In( AE3 )}|{<n128> #vr.13 : B_1[B_Start( ~sid.3, $B, $A ),\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;B_Eph( ~sid.3, PK1 )]\l}|{<n129> B_St1( ~sid.3, $B, $A, pk(~sk), pk(~sk.1), ~ske.1,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AE3, AE5, KE2, KE5, MA3\l)\l|<n130> !KEMSecret( ~sid.3,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;~ske.1\l)\l|<n131> Out( \<PK1, MA3, AE5\>\l)\l}}",fillcolor="#a3dd9b",style="filled",fontcolor="black",role="Undefined"];
+n133[label="#vr.14 : d_0_snd",shape="ellipse"];
+n134[label="#vr.15 : d_0_fst",shape="ellipse"];
+n135[label="#vf.16 : isend",shape="ellipse"];
+n141[shape="record",label="{{<n136> A_St2( ~sid.2, $A, $B, pk(~sk), pk(~sk.1), AE3, KE2, PK1,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MA3, AE5, KE5, AE6, KE6\l)\l|<n137> GetKeyResp( ~sid.2, $A, $B,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;~kid.1, ~q\l)\l}|{<n138> #vr.16 : A_3[A_Send( ~sid.2, $A, $B, ~kid.1 )]}|{<n139> A_St3( ~sid.2, $A, $B, pk(~sk), pk(~sk.1), AE3, KE2, PK1, MA3, AE5,\l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KE5, AE6, KE6, ~kid.1, ~q, MA5\l)\l|<n140> Out( \<AE6, ~kid.1, \l&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MA5\>\l)\l}}",fillcolor="#a1dd9b",style="filled",fontcolor="black",role="Undefined"];
+n142[label="#vr.17 : d_0_snd",shape="ellipse"];
+n143[label="#vr.18 : d_0_fst",shape="ellipse"];
+n144[label="#vr.19 : d_0_snd",shape="ellipse"];
+n145[label="#vr.20 : d_0_fst",shape="ellipse"];
+n146[label="#vr.21 : d_0_snd",shape="ellipse"];
+n147[label="#vf.22 : isend",shape="ellipse"];
+n148[label="#vr.22 : d_0_fst",shape="ellipse"];
+n149[label="#vr.23 : d_0_snd",shape="ellipse"];
+n150[label="#vr.24 : d_0_snd",shape="ellipse"];
+n151[label="#vr.25 : d_0_snd",shape="ellipse"];
+n152[label="#vr.26 : d_0_fst",shape="ellipse"];
+n153[label="#vr.27 : d_0_fst",shape="ellipse"];
+n5 -> n4:n1[color="gray30"];
+n12:n10 -> n4:n0[style="bold",weight="10.0"];
+n12:n11 -> n47[color="gray30"];
+n14 -> n133[color="orangered2"];
+n14 -> n153[color="orangered2"];
+n23:n20 -> n12:n7[style="bold",weight="10.0"];
+n23:n22 -> n36:n27[style="bold",weight="10.0"];
+n24 -> n23:n18[color="gray30"];
+n26 -> n142[color="orangered2"];
+n36:n31 -> n12:n8[style="bold",weight="10.0"];
+n36:n34 -> n103:n96[style="bold",weight="10.0",color="gray50"];
+n38 -> n144[color="orangered2"];
+n38 -> n152[color="orangered2"];
+n45:n43 -> n23:n15[style="bold",weight="10.0"];
+n45:n44 -> n68[color="orangered2"];
+n47 -> n148[color="orangered2"];
+n47 -> n149[color="orangered2"];
+n53:n50 -> n23:n16[style="bold",weight="10.0",color="gray50"];
+n53:n50 -> n113:n106[style="bold",weight="10.0",color="gray50"];
+n53:n51 -> n93:n87[style="bold",weight="10.0",color="gray50"];
+n53:n51 -> n132:n126[style="bold",weight="10.0",color="gray50"];
+n60:n57 -> n93:n86[style="bold",weight="10.0",color="gray50"];
+n60:n57 -> n132:n125[style="bold",weight="10.0",color="gray50"];
+n60:n58 -> n45:n41[style="bold",weight="10.0",color="gray50"];
+n60:n58 -> n120:n116[style="bold",weight="10.0",color="gray50"];
+n67:n66 -> n6[color="orangered2"];
+n74:n72 -> n67:n62[style="bold",weight="10.0"];
+n74:n73 -> n80:n76[style="bold",weight="10.0"];
+n80:n79 -> n67:n63[style="bold",weight="10.0"];
+n81 -> n74:n70[color="gray30"];
+n93:n90 -> n74:n69[style="bold",weight="10.0"];
+n93:n92 -> n38[color="gray30"];
+n103:n99 -> n141:n137[style="bold",weight="10.0"];
+n103:n100 -> n80:n77[style="bold",weight="10.0"];
+n113:n110 -> n141:n136[style="bold",weight="10.0"];
+n113:n112 -> n103:n95[style="bold",weight="10.0"];
+n120:n118 -> n113:n105[style="bold",weight="10.0"];
+n120:n119 -> n94[color="orangered2"];
+n121 -> n93:n88[color="gray30"];
+n132:n131 -> n14[color="gray30"];
+n133 -> n134[color="orangered2"];
+n133 -> n151[color="orangered2"];
+n134 -> n13[color="orangered2"];
+n135 -> n113:n108[color="gray30"];
+n141:n140 -> n26[color="gray30"];
+n142 -> n143[color="orangered2"];
+n143 -> n25[color="orangered2"];
+n144 -> n145[color="orangered2"];
+n144 -> n146[color="orangered2"];
+n145 -> n37[color="orangered2"];
+n146 -> n46[color="orangered2"];
+n147 -> n132:n127[color="gray30"];
+n148 -> n54[color="orangered2"];
+n149 -> n150[color="orangered2"];
+n150 -> n61[color="orangered2"];
+n151 -> n75[color="orangered2"];
+n152 -> n82[color="orangered2"];
+n153 -> n104[color="orangered2"];
+n6 -> n5[color="red",style="dashed"];
+n13 -> n135[color="red",style="dashed"];
+n14 -> n135[color="red",style="dashed"];
+n25 -> n81[color="red",style="dashed"];
+n37 -> n24[color="red",style="dashed"];
+n38 -> n24[color="red",style="dashed"];
+n46 -> n24[color="red",style="dashed"];
+n54 -> n81[color="red",style="dashed"];
+n61 -> n81[color="red",style="dashed"];
+n68 -> n121[color="red",style="dashed"];
+n75 -> n135[color="red",style="dashed"];
+n82 -> n24[color="red",style="dashed"];
+n94 -> n147[color="red",style="dashed"];
+n104 -> n135[color="red",style="dashed"];
+n133 -> n135[color="red",style="dashed"];
+n144 -> n24[color="red",style="dashed"];
+{
+rank="sink";
+n154[shape="plain",label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" CELLPADDING="1"><TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">AE1</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">aenc(~r1, pk(~sk.1))</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">AE2</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">aenc(~rs, pk(~ske))</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">AE3</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">aenc(~r1.1, pk(~sk.1))</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">AE4</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">aenc(~r2, pk(~sk))</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">AE5</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">aenc(~r2.1, pk(~sk))</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">KE1</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">kemkey(~r1, pk(~sk.1))</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">KE2</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">kemkey(~r1.1, pk(~sk.1))</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">KE3</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">kemkey(~r2, pk(~sk))</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">KE4</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">kemkey(~rs, pk(~ske))</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">CF1</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">cf(&lt;&lt;KE4, $A, pk(~sk), $B, pk(~sk.1), pk(~ske), KE1, KE3, KE4&gt;, <BR ALIGN="LEFT"/> &#32;&#32;&#32;&lt;~q, 'empty'&gt;, 'KEM-QKD-Hybrid KEX', '512'&gt;)</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">KC1</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">kc(CF1)</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">KE5</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">kemkey(~r2.1, pk(~sk))</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">KS1</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">ks(CF1)</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">MA2</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">mac(KE1, &lt;pk(~ske), &lt;AE1, AE4&gt;, $A&gt;)</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">MA4</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">mac(KE3, &lt;AE2, &lt;AE1, AE4&gt;, $B&gt;)</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">MA1</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">mac(KC1, &lt;KE1, pk(~ske), MA2, KE3, MA4&gt;)</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">PK1</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">pk(~ske.1)</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">AE6</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">aenc(~rs.1, PK1)</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">MA5</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">mac(KE5, &lt;AE6, &lt;AE3, AE5&gt;, $B&gt;)</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">KE6</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">kemkey(~rs.1, PK1)</TD></TR>
+                                                                 <TR><TD ALIGN="LEFT" VALIGN="TOP"><FONT COLOR="#000000">MA3</FONT></TD> <TD ALIGN="LEFT" VALIGN="TOP">=</TD> <TD ALIGN="LEFT" VALIGN="TOP">mac(KE2, &lt;PK1, &lt;AE3, AE5&gt;, $A&gt;)</TD></TR></TABLE>>];
+
+}
+n4:n2 -> n154[style="invis"];
+
+}
