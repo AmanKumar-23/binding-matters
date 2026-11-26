@@ -320,3 +320,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written; whether the start counts as session 2's rerun is for me and my supervisor
 - Where: the files above (`A-033` on the changed lines) · commit `e1-session-2-aborted-start`
 - Counted: yes, as code (2 lines) and as report text (about 400 words)
+
+### A-034 · 2026-11-26 · Sprint S6, E1 session 2 rerun: check · Claude Opus 5.5 (claude.ai)
+- Type: review (data check with the A-027 script) + text (research-log entry); the run is mine
+- Prompt: my "Pass 1, DONE", after Claude found the new session files
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `results/e1-session2-rerun-check.txt` (output of `analysis/e1_check.py`, run in Claude's workspace on a copy of the file: session valid); research-log entry
+- Kept: all as written
+- Where: the files above (`<!-- A-034 -->` in the log) · commit `e1-session-2-rerun`
+- Counted: yes, as report text (about 200 words)

@@ -271,3 +271,9 @@ Never edit an old entry; add a dated correction instead.
 - For S8 (to decide with my supervisor): as defined, P2 cannot hold for the party that sends the last message, in any design (Bob here and in the other three), so H3 needs to be read on the side that receives the last confirmation
 - Disclosure: not triggered
 - Next: S8 (binding rule); the Mac run of the final proofs (`tamarin/run_final.sh`): its first pass is short, its second pass needs far more hours than the nights left before the report <!-- A-032 -->
+
+## 2026-11-26 (Thu) · 09:22–09:54 run by me; checked and committed by Claude · E1 session 2, rerun (S6): valid
+- Done: `bash scripts/e1_session.sh 2` on the M2 at commit 20fa9fc, on AC power (clean tree; since the pre-registration commit e65d115 the bench code is unchanged and `scripts/e1_session.sh` changed only in how it names its log, A-033): 27,000 runs (`data/raw/e1/bench_20261126-092259.csv`, `logs/e1-session2-20261126-0922.txt`). The Tamarin runs on the Mac (`tamarin/run_final.sh`) were stopped with Ctrl-C before the session started, so nothing else ran during it
+- Check (`python -m analysis.e1_check`, no H4 test; `results/e1-session2-rerun-check.txt`): AC power, Low Power Mode off, clean tree; no exclusions; thermal level 0 at the start and end of every sub-block, no sub-block reruns; every design run in QKD mode; constant bytes and QKD bits per protocol. Session valid, no rerun
+- This is session 2's one pre-registered rerun ("in full on another day"). It counts unless my supervisor counts the aborted start of 25 Nov 10:08 as the rerun (deviation 2); then H4 is reported as not decided
+- Plan: Fri 27 session 3 (stop `run_final.sh` with Ctrl-C first), then the H4 test (S9) on sessions 1, 2 (this file) and 3, without `bench_20261125-060153.csv` and `bench_20261125-100824.csv` <!-- A-034 -->
