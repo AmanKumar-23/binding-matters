@@ -1,0 +1,73 @@
+% AI-BEGIN A-044
+% AI draft for sprint W3 (logged as A-044 in logs/ai-use.md). Not Aman's own text: none of it goes into
+% the submitted paper as his own work before his supervisors' written agreement (logs/agreements/), and any
+% use is declared as AI-assisted (Acknowledgment). Build and template: paper/README.md.
+%
+% With the official IEEE Access template (ieeeaccess.cls) in this folder, the paper builds in that class.
+% Without it, it builds as an IEEEtran journal preview with the same text.
+\IfFileExists{ieeeaccess.cls}{%
+  \documentclass{ieeeaccess}\def\bmaccess{1}%
+}{%
+  \documentclass[journal]{IEEEtran}\def\bmaccess{0}%
+}
+\input{preamble.tex}
+
+\newcommand{\bmtitle}{Binding Matters: Symbolic Verification and Benchmarking of Key-Identifier Handling in Hybrid QKD--PQC Key Exchange}
+\newcommand{\bmrunning}{Binding Matters: Key-Identifier Handling in Hybrid QKD--PQC Key Exchange}
+\newcommand{\bmkeywords}{Authenticated key exchange, ETSI GS QKD 014, formal verification, hybrid key exchange, key identifier, post-quantum cryptography, quantum key distribution, Tamarin prover}
+\newcommand{\bmdraftnote}{AI draft (logs/ai-use.md, A-044): drafted by Claude, not the authors' own text; author list, affiliations, e-mail addresses and funding to be confirmed.}
+
+\begin{document}
+
+\ifnum\bmaccess=1
+  \history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+  \doi{10.1109/ACCESS.2017.DOI}
+  \title{\bmtitle}
+  \author{\uppercase{Aman Kumar}\authorrefmark{1}, \uppercase{Jatin Sharma}\authorrefmark{2}, and \uppercase{Sunil Kumar}\authorrefmark{2}}
+  \address[1]{Department of Computer Science and Engineering, Faculty of Technology, University of Delhi, Delhi, India (e-mail: amanku123123@gmail.com)}
+  \address[2]{\confirm{Affiliation and e-mail to be confirmed}}
+  \tfootnote{\bmdraftnote{} \confirm{Funding statement to be confirmed.}}
+  \markboth{A. Kumar \headeretal: \bmrunning}{A. Kumar \headeretal: \bmrunning}
+  \corresp{Corresponding author: Aman Kumar (e-mail: amanku123123@gmail.com).}
+  \begin{abstract}
+  \input{sections/00-abstract.ai-draft.tex}
+  \end{abstract}
+  \begin{keywords}
+  \bmkeywords
+  \end{keywords}
+  \titlepgskip=-15pt
+  \maketitle
+\else
+  \title{\bmtitle}
+  \author{Aman~Kumar, Jatin~Sharma, and~Sunil~Kumar%
+  \thanks{\bmdraftnote}%
+  \thanks{A. Kumar is with the Department of Computer Science and Engineering, Faculty of Technology, University of Delhi, Delhi, India (e-mail: amanku123123@gmail.com). \confirm{Affiliations and e-mail addresses of J. Sharma and S. Kumar, author order and funding to be confirmed.}}}
+  \markboth{IEEE Access (preview build with IEEEtran; see paper/README.md)}{Kumar \MakeLowercase{\textit{et al.}}: \bmrunning}
+  \maketitle
+  \begin{abstract}
+  \input{sections/00-abstract.ai-draft.tex}
+  \end{abstract}
+  \begin{IEEEkeywords}
+  \bmkeywords
+  \end{IEEEkeywords}
+\fi
+
+\input{sections/01-introduction.ai-draft.tex}
+\input{sections/02-related.ai-draft.tex}
+\input{sections/03-model.ai-draft.tex}
+\input{sections/04-designs.ai-draft.tex}
+\input{sections/05-method.ai-draft.tex}
+\input{sections/06-verification.ai-draft.tex}
+\input{sections/07-rule.ai-draft.tex}
+\input{sections/08-cost.ai-draft.tex}
+\input{sections/09-discussion.ai-draft.tex}
+\input{sections/10-conclusion.ai-draft.tex}
+
+\bibliographystyle{IEEEtran}
+\bibliography{../lit/references,extra-refs}
+
+\input{sections/11-biographies.ai-draft.tex}
+
+\EOD
+\end{document}
+% AI-END A-044

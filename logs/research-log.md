@@ -339,3 +339,11 @@ Never edit an old entry; add a dated correction instead.
 ## 2026-11-27 (Fri) · Claude session (~11:38 IST) · Context block v2.9
 - Done: context block v2.9 (`logs/context-block-v2.9.txt`) for a new chat: sprint status, H1–H5 decisions, open items and supervisor decisions; H4's rank-based interval as pre-registered; Clermont & Henrich's key-ID carriage (A-043). The finish runbook now points to v2.9 and its supervisor email lists split-key override for H1 and our reading of Muckle#'s key ID
 - Next: push; W3 (paper draft) <!-- A-043 -->
+
+## 2026-11-27 (Fri) · Claude session (~12:20–14:50 IST) · Sprint W3: paper draft (Step 34)
+- Done: IEEE Access paper draft in `paper/`, one file per section, from the design documents, the results chapter and the result files (A-044); every section reviewed with the Step 34 questions and fixed (`paper/review-step34.ai-draft.md`); a 14-page preview PDF built with IEEEtran
+- Check: Table III equals `results/rq1_matrix.md` (script); Tables II, VII and VIII, the H4 and H5 numbers and the Tamarin run counts checked by script against their files; every table and figure is referenced
+- Correction: Clermont & Henrich's recovery time at 10 kbit/s is 1.21 ms (median 1.2146 ms), not 1.22; fixed in the paper and in `report/results.ai-draft.md`, Table 6.1, with the exact wasted-key medians
+- Template: the official IEEE Access class could not be downloaded (IEEE sites not reachable from Claude's workspace or from the Mac shell); the source follows its conventions and switches to it when `ieeeaccess.cls` is in `paper/`
+- Open (for me and my supervisors): author list and order, affiliations, e-mail, funding, biographies; the readings of P2, split-key override and Muckle#'s key ID; 11 references added by Claude to verify and import into Zotero; the database searches behind the novelty sentence
+- Next: W4 (report) <!-- A-044 -->

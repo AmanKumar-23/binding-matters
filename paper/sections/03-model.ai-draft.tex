@@ -1,0 +1,86 @@
+% AI-BEGIN A-044
+\section{System Model, Adversary and Properties}
+\label{sec:model}
+
+\subsection{Roles and Key Delivery}
+Two parties, Alice (the initiator) and Bob (the responder), run a hybrid handshake. Each is an SAE of one KME that serves every SAE pair (Fig.~\ref{fig:system}). The party that calls \emph{Get key} is the master SAE: Alice in three of the designs and Bob in that of H\"ovelmanns et al.~(Table~\ref{tab:designs}). The master receives a QKD key $q$ and its key ID $\kid$; the key ID travels to the peer in a handshake message; and the peer fetches $q$ with \emph{Get key with key IDs}. The session key is derived from $q$, the post-quantum KEM secrets and, where the design has one, a classical Diffie--Hellman secret. Table~\ref{tab:notation} collects the notation.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  actor/.style={draw, rounded corners=2pt, minimum width=15mm, minimum height=7mm, align=center, fill=gray!8},
+  msg/.style={-{Stealth[length=1.8mm]}, semithick},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
+  adv/.style={draw, dashed, rounded corners=2pt, align=left, font=\scriptsize, fill=red!4, inner sep=3pt}
+]
+\node[actor] (A) at (0,0) {Alice\\[-1pt]\scriptsize(master SAE)};
+\node[actor] (K) at (3.6,0) {KME\\[-1pt]\scriptsize(ETSI 014)};
+\node[actor] (B) at (7.2,0) {Bob\\[-1pt]\scriptsize(slave SAE)};
+\foreach \n in {A,K,B} \draw[gray!70] (\n.south) -- ++(0,-4.3);
+\draw[msg] (0,-0.95) -- node[lbl, above=1pt]{\emph{Get key} (slave $=$ Bob)} (3.6,-0.95);
+\draw[msg] (3.6,-1.55) -- node[lbl, above=1pt]{$(q,\ \kid)$} (0,-1.55);
+\draw[msg] (0,-2.25) -- node[lbl, above=1pt, pos=0.27]{$m_1,\ \kid$} node[lbl, above=1pt, pos=0.75]{bound or not} (7.2,-2.25);
+\draw[msg] (7.2,-2.95) -- node[lbl, above=1pt]{\emph{Get key with key IDs} ($\kid$)} (3.6,-2.95);
+\draw[msg] (3.6,-3.55) -- node[lbl, above=1pt]{$q$} (7.2,-3.55);
+\draw[msg] (7.2,-4.25) -- node[lbl, above=1pt]{$m_2,\dots$ (key confirmation, if any)} (0,-4.25);
+\node[adv, anchor=north] at (3.6,-4.75) {Oracle powers at the KME: \emph{leak} (the adversary learns $q$),\\ \emph{override} (it chooses $q$ for $\kid$), \emph{reuse} (it gets $q$ delivered\\ again or under another key ID)};
+\node[font=\scriptsize, anchor=north] at (3.6,-5.85) {Session key $K = \mathrm{KDF}(q,\ \text{KEM and DH secrets}\ [,\ \kid, \dots])$};
+\end{tikzpicture}
+\caption{QKD key delivery through ETSI GS QKD 014 inside a hybrid handshake. The master SAE fetches $(q,\kid)$ and sends $\kid$ to its peer, which fetches $q$ by that key ID. Whether $\kid$ is bound into the session differs between designs; the master is Bob in the design of H\"ovelmanns et al.}
+\label{fig:system}
+\end{figure}
+
+\subsection{Adversary and Assumptions}
+The adversary controls the network and may reveal session keys, long-term keys and the per-session KEM and Diffie--Hellman secrets, as far as each property allows (Section~\ref{sec:props}). Its power over key delivery is fixed by four \emph{oracle settings}, compiled from one model:
+\begin{itemize}
+\item \emph{Honest}: each key is delivered once to the master and once to the named slave.
+\item \emph{Leak}: the adversary learns a key of its choice.
+\item \emph{Override}: the adversary chooses the key delivered for a key ID, which amounts to a compromised KME.
+\item \emph{Reuse}: the KME delivers a key to a second session, either again under the same key ID or under a new one.
+\end{itemize}
+Each power has its own action fact, so a trace shows which power it uses. For H\"ovelmanns et al., we also ran a \emph{split-key} form of override in which the adversary sets each part of a QKD key separately (Section~\ref{sec:verification}). All symbolic results rest on five assumptions:
+\begin{enumerate}
+\item[A1)] perfect cryptography: the adversary controls the network but cannot break primitives;
+\item[A2)] KDFs, MACs, KEMs and signatures are function symbols, and XOR uses Tamarin's built-in theory;
+\item[A3)] one KME serves every SAE, and the channel between an SAE and the KME is authentic and confidential;
+\item[A4)] the four oracle settings above;
+\item[A5)] unbounded sessions, with any bounded result labelled as such.
+\end{enumerate}
+
+\subsection{Properties}
+\label{sec:props}
+We check five properties for every design. A sixth, no silent downgrade to a mode without QKD, was planned and not modelled.
+\begin{itemize}
+\item \emph{P1, secrecy (hybrid)}: the adversary does not learn a session key unless it revealed that key or the long-term keys that authenticate it, or compromised every key source of the session: the QKD key (by leak or override), the KEM secret and, where present, the Diffie--Hellman secret.
+\item \emph{P2, injective agreement}: each accepted session has exactly one partner session that agrees on the session key, the key ID and both identities. Section~\ref{sec:verification} reports the accepted-partner form of this lemma, and Section~\ref{sec:rule} uses Lowe's injective agreement over Run events~\cite{lowe1997hierarchy}.
+\item \emph{P3, forward secrecy}: as P1, but long-term keys may be revealed after the session ends.
+\item \emph{P4, key-ID consistency}, as two lemmas: two honest sessions with the same session key used the same key ID (\PA), and two honest sessions with the same key ID derived the same session key (\PB).
+\item \emph{P5, no dependent keys}: a session key stays secret while the keys of non-partner sessions are revealed. Partners are sessions with matching transcripts, never sessions that merely share a key ID, so a swapped key ID cannot make two sessions partners.
+\end{itemize}
+Each lemma runs in the corruption setting it needs: P1 and P3 with long-term-key and KEM reveals (and Diffie--Hellman reveals in the two Muckle designs), P2 with long-term-key reveals, and P4 and P5 with session-key reveals only.
+
+\begin{table}[t]
+\caption{Notation}
+\label{tab:notation}
+\centering
+\footnotesize
+\begin{tabular}{@{}L{0.26\columnwidth}L{0.66\columnwidth}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+SAE, KME & Secure application entity; key management entity, also called key server (ETSI GS QKD 014) \\
+Alice, Bob & Initiator and responder of a handshake \\
+$q$, $\kid$ & QKD key and its key ID \\
+Honest, leak, override, reuse & Oracle settings (Section~\ref{sec:model}) \\
+A1--A5 & Symbolic assumptions \\
+P1--P5 & Properties; \PA: same key $\Rightarrow$ same key ID; \PB: same key ID $\Rightarrow$ same key \\
+$C$ & Candidate binding fields: key ID, both SAE IDs, multicast set, mode flag, protocol identifier, transcript hash \\
+KC & Key confirmation: a MAC under a key derived from the session key, checked by the peer before it accepts \\
+V, F, \Fs, -- & Verified; falsified with a trace; falsified by a trace found by another run that is also a trace of this configuration; no verdict within the limits \\
+\mkb & \mk{} with the key ID and SAE IDs in the KDF input (our variant) \\
+$\Delta$ & Equivalence margin: 2\% of the binding-off median latency \\
+\bottomrule
+\end{tabular}
+\end{table}
+% AI-END A-044

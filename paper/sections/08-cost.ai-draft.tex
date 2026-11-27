@@ -1,0 +1,73 @@
+% AI-BEGIN A-044
+\section{Cost and Key Scarcity (RQ4, RQ5)}
+\label{sec:cost}
+
+\subsection{Cost per Handshake (RQ4a)}
+E1 measured 81,000 handshakes in three sessions, with no run excluded. Table~\ref{tab:cost} gives the cost per handshake. Binding changes no size: bytes, messages and QKD key are the same with binding on and off in every design, because the key ID travels in all variants and binding only changes what enters a MAC or the key derivation.
+
+\begin{table*}[t]
+\caption{Cost per Handshake (Binding On and Off Together). Latencies Are Medians in Milliseconds, Given as the Range Over the Three E1 Sessions}
+\label{tab:cost}
+\centering
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrccc@{}}
+\toprule
+Design & Bytes on the wire & Messages & QKD key (bits) & Median latency, 0~ms KME latency & 10~ms & 50~ms \\
+\midrule
+Baseline X25519 + ML-KEM-768 & 2,344 & 2 & 0 & 0.194--0.196 & 0.87--1.30 & 0.94--1.35 \\
+\mk & 7,200 & 8 & 256 & 1.334--1.378 & 31.2--32.8 & 112.4--113.0 \\
+\mpp & 2,510 & 2 & 256 & 1.187--1.231 & 30.3--31.9 & 111.5--112.0 \\
+\hpsv & 4,594 & 2 & 512 & 1.206--1.251 & 30.2--32.0 & 111.5--112.1 \\
+\ch & 4,660 & 4 & 256 & 1.225--1.272 & 30.2--32.1 & 111.5--112.1 \\
+\bottomrule
+\multicolumn{7}{@{}p{\textwidth}@{}}{\scriptsize The baseline authenticates neither party and makes no KME call. Each median comes with its p95, p99, interquartile range and 95\% bootstrap interval in the artifact.}
+\end{tabular*}
+\end{table*}
+
+The key server dominates. Every design makes two KME calls per handshake, which take a median of 0.89--0.93~ms of the 1.19--1.38~ms that a handshake takes at 0~ms injected latency, and 28.3--29.8~ms and 109.5--109.8~ms at 10 and 50~ms. At 0~ms, the rest of the handshake, cryptography included, takes 0.30--0.45~ms. A nominal injected latency of 10~ms thus becomes 14--15~ms per call on this testbed, so the measured key-fetch time, not the nominal one, is what readers should compare with their own KME. The baseline never calls the KME, yet its median rises from 0.19~ms in the 0~ms block to 0.87--1.35~ms in the other blocks, which is why designs are compared only within a block. Because the baseline is unauthenticated, the difference between it and the designs mixes the cost of QKD with the cost of authentication.
+
+\subsection{The Latency Cost of Binding (RQ4b)}
+Our fourth hypothesis (H4) is supported. In all 36 cells, the 90\% rank-based interval of the Hodges--Lehmann shift lies inside $\pm2\%$ of the binding-off median, so every TOST passes at $\alpha = 0.05$ (Fig.~\ref{fig:h4}). The shifts lie between $-0.30\%$ and $+0.32\%$, and the interval ends between $-0.82\%$ and $+0.88\%$, at most 0.44 of the margin. The largest shift is 140~\textmu s (0.125\%, \mpp, 50~ms block, third session), and Cliff's delta lies between $-0.025$ and $0.071$. In 5 of the 36 cells the interval excludes zero, all with binding slower: by 2.1--3.0~\textmu s in four cells at 0~ms and by the 140~\textmu s above. These shifts are detectable but small, and none appears in all three sessions, so the supported claim is ``less than 2\%'', not ``no effect''.
+
+The sensitivity analyses agree. Without 1.5$\times$IQR outliers, 36 of 36 cells pass, with shifts from $-0.32\%$ to $+0.31\%$; with the bootstrap interval, 36 of 36 pass, each interval 0.99--1.01 times as wide as the rank-based one. On CPU time, 32 of 36 cells pass. The four that miss are at 10 or 50~ms, where CPU time is noisy (interquartile range up to 30\% of the median) and the shifts go both ways ($-68$ to $+117$~\textmu s); every 0~ms cell passes. We therefore claim the result for latency only.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig5_h4_tost.png}
+\caption{H4: Hodges--Lehmann shift of median latency (binding on minus off) with its 90\% rank-based interval, for each design, session and KME latency, against the $\pm2\%$ margin.}
+\label{fig:h4}
+\end{figure*}
+
+\subsection{Behaviour as the Key Pool Drains (RQ5)}
+In E2, every replicate's key accounting balanced. Table~\ref{tab:e2} gives the medians across replicates. In the main cells, the handshakes that found no QKD key completed in PQ-only fallback, and none failed. Our fifth hypothesis (H5) is supported at both refill rates for both outcomes: Kruskal--Wallis tests give $p \le 1.3\times10^{-21}$ with $\varepsilon^2$ between 0.84 and 0.94; with Holm's correction, every pair of designs differs in success rate, and in recovery time every pair except \ch{} against \hpsv{} (Fig.~\ref{fig:h5}). Without 1.5$\times$IQR outliers, all four tests still reject.
+
+\begin{table}[t]
+\caption{Key Starvation (E2): Medians Across Replicates}
+\label{tab:e2}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{QKD-mode share} & \multicolumn{2}{c}{Recovery (ms)} & Wasted \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Design & 10~kbit/s & 1~kbit/s & 10~kbit/s & 1~kbit/s & (kbit) \\
+\midrule
+\mk & 3.66\% & 0.358\% & 1.62 & 1.63 & 28.29 \\
+\mpp & 3.05\% & 0.298\% & 1.39 & 1.39 & 29.18 \\
+\hpsv & 1.53\% & 0.150\% & 1.21 & 1.22 & 32.26 \\
+\ch & 3.22\% & 0.314\% & 1.21 & 1.22 & 31.74 \\
+\bottomrule
+\multicolumn{6}{@{}p{\columnwidth}@{}}{\scriptsize QKD-mode share: handshakes completed with a QKD key. Wasted: QKD key taken by handshakes that did not complete, per replicate of the fault cell (5\% KME failures, 10~kbit/s).}
+\end{tabular*}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig6_h5_e2.png}
+\caption{H5: QKD-mode share and recovery time per design at refill rates of 10 and 1~kbit/s (30 replicates each; dots are replicates, lines medians).}
+\label{fig:h5}
+\end{figure*}
+
+The differences are mechanical. With back-to-back handshakes, every refilled key becomes exactly one QKD-mode session: 2,343 per minute at 10~kbit/s with 256-bit keys, and 1,171 for the design of \hpsv, whose key is 512~bits. The QKD-mode share is therefore keys per minute over handshakes per minute, and recovery takes about one handshake. H5 shows that the designs differ in speed and key size, not that one of them copes better with starvation. In the fault cell, 5\% injected failures wasted about 28--32~kbit per replicate in every design.
+% AI-END A-044

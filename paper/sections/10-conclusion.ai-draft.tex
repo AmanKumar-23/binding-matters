@@ -1,0 +1,16 @@
+% AI-BEGIN A-044
+\section{Conclusion}
+\label{sec:conclusion}
+
+We checked four published hybrid QKD--PQC handshakes against one symbolic adversary who controls the GS QKD 014 key server, and measured them side by side. Where the key ID is not bound, override or reuse breaks key-ID consistency and dependent-key resistance; where it is bound by MAC or by key derivation, both properties hold wherever Tamarin reached a verdict, with one exception under split-key override (RQ1). No dependent-key attack on the XOR combiner of H\"ovelmanns et al.\ was found, but three settings remain open (RQ2). A deletion search gives a minimal rule: bind the key ID, and confirm keys in both directions (RQ3). Binding costs no bytes and changed median latency by less than 2\% in every cell of a pre-registered benchmark, in which the key server dominated handshake time (RQ4). Under key starvation, the designs differ as their key size and speed predict (RQ5).
+
+Future work should close the open cells on a machine with more memory, run the corrected secrecy lemmas, model ETSI TS 104 146, multicast and the downgrade property, test the binding rule on further designs, and repeat the benchmark with mutual TLS, a real key server and the authors' own implementations.
+
+\section*{Data and Code Availability}
+The Tamarin models, implementations, raw benchmark data, analysis scripts and logs of this study are available in the project repository \confirm{URL}, archived at \confirm{Zenodo DOI}.
+
+\section*{Acknowledgment}
+The first author thanks Dr. Jatin Sharma and Dr. Sunil Kumar for their supervision \confirm{wording and author roles to be agreed}.
+
+\emph{Use of generative AI.} This study and this manuscript were produced with extensive help from Claude, a large language model by Anthropic (mainly the model Claude Opus 5.5), used through claude.ai between 2 and 27 November 2026. Claude drafted the text of every section of this manuscript, including the abstract, tables and figure captions; drafted the Tamarin models, the protocol implementations, the benchmark harness and the analysis scripts; ran the triage of the Tamarin proofs and the statistical analyses; and drew all figures (Fig.~\ref{fig:system} in TikZ, Figs.~\ref{fig:h1}--\ref{fig:h5} with Python code). The benchmark sessions and the final Tamarin runs ran on the first author's laptop. Every AI contribution is logged, with the files it concerns, in the project repository (\texttt{logs/ai-use.md}). The authors take responsibility for the content \confirm{after their review; this statement must be updated to match the final text}.
+% AI-END A-044

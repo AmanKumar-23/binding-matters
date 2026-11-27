@@ -50,3 +50,14 @@ data/smoke/
 # Muckle# traces are committed gzip-compressed (.json.gz); the uncompressed .json (up to 54 MB) stay local
 tamarin/results/muckle_sharp-*/*.json
 # AI-END A-035
+
+# AI-BEGIN A-044
+# IEEE Access template files (third-party; copy them into paper/, see paper/README.md)
+paper/*.cls
+paper/*.sty
+paper/*.fd
+paper/*.png
+paper/*.jpg
+# Paper build output (the draft PDF is sent to Aman, not committed)
+paper/*.pdf
+# AI-END A-044

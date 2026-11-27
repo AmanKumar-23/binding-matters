@@ -155,14 +155,14 @@ E1 ran three sessions on three days (24, 26 and 27 November 2026), each with 1,0
 
 E2 ran each design for 30 replicates of 60 s at refill rates of 10 and 1 kbit/s, each from an empty pool, plus a fault cell with 5% injected key-server failures (10 replicates per design at 10 kbit/s). Every replicate's key accounting balances: no unaccounted bits (`results/h5_summary.txt`).
 
-**Table 6.1.** Medians across replicates (`results/h5_summary.txt`).
+**Table 6.1.** Medians across replicates (`results/h5_summary.txt`; exact values in `results/h5_replicates.csv`).
 
 | Design | QKD-mode handshakes at 10 kbit/s | at 1 kbit/s | Recovery time at 10 kbit/s (ms) | at 1 kbit/s (ms) | Key wasted in the fault cell (bits per replicate) |
 |---|---|---|---|---|---|
-| Muckle# | 3.66% | 0.358% | 1.62 | 1.63 | 28,290 |
-| Muckle++-style | 3.05% | 0.298% | 1.39 | 1.39 | 29,180 |
-| Hövelmanns et al. | 1.53% | 0.150% | 1.21 | 1.22 | 32,260 |
-| Clermont & Henrich | 3.22% | 0.314% | 1.22 | 1.22 | 31,740 |
+| Muckle# | 3.66% | 0.358% | 1.62 | 1.63 | 28,288 |
+| Muckle++-style | 3.05% | 0.298% | 1.39 | 1.39 | 29,184 |
+| Hövelmanns et al. | 1.53% | 0.150% | 1.21 | 1.22 | 32,256 |
+| Clermont & Henrich | 3.22% | 0.314% | 1.21 | 1.22 | 31,744 |
 
 In the main cells, the other handshakes completed in PQ-only fallback and none failed. **H5 is supported** at both refill rates for both outcomes: Kruskal–Wallis p ≤ 1.3e−21, ε² 0.84–0.94; pairwise with Holm, every pair differs in success rate, and in recovery time every pair except Clermont & Henrich against Hövelmanns et al. (`results/h5_tests.csv`; Figure 6, `results/figs/fig6_h5_e2.png`). Without 1.5×IQR outliers all four tests still reject (`results/s9_supplement.txt`).
 

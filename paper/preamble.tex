@@ -1,0 +1,44 @@
+% AI-BEGIN A-044
+% Packages and macros for the paper (W3 draft). Loaded by main.ai-draft.tex after the class.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\graphicspath{{../results/figs/}}
+
+% Every page of this draft carries its AI-use status (logs/ai-use.md, A-044).
+\usepackage{draftwatermark}
+\SetWatermarkText{AI DRAFT (A-044)}
+\SetWatermarkScale{0.42}
+\SetWatermarkColor[gray]{0.94}
+
+% Notation (Table I)
+\newcommand{\kid}{\ensuremath{\mathit{kID}}}
+\newcommand{\Fs}{F\textsuperscript{*}}
+\newcommand{\mk}{Muckle\#}
+\newcommand{\mkb}{Muckle\#+B}
+\newcommand{\mpp}{Muckle++-style}
+\newcommand{\hpsv}{H\"ovelmanns et al.}
+\newcommand{\ch}{Clermont and Henrich}
+\newcommand{\PA}{P4a}
+\newcommand{\PB}{P4b}
+
+% Items Aman or his supervisors must supply or check before submission (red in the draft).
+\newcommand{\confirm}[1]{\textcolor{red}{[#1]}}
+
+% Lines that differ between ieeeaccess.cls and the IEEEtran preview (see README.md).
+\ifnum\bmaccess=1
+  \newcommand{\bmparstart}[2]{\PARstart{#1}{#2}}
+\else
+  \newcommand{\bmparstart}[2]{\IEEEPARstart{#1}{#2}}
+  \providecommand{\EOD}{}
+\fi
+% AI-END A-044

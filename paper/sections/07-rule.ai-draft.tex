@@ -1,0 +1,69 @@
+% AI-BEGIN A-044
+\section{A Minimal Key-ID Binding Rule (RQ3)}
+\label{sec:rule}
+
+\subsection{Key Confirmation Is Needed}
+For the binding rule, we read P2 as Lowe's injective agreement~\cite{lowe1997hierarchy}: each role records a Run event when it has computed the key and sent its last message, and when a session accepts, a peer session with the same identities, key ID and key must have reached its Run event before, with no other session of the same role accepting the same data. Our third hypothesis (H3) was that no rule without key confirmation gives P2 in all four handshakes. It is tested on the largest rule, every modelled field of $C$ bound by MAC or by KDF, without key confirmation; if neither variant gives P2, no smaller rule can either, provided that binding fewer fields never strengthens agreement (monotonicity).
+
+Table~\ref{tab:h3} gives P2 on the generic model. Without key confirmation, neither binding gives P2 for Bob in any setting: he accepts as he sends his message, before Alice holds the key, so no Alice session can have reached its Run event (a 7-step trace). KDF-bound, Alice has no P2 either: nothing in Bob's message is checked, so the adversary can assemble one from other sessions' ciphertexts under a real key ID, and Alice accepts a key that no Bob session holds (12 steps). With key confirmation both ways, P2 holds for both roles in the honest and leak settings with either binding.
+
+\begin{table}[t]
+\caption{P2 (Run-Based) on the Generic Model, in the Honest, Leak, Override and Reuse Settings}
+\label{tab:h3}
+\centering
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llcc@{}}
+\toprule
+Rule & KC & P2 for Alice & P2 for Bob \\
+\midrule
+All modelled fields, MAC-bound & no & V V V V & F F F F \\
+All modelled fields, KDF-bound & no & F F F F & F F F F \\
+All modelled fields, MAC-bound & yes & V V V V & V V -- -- \\
+All modelled fields, KDF-bound & yes & V V -- -- & V V V V \\
+Key ID only, MAC-bound & no & F F F F & F F F F \\
+\bottomrule
+\multicolumn{4}{@{}p{\columnwidth}@{}}{\scriptsize KC: key confirmation both ways. Triage at 10~minutes per lemma; -- no verdict. The last row is the monotonicity test.}
+\end{tabular*}
+\end{table}
+
+The designs agree. In the designs of \mpp{} and \hpsv, Alice computes her key only from Bob's last message and Bob accepts as he sends it, so any trace in which Bob accepts falsifies the Run-based P2 for Bob. In the design of \ch, Alice computes her key before her last message, so the Run-based P2 for Bob can hold without Alice's confirmation: it is verified in the honest, leak and reuse settings and falsified under override (12 steps). There the adversary has the KME hand Alice and Bob two different keys of its choice under one key ID; $\tau_2$ covers the key ID but not the QKD key, so Bob accepts a key that Alice does not hold. \mk{} already confirms keys in both directions and lies outside H3's claim. H3 is therefore supported, under monotonicity and the Run-based reading of P2. Under the accepted-partner reading of Section~\ref{sec:verification}, the party that sends the last message never has P2, whatever the binding.
+
+\subsection{Deletion Search}
+With key confirmation in place, the search removes one field at a time (Table~\ref{tab:minimal}). KDF-bound, both orders end at the key ID alone, so the minimal rule is unique there. MAC-bound, order~A keeps the key ID and leaves the transcript hash undecided: with the key ID only, P2 for Alice in the honest setting got no verdict within 10~minutes, and a search aid for the counterexample that would make the hash necessary found none within 15~minutes; order~B was not run. The SAE IDs and the protocol identifier could go in every pass. The only removal that breaks a property is the key ID's: without it, the adversary under override has the KME give two of Bob's key IDs crossed keys, so Alice and Bob accept one key under two key IDs, and \PA{} fails even with key confirmation (13 steps KDF-bound, 15 steps MAC-bound). The SAE IDs are implied in this model because KEM-based authentication puts both static keys into the session key, and the protocol identifier cannot matter with one protocol in the model.
+
+\begin{table}[t]
+\caption{Minimality of the Binding Fields (Generic Model, With Key Confirmation)}
+\label{tab:minimal}
+\centering
+\footnotesize
+\begin{tabular}{@{}L{0.27\columnwidth}L{0.31\columnwidth}L{0.31\columnwidth}@{}}
+\toprule
+Field & KDF-bound (orders A and B) & MAC-bound (order A) \\
+\midrule
+Key ID & Needed: \PA{} falsified under override & Needed: \PA{} falsified under override \\
+Both SAE IDs & Removed & Removed \\
+Protocol identifier & Removed & Removed \\
+Transcript hash (without key ID) & Removed & Undecided \\
+Multicast set, mode flag & Not modelled & Not modelled \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Rule}
+Within its scope, the four designs as we model them, the GS QKD 014 oracle with leak, override and reuse, and P1--P5 under A1--A5, the search gives the following rule, worded with the key words of RFC 2119~\cite{bradner1997key,leiba2017ambiguity}:
+\begin{itemize}
+\item[R1)] The key ID of each QKD key that enters the session key MUST be bound into the handshake, either as an input of the key derivation (KDF-bound) or under MACs that the peer checks before accepting, keyed with material derived from the QKD key and the post-quantum secret (MAC-bound). A field that covers the key ID, such as a hash of every message including the key ID, binds it as well.
+\item[R2)] Each party MUST receive key confirmation from its peer before it accepts: a MAC under a key derived from the session key. The party that sends the last message therefore needs a further message from its peer.
+\item[R3)] Both SAE IDs and a transcript hash SHOULD be bound. Neither was needed once R1 and R2 held, but only because of properties a design may lack: identities bound through KEM-based authentication, and key confirmation keyed by the session key.
+\item[R4)] A protocol identifier MAY be bound.
+\end{itemize}
+R1 and R2 are the deletion-minimal rule; R3 and R4 are not needed for P1--P5 in the generic model. The rule says nothing about the multicast set or the mode flag, which were not modelled.
+
+\subsection{Re-Verification and Monotonicity}
+On the generic model, the KDF-bound final rule verifies P1--P5 for both roles in every setting except three pairs without a verdict, the same three that the largest rule leaves open. We then applied the rule to copies of the designs, each with its own key-ID binding switched on and key confirmation added in both directions where it was missing. Nothing is falsified: \ch{} verifies all 28 runs of its plan, \mpp{} 24 (4 open) and \hpsv{} 23 (5 open), and \mkb{}, which already followed the rule, verifies the Run-based P2 for Bob in the honest and leak settings. P1 and P3 were not rerun on these copies.
+
+The monotonicity test bound only the key ID, by MAC and without key confirmation. P2 for Bob still fails in every setting, and P2 for Alice, which verifies with every field bound, now fails in every setting too (24 steps): with the transcript hash and the identities out of $\tau_1$, a tag keyed by the QKD key no longer depends on the session, and once both long-term keys are revealed, the adversary reuses Bob's $\tau_1$ under his key ID and forges $\tau_2$ for ciphertexts of its choice. Fewer fields gave weaker agreement, as the assumption requires; one test does not prove it in general.
+
+\subsection{Single-Use Key IDs Are Not Enough}
+ETSI TS 104 146 requires that each key ID be used only once~\cite{etsi2026cybera}. That rule constrains key IDs, not key material. In our reuse setting, the KME hands one key out under two different key IDs, each of which is used once, so the rule does not exclude the traces of Section~\ref{sec:verification}; nor does it say anything about override. It remains worth keeping because it rules out replaying a key ID, but it does not replace R1.
+% AI-END A-044

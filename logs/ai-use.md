@@ -410,3 +410,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review
 - Where: `logs/context-block-v2.9.txt` (the whole file, like v2.8) · commit `context-block-v2.9`
 - Counted: no (a context block for AI sessions, not report or paper text)
+
+### A-044 · 2026-11-27 · Sprint W3: IEEE Access paper draft with the Step 34 review · Claude Opus 5.5 (claude.ai)
+- Type: text (the whole paper draft: abstract, Sections I–X, data availability, acknowledgment with the AI-use statement, biographies; tables and captions; Fig. 1 in TikZ) + code (LaTeX preamble and the class switch) + references (`paper/extra-refs.bib`: 11 entries not in Zotero, each marked "[added by Claude; verify]") + review (`paper/review-step34.ai-draft.md`) + a correction in `report/results.ai-draft.md` (Table 6.1)
+- Prompt: Sprint W3 (`logs/prompt-pack-v3-sprint.md`) with the Step 34 questions (`logs/prompt-pack-v2.md`)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `paper/main.ai-draft.tex`, `paper/preamble.tex`, `paper/sections/*.ai-draft.tex` (12 files), `paper/extra-refs.bib`, `paper/README.md`, `paper/review-step34.ai-draft.md`; `.gitignore` lines for the template files and the build output; a 14-page preview PDF (IEEEtran; not committed, sent in chat)
+- Kept: all, pending my review; nothing goes into the submitted paper as my own text before my supervisors' written agreement
+- Where: those files (marked AI-BEGIN/END A-044) · commit `w3-paper`
+- Counted: yes, as paper text (about 10,000 words with tables and captions) and as review text (about 1,650 words)

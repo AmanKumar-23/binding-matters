@@ -1,0 +1,91 @@
+% AI-BEGIN A-044
+\section{Verification Results (RQ1, RQ2)}
+\label{sec:verification}
+
+Table~\ref{tab:verdicts} gives the verdicts for the published key handling of each design, combining the triage and the final runs; no verdict differs between the two machines. All results hold under A1--A5 and the modelling choices of each design: ``verified'' means that Tamarin found no attack in that model, not that the protocol is computationally secure.
+
+\begin{table*}[t]
+\caption{Verdicts for the Published Key Handling Under A1--A5 (Alice / Bob Where a Lemma Has Two Roles)}
+\label{tab:verdicts}
+\centering
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc@{}}
+\toprule
+Design (key handling) & Property & Honest & Leak & Override & Reuse \\
+\midrule
+\multirow{6}{*}{\mk{} (unbound)} & P1 secrecy & -- / -- & -- / -- & \Fs{} / \Fs & \Fs{} / \Fs \\
+ & P2 agreement (accepted partner) & -- / F & -- / F & \Fs{} / F & \Fs{} / F \\
+ & P3 forward secrecy & -- / -- & -- / -- & \Fs{} / \Fs & \Fs{} / \Fs \\
+ & \PA{} same key $\Rightarrow$ same key ID & V & V & F & F \\
+ & \PB{} same key ID $\Rightarrow$ same key & V & V & \Fs & -- \\
+ & P5 no dependent keys & V / V & V / V & \Fs{} / F & \Fs{} / \Fs \\
+\midrule
+\multirow{6}{*}{\mpp{} (index only)} & P1 secrecy & V / V & V / V & F / F & F / F \\
+ & P2 agreement (accepted partner) & F / F & F / F & F / F & F / F \\
+ & P3 forward secrecy & V / V & V / V & F / F & F / F \\
+ & \PA{} same key $\Rightarrow$ same key ID & V & V & F & F \\
+ & \PB{} same key ID $\Rightarrow$ same key & F & F & F & \Fs \\
+ & P5 no dependent keys & V / V & V / V & F / F & F / F \\
+\midrule
+\multirow{6}{*}{\hpsv{} (MAC-bound)} & P1 secrecy & V / V & F / -- & -- / -- & -- / F \\
+ & P2 agreement (accepted partner) & V / F & V / F & V / F & V / F \\
+ & P3 forward secrecy & V / V & F / -- & -- / -- & -- / F \\
+ & \PA{} same key $\Rightarrow$ same key ID & V & V & V & V \\
+ & \PB{} same key ID $\Rightarrow$ same key & V & V & V & V \\
+ & P5 no dependent keys & V / V & V / V & V / -- & -- / -- \\
+\midrule
+\multirow{6}{*}{\ch{} (KDF-bound)} & P1 secrecy & V / V & V / V & V / V & V / V \\
+ & P2 agreement (accepted partner) & V / F & V / F & V / F & V / F \\
+ & P3 forward secrecy & V / V & V / V & V / V & V / V \\
+ & \PA{} same key $\Rightarrow$ same key ID & V & V & V & V \\
+ & \PB{} same key ID $\Rightarrow$ same key & V & V & V & V \\
+ & P5 no dependent keys & V / V & V / V & V / V & V / V \\
+\bottomrule
+\multicolumn{6}{@{}p{\textwidth}@{}}{\scriptsize V verified; F falsified with a counterexample trace; \Fs{} falsified by a trace that another run found and that is also a trace of this configuration; -- no verdict within the limits (Section~\ref{sec:method-runs}). P1 and P3 run with long-term-key and KEM reveals (and Diffie--Hellman reveals in the two Muckle designs), P2 with long-term-key reveals, and P4 and P5 with session-key reveals only. The secrecy failures of \hpsv{} are discussed in Section~\ref{sec:hpsv-secrecy}.}
+\end{tabular*}
+\end{table*}
+
+\subsection{Unbound Designs}
+Where the key ID is not bound, a misbehaving KME is enough to break the designs. In \mk{} and \mpp, override or reuse lets the adversary put one QKD key under two key IDs. Two sessions then accept the same session key under different key IDs, so \PA{} fails, and revealing one session key gives the other, so P5 fails; through the same traces, P1 and P3 fail too. In \mk{} this happens although both sides confirm the key, because the key confirmation does not cover the key ID. In the honest and leak settings, \PA{} and P5 hold in both designs, and so do P1 and P3 for \mpp; for \mk{}, P1 and P3 got no verdict there. \mpp{} also fails \PB{} in every setting, the honest one included. Its tag does not cover the key ID and the design has no key confirmation, so the adversary can hand Bob the key ID of another session, and the two sides accept different keys under one key ID; no key leaks in this trace.
+
+\subsection{Bound Designs}
+\ch{} verifies P1, P3, P4 and P5 for both roles in all four settings, and P4 and P5 also with override and reuse together. The design of \hpsv{} verifies both P4 lemmas in all four settings and P5 wherever Tamarin reached a verdict (Section~\ref{sec:rq2}). The accepted-partner form of P2 fails for Bob in every design and setting, bound or not. This is not an attack: the lemma asks for a partner that has already accepted, which the party that sends the last message can never have. Section~\ref{sec:rule} analyses agreement with Lowe's injective agreement~\cite{lowe1997hierarchy} instead.
+
+\subsection{The Secrecy Traces of H\"ovelmanns et al.}
+\label{sec:hpsv-secrecy}
+P1 and P3 fail for Alice under leak (24 steps) and for Bob under reuse (13 steps). In both traces, every key source of the attacked session is compromised. Under leak, a Bob session answers Alice's first message unchanged and so encapsulates exactly Alice's KEM secrets; the adversary reveals that session's KEM secret, leaks the QKD key of another key ID, recomputes both MACs on the reply with the leaked key ID, and Alice accepts. The Bob session is not Alice's partner by transcript, so the lemma does not count its KEM reveal, although the revealed secret is Alice's. Under reuse, the KME hands Bob's QKD key to a session of another pair of parties, whose session key and KEM secret the adversary reveals; with Bob's own KEM secret revealed as well, the adversary has Bob's key, and the lemma counts only leak and override as a broken QKD source. The traces therefore show that our P1 and P3 lemmas are narrower than the hybrid guarantee they stand for, not that the protocol loses a key while one source is intact. A lemma that counts these reveals and reuse would be expected to verify these cells; we have not run it, so we claim neither P1 nor an attack for them.
+
+\subsection{Split-Key Override and the Decision on H1}
+Our first hypothesis (H1) predicted that the unbound designs each fail P4 or P5 in some setting and the bound designs in none, judged only on lemmas with a verdict. P4 and P5 lemmas are falsified with traces in 3 pairs of lemma and setting for \mk{} and in 9 for \mpp; for the bound designs in none: the design of \hpsv{} verifies 13 of these pairs and leaves 5 open, and that of \ch{} verifies 20 of 20 (Fig.~\ref{fig:h1}). H1 is therefore supported by its decision rule, with one open question. When override is split, so that the adversary sets each part of a QKD key separately, a guided trace of 16 steps gives two partner sessions of \hpsv{} the same key ID and different session keys, a counterexample to \PB{} whose own run got no verdict. $\tau_1$ authenticates only the MAC part of the QKD key, so the key part can differ between the two sides; no session key leaks, and the paper's correctness notion excludes corrupted keys~\cite{hovelmanns2025qkd}. If split-key override is counted as part of the override setting, H1 is refuted for this design.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig7_h1_verdicts.png}
+\caption{P4 and P5 verdicts of the published designs in the four oracle settings, with the split-key form of override for \hpsv{} (H1). Red cells are falsified; \Fs{} marks a trace found by a guided run.}
+\label{fig:h1}
+\end{figure*}
+
+\subsection{The XOR Combiner of H\"ovelmanns et al. (RQ2)}
+\label{sec:rq2}
+RQ2 asks whether the XOR combination in the full protocol of H\"ovelmanns et al., protected by its two MACs, satisfies P5 in each setting. Table~\ref{tab:p5} gives the verdicts. Under A1--A5, no dependent-key attack was found in any setting. Our second hypothesis (H2), which predicted a P5 failure under override or reuse, is therefore not supported, and it is not refuted either, because three cells have no verdict: on the laptop, these runs ran out of memory, and in the cloud they got no verdict, also with helper lemmas and a bound.
+
+\begin{table}[t]
+\caption{P5 for the Full Protocol of H\"ovelmanns et al.}
+\label{tab:p5}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcl@{}}
+\toprule
+Setting & Alice / Bob & Reason for no verdict \\
+\midrule
+Honest & V / V & \\
+Leak & V / V & \\
+Override & V / -- & Bob: out of memory (laptop) \\
+Reuse & -- / -- & Out of memory (laptop) \\
+Override and reuse & -- / -- & Out of memory (laptop) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three further runs show that the model can find such attacks. With the order of the two MACs reversed, as in the paper's own counterexample~\cite[p.~28]{hovelmanns2025qkd}, Tamarin finds non-partner sessions with the same key under override. With the key ID and the identities removed from the MAC inputs (binding off), P4 and P5 fail under override and reuse and still hold in the honest and leak settings. And under split-key override, the trace above appears. None of these traces is an attack on the published protocol within the assumptions and claims of its paper.
+% AI-END A-044

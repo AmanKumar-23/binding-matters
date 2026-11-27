@@ -1,0 +1,37 @@
+% AI-BEGIN A-044
+\section{The Four Designs and Their Key-ID Handling}
+\label{sec:designs}
+
+We chose four published designs that place the key ID in four different ways, so that differences in the results can be traced to that choice. Table~\ref{tab:designs} summarizes them as we model and implement them. For each design, a binding switch gives a \emph{binding-on} and a \emph{binding-off} variant that differ only in whether the key ID (and, where the design has them there, both SAE IDs) enter the MAC or KDF inputs; both variants make the same number of MAC and KDF calls and send the same bytes, and the artifact gives the exact fields and encodings of every variant. For three designs, one variant is the published one and the other is ours; both variants of \mpp{} are our adaptation.
+
+\emph{\mk}~\cite{battarbee2025quantumsafe} authenticates with KEMs in eight messages and confirms keys in both directions. Its Section~4 states that the key ID needs to be included in the initial message, but not whether it enters the transcript hash of that message, and its Fig.~1 shows no key ID. We model the key ID as sent next to the first message and outside every hash, KDF and MAC input, so our published \mk{} is unbound. This is our reading: if the authors' implementation hashes the key ID with the first message, \mk{} is bound, and our \mk{} results describe our reading rather than the protocol. The binding-on variant, \mkb, adds the key ID and both SAE IDs to a KDF input and is our extension.
+
+\emph{\mpp.} Garms et al.~\cite{garms2024experimental} select QKD key material by an index into a key array on Toshiba's hardware stack. We adapt the design to GS QKD 014: the initiator is the master, the key ID only selects the key and travels next to the first message (\emph{index only}), we replace the quantum-secure PRF by HKDF, so our variant makes no information-theoretic claim, and authentication follows the branch with a pre-shared key and an HMAC tag. The results therefore describe our adaptation, not Toshiba's system. The design has no key confirmation. Binding on adds the key ID and both SAE IDs to the KDF input.
+
+\emph{\hpsv}~\cite{hovelmanns2025qkd} run a triple-KEM handshake in two messages with Bob as the master. Bob sends two one-time MAC tags over the transcript $t$, which includes the key ID, and over both identities: $\tau_1$ under a key taken from the QKD key and $\tau_2$ under a key derived from the KEM secrets. The session key is the XOR of the rest of the QKD key and a key derived from the KEM secrets, so the design takes 512 QKD bits per handshake (a 256-bit MAC key and a 256-bit key part). The published design is bound; binding off leaves the key ID and the identities out of the MAC inputs.
+
+\emph{\ch}~\cite{clermont2026best} run a signature-free handshake in four messages. The key ID enters the MAC tags $\tau_2$ and $\tau_3$ and the context $c_{\mathrm{QKD}} = A \| B \| \kid$ of their multi-input KDF. $\tau_3$ confirms Bob's key to Alice; nothing confirms Alice's key to Bob. The published design is bound; binding off removes the key ID from $\tau_2$ and $\tau_3$ and leaves $c_{\mathrm{QKD}}$ empty.
+
+\emph{Baseline.} X25519 + ML-KEM-768 with HKDF, the ML-KEM secret first: the hybrid already deployed without QKD. It agrees a key but authenticates neither party.
+
+\emph{Fallback.} If the master's \emph{Get key} fails, every design continues without the QKD share and sets a mode flag to PQ-only. What that means is fixed per design in our implementation notes: an empty QKD input for \mk, a standard PRF in place of the quantum-secure one for \mpp, the triple-KEM part alone without $\tau_1$ and the XOR term for \hpsv, and the KDF on the KEM inputs alone for \ch. This policy is ours, not the papers', and it shapes the results of RQ5.
+
+\begin{table*}[t]
+\caption{The four designs and the baseline as modelled and implemented}
+\label{tab:designs}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}L{0.12\textwidth}L{0.25\textwidth}L{0.21\textwidth}L{0.05\textwidth}L{0.07\textwidth}L{0.06\textwidth}L{0.11\textwidth}@{}}
+\toprule
+Design & Key ID in the published design & Our other variant & Master & Messages (flights) & QKD key (bits) & Bytes, Alice$\to$Bob / Bob$\to$Alice \\
+\midrule
+\mk~\cite{battarbee2025quantumsafe} & Next to the first message, outside every hash, KDF and MAC input (our reading); key confirmation both ways & Binding on (\mkb): key ID and SAE IDs in a KDF input & Alice & 8 (6) & 256 & 3,667 / 3,533 \\
+\mpp~\cite{garms2024experimental} & Index only, next to the first message; no key confirmation (adapted to GS QKD 014) & Binding on: key ID and SAE IDs in the KDF input & Alice & 2 (2) & 256 & 1,322 / 1,188 \\
+\hpsv~\cite{hovelmanns2025qkd} & In the transcript under $\tau_1$ (QKD-keyed) and $\tau_2$ (KEM-keyed), with both identities & Binding off: key ID and identities out of both MACs & Bob & 2 (2) & 512 & 2,308 / 2,286 \\
+\ch~\cite{clermont2026best} & In $\tau_2$, $\tau_3$ and the KDF context $c_{\mathrm{QKD}}$; $\tau_3$ confirms Bob's key to Alice & Binding off: key ID out of $\tau_2$ and $\tau_3$; $c_{\mathrm{QKD}}$ empty & Alice & 4 (4) & 256 & 2,284 / 2,376 \\
+Baseline & No QKD; no authentication & -- & -- & 2 (2) & 0 & 1,220 / 1,124 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+% AI-END A-044
