@@ -1,0 +1,32 @@
+H4 (from results/h4_cells.csv)
+  cells passing: 36 of 36; without 1.5xIQR outliers: 36; on CPU time: 32
+  shift (HL, on - off): -0.297% to 0.317% of the off median; 90% interval ends: -0.824% to 0.882%
+  widest interval end as a share of the 2% margin: 0.44
+  largest shift in ms: 139.9 us (session 3, muckle_pp, 50 ms; 0.125%)
+  Cliff's delta: -0.025 to 0.071
+  shift without outliers: -0.320% to 0.305%
+  cells whose 90% interval excludes 0: 5
+    session 1, muckle_pp, 0 ms: shift 2.3 us (0.188%), interval 0.038% to 0.338%
+    session 1, muckle_sharp, 0 ms: shift 2.9 us (0.211%), interval 0.085% to 0.339%
+    session 2, clermont_henrich, 0 ms: shift 2.1 us (0.168%), interval 0.013% to 0.322%
+    session 3, muckle_pp, 0 ms: shift 3.0 us (0.249%), interval 0.084% to 0.414%
+    session 3, muckle_pp, 50 ms: shift 139.9 us (0.125%), interval 0.043% to 0.211%
+  CPU time (reported, not deciding): cells whose 90% interval leaves the 2% margin
+    session 2, hovelmanns, 10 ms: off median 5.770 ms, shift -68 us, interval -143 to 5 us, margin +-115 us
+    session 3, clermont_henrich, 10 ms: off median 5.050 ms, shift -66 us, interval -124 to -9 us, margin +-101 us
+    session 3, hovelmanns, 50 ms: off median 5.438 ms, shift 68 us, interval -5 to 142 us, margin +-109 us
+    session 3, muckle_pp, 50 ms: off median 5.364 ms, shift 117 us, interval 44 to 191 us, margin +-107 us
+  CPU time IQR / median (binding off), all 36 cells: 0.02 to 0.30
+
+H5 without 1.5xIQR outliers (per design, refill rate and metric; reported, not deciding)
+  10000 bit/s, success_rate: 12 replicates flagged; Kruskal-Wallis H = 100.3, p = 1.35e-21, epsilon^2 = 0.937, rejects: True
+  10000 bit/s, recovery_ms: 8 replicates flagged; Kruskal-Wallis H = 93.1, p = 4.76e-20, epsilon^2 = 0.839, rejects: True
+  1000 bit/s, success_rate: 17 replicates flagged; Kruskal-Wallis H = 95.6, p = 1.40e-20, epsilon^2 = 0.937, rejects: True
+  1000 bit/s, recovery_ms: 2 replicates flagged; Kruskal-Wallis H = 99.3, p = 2.23e-21, epsilon^2 = 0.848, rejects: True
+
+P4/P5 of the published designs (cloud and Mac combined; F = falsified with a trace)
+  Muckle#: 3 falsified, 8 verified, 5 no verdict (lemma x setting pairs, incl. override+reuse where run)
+  Muckle++-style: 9 falsified, 6 verified, 1 no verdict (lemma x setting pairs, incl. override+reuse where run)
+  Hövelmanns et al.: 0 falsified, 13 verified, 5 no verdict (lemma x setting pairs, incl. override+reuse where run)
+  Clermont & Henrich: 0 falsified, 20 verified, 0 no verdict (lemma x setting pairs, incl. override+reuse where run)
+  Hövelmanns et al. P5 by setting: honest V/V, LEAK V/V, OVERRIDE V/–, REUSE –/–, OVERRIDE+REUSE –/– (Alice/Bob)

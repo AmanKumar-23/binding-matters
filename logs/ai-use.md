@@ -365,3 +365,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all
 - Where: those files · commit `e1-session-3`
 - Counted: no (a check output and a log entry)
+
+### A-039 · 2026-11-27 · Sprint S9 (Step 31): hypothesis decisions · Claude Opus 5.5 (claude.ai)
+- Type: analysis runs (the pre-registered `analysis/h4.py` and `analysis/h5.py`, in Claude's cloud workspace on byte-identical copies of the data) + code (`analysis/s9.py`: effect sizes, sensitivity checks, RQ4a descriptives, figures 5–7) + text (`analysis/notes/02-decisions.md` with the Step 31 review; research-log entry)
+- Prompt: Sprint S9 (`logs/prompt-pack-v3-sprint.md`), after "E1 DONE"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `results/h4_cells.csv`, `results/h4_summary.txt`, `results/s9_supplement.txt`, `results/rq4a_descriptives.csv`, `results/figs/fig5_h4_tost.png`, `fig6_h5_e2.png`, `fig7_h1_verdicts.png`, `analysis/s9.py`, `analysis/notes/02-decisions.md`
+- Kept: all, pending my review; the H1 reading (split keys) and the wording of H1 and H5 are decisions for me and my supervisor
+- Where: those files (marked AI-BEGIN/END A-039) · commit `s9-analysis`
+- Counted: yes, as code (about 280 lines in `analysis/s9.py`) and as report text (about 1,500 words in `02-decisions.md`)
