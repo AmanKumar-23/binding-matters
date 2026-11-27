@@ -329,3 +329,9 @@ Never edit an old entry; add a dated correction instead.
 - Claims: no further narrowing; RQ5's related work adds Rejo et al.
 - To do by hand: arXiv 2611.27735 (page not readable), arXiv 2503.07196, GitHub code search, GitLab, Google Scholar "Cited by"
 - Next: W3 (paper draft); next novelty check at Step 33 (26 Apr 2027) and on submission day <!-- A-041 -->
+
+## 2026-11-27 (Fri) · Claude session (~11:32 IST) · S9 follow-up: H4 bootstrap sensitivity
+- Done: the pre-registered bootstrap interval for H4 (`analysis/h4.py --bootstrap`, 10,000 resamples per cell), the sensitivity analysis still running at the S9 commit, in Claude's cloud workspace on byte-identical copies of the three valid E1 sessions (A-042)
+- Result: 36 of 36 cells pass with the bootstrap interval as well; interval ends −0.83% to +0.88% of the off median; each bootstrap interval is 0.99–1.01 times as wide as the rank-based one; the primary columns are identical to `results/h4_cells.csv`. H4's decision is unchanged
+- Files: `results/h4-bootstrap/h4_cells.csv`, `h4_summary.txt`; the bootstrap line of `analysis/notes/02-decisions.md` and Section 5.2 of `report/results.ai-draft.md` updated
+- Next: W3 (paper draft) <!-- A-042 -->

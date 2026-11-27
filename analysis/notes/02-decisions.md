@@ -40,7 +40,7 @@ All 36 cells (4 designs × 3 latencies × 3 sessions) pass TOST with the 90% ran
 - **Significant but negligible.** In 5 of the 36 cells the interval excludes zero, all with binding on slower: 2.1–3.0 µs at 0 ms latency (0.17–0.25%) and the 140 µs above. These are detectable, but each is under a sixth of the margin and none repeats in all three sessions.
 - **Without 1.5×IQR outliers:** 36 of 36 pass; shifts −0.32% to +0.31%.
 - **CPU time (reported, not deciding):** 32 of 36 pass. The four that miss are at 10 or 50 ms latency, where CPU time (5.0–5.8 ms off median) is noisy (IQR up to 30% of the median): shifts of −68, −66, +68 and +117 µs against margins of ±101–115 µs, two in each direction. Every 0 ms cell passes. Do not claim that binding costs no CPU time; claim only the latency result.
-- **Bootstrap interval (sensitivity, 10,000 resamples):** still running when this note was committed (about an hour for the 36 cells); its result goes into `results/h4-bootstrap/` and this line in a follow-up commit.
+- **Bootstrap interval (sensitivity, 10,000 resamples):** 36 of 36 cells pass as well; the bootstrap interval ends lie between −0.83% and +0.88% of the off median, and each interval is 0.99–1.01 times as wide as the rank-based one (`results/h4-bootstrap/h4_summary.txt`, `h4_cells.csv`).
 - **RQ4a descriptives** (median with 95% bootstrap interval, p95, p99, IQR, bytes, messages and QKD bytes per session, protocol and latency): `results/rq4a_descriptives.csv`. Bytes and QKD bytes are constant within each protocol.
 
 ## H5: the designs differ, for mechanical reasons

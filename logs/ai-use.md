@@ -392,3 +392,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my check of each item against its source before citing it
 - Where: `lit/novelty-log.md` (marked AI-BEGIN/END A-041) · commit `w2-novelty`
 - Counted: no (a search log, not report or paper text)
+
+### A-042 · 2026-11-27 · S9 follow-up: H4 bootstrap sensitivity · Claude Opus 5.5 (claude.ai)
+- Type: analysis run (the pre-registered `analysis/h4.py --bootstrap`, in Claude's cloud workspace on byte-identical copies of the three valid E1 sessions) + text (the bootstrap line of `analysis/notes/02-decisions.md`, one bullet in `report/results.ai-draft.md`, Section 5.2; research-log entry)
+- Prompt: Sprint S9 (`logs/prompt-pack-v3-sprint.md`), the follow-up announced in A-039
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `results/h4-bootstrap/h4_cells.csv`, `results/h4-bootstrap/h4_summary.txt`: 36 of 36 cells pass with the bootstrap interval; the primary columns are identical to `results/h4_cells.csv`
+- Kept: all, pending my review
+- Where: those files; the changed line and bullet sit inside the A-039 and A-040 blocks · commit `s9-bootstrap`
+- Counted: yes, within the A-039 and A-040 word counts (the two sentences replace the "still running" wording; about 20 words more)

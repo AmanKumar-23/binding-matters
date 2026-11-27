@@ -149,7 +149,7 @@ E1 ran three sessions on three days (24, 26 and 27 November 2026), each with 1,0
 - The shifts lie between −0.30% and +0.32%; the interval ends between −0.82% and +0.88%, at most 0.44 of the margin. The largest shift is 140 µs (session 3, Muckle++-style, 50 ms latency; 0.125%). Cliff's delta lies between −0.025 and 0.071 (`results/s9_supplement.txt`).
 - In 5 of the 36 cells the interval excludes zero, all with binding on slower: 2.1–3.0 µs at 0 ms latency and the 140 µs above. These shifts are detectable but small, and none appears in all three sessions. The supported claim is therefore "less than 2%", not "no effect".
 - Without 1.5×IQR outliers, 36 of 36 cells pass (shifts −0.32% to +0.31%). On CPU time, reported but not deciding, 32 of 36 pass; the four that miss are at 10 or 50 ms latency, where CPU time is noisy (IQR up to 30% of the median), with shifts of −68 to +117 µs in both directions. Every 0 ms cell passes on CPU time.
-- The pre-registered bootstrap interval is a sensitivity analysis; its result is in `results/h4-bootstrap/` once its run has finished.
+- With the pre-registered bootstrap interval (10,000 resamples, a sensitivity analysis), 36 of 36 cells pass as well; each bootstrap interval is 0.99–1.01 times as wide as the rank-based one (`results/h4-bootstrap/h4_summary.txt`).
 
 ## 6. RQ5: behaviour when the QKD key pool drains
 
