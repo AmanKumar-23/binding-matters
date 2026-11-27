@@ -401,3 +401,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review
 - Where: those files; the changed line and bullet sit inside the A-039 and A-040 blocks · commit `s9-bootstrap`
 - Counted: yes, within the A-039 and A-040 word counts (the two sentences replace the "still running" wording; about 20 words more)
+
+### A-043 · 2026-11-27 · Context block v2.9 and finish-runbook update · Claude Opus 5.5 (claude.ai)
+- Type: text (`logs/context-block-v2.9.txt`: v2.8 with the sprint status, the H1–H5 decisions, the open items and supervisor decisions, H4's interval as pre-registered, Clermont & Henrich's key-ID carriage and the code-block label rule; the finish runbook, a Claude Doc outside the repo, brought up to date)
+- Prompt: the runbook request (steps to finish the project if Claude is out of usage credits), after W2
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `logs/context-block-v2.9.txt`
+- Kept: all, pending my review
+- Where: `logs/context-block-v2.9.txt` (the whole file, like v2.8) · commit `context-block-v2.9`
+- Counted: no (a context block for AI sessions, not report or paper text)

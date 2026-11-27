@@ -335,3 +335,7 @@ Never edit an old entry; add a dated correction instead.
 - Result: 36 of 36 cells pass with the bootstrap interval as well; interval ends −0.83% to +0.88% of the off median; each bootstrap interval is 0.99–1.01 times as wide as the rank-based one; the primary columns are identical to `results/h4_cells.csv`. H4's decision is unchanged
 - Files: `results/h4-bootstrap/h4_cells.csv`, `h4_summary.txt`; the bootstrap line of `analysis/notes/02-decisions.md` and Section 5.2 of `report/results.ai-draft.md` updated
 - Next: W3 (paper draft) <!-- A-042 -->
+
+## 2026-11-27 (Fri) · Claude session (~11:38 IST) · Context block v2.9
+- Done: context block v2.9 (`logs/context-block-v2.9.txt`) for a new chat: sprint status, H1–H5 decisions, open items and supervisor decisions; H4's rank-based interval as pre-registered; Clermont & Henrich's key-ID carriage (A-043). The finish runbook now points to v2.9 and its supervisor email lists split-key override for H1 and our reading of Muckle#'s key ID
+- Next: push; W3 (paper draft) <!-- A-043 -->
