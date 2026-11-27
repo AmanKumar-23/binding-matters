@@ -353,3 +353,4 @@ Never edit an old entry; add a dated correction instead.
 - Decision (Claude's): the declaration of generative AI use stays in the paper, since journals require it; Claude did not rewrite the text to get past AI detectors
 - Open: the target journal (set to Computers & Security), the supervisors' written agreement on AI use, my own rewrite of the text
 - Next: W4 (report) <!-- A-045 -->
+- Follow-up (same evening): references switched to Elsevier's numbered style (elsarticle-num, with linked DOIs and URLs) at my request; package and PDF sent in chat again <!-- A-045 -->
