@@ -347,3 +347,9 @@ Never edit an old entry; add a dated correction instead.
 - Template: the official IEEE Access class could not be downloaded (IEEE sites not reachable from Claude's workspace or from the Mac shell); the source follows its conventions and switches to it when `ieeeaccess.cls` is in `paper/`
 - Open (for me and my supervisors): author list and order, affiliations, e-mail, funding, biographies; the readings of P2, split-key override and Muckle#'s key ID; 11 references added by Claude to verify and import into Zotero; the database searches behind the novelty sentence
 - Next: W4 (report) <!-- A-044 -->
+
+## 2026-11-27 (Fri) · Claude session (~17:45–17:51 IST) · Paper in the elsarticle template
+- Done: the W3 draft converted to Elsevier's elsarticle template (Harvard references) for Overleaf, with my affiliation and e-mail addresses; package and PDF sent in chat, not committed (A-045)
+- Decision (Claude's): the declaration of generative AI use stays in the paper, since journals require it; Claude did not rewrite the text to get past AI detectors
+- Open: the target journal (set to Computers & Security), the supervisors' written agreement on AI use, my own rewrite of the text
+- Next: W4 (report) <!-- A-045 -->

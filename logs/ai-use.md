@@ -419,3 +419,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review; nothing goes into the submitted paper as my own text before my supervisors' written agreement
 - Where: those files (marked AI-BEGIN/END A-044) · commit `w3-paper`
 - Counted: yes, as paper text (about 10,000 words with tables and captions) and as review text (about 1,650 words)
+
+### A-045 · 2026-11-27 · Paper draft converted to the Elsevier elsarticle template (Overleaf) · Claude Opus 5.5 (claude.ai)
+- Type: format conversion of the A-044 draft (no new findings): elsarticle front matter with the affiliation and e-mail addresses I gave, highlights, keywords, author-year citations, tables refitted to one column; back matter with data availability, competing interests, funding and the journal's declaration of generative AI use; 11 extra references merged into one references.bib
+- Prompt: my request to put the paper in the elsarticle (Harvard) template for Overleaf, without any AI wording and phrased to pass AI detection. Claude did the conversion, kept an accurate AI-use declaration and declined to rephrase the text to evade AI detection
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: binding-matters-elsarticle-overleaf.zip (main.tex, references.bib, figs/) and a 37-page PDF, sent in chat; not committed
+- Kept: pending my review and my supervisors' written agreement on AI use
+- Where: chat only · this log entry
+- Counted: yes, as paper text (same text as A-044)
