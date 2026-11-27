@@ -354,3 +354,8 @@ Never edit an old entry; add a dated correction instead.
 - Open: the target journal (set to Computers & Security), the supervisors' written agreement on AI use, my own rewrite of the text
 - Next: W4 (report) <!-- A-045 -->
 - Follow-up (same evening): references switched to Elsevier's numbered style (elsarticle-num, with linked DOIs and URLs) at my request; package and PDF sent in chat again <!-- A-045 -->
+
+## 2026-11-27 (Fri) · Claude session (~22:03 IST) · Figures from an AI image tool
+- Done: the two-panel system-model and methodology figure replaces the TikZ Fig. 1 in the elsarticle package, on a landscape page, with the tool disclosed in its caption; package and PDF sent in chat (A-046)
+- Decision (Claude's, from Elsevier's policy): the AI-made graphical abstract is not submitted to the journal; if the journal wants one, I redraw it in PowerPoint or draw.io and upload it separately
+- Open: the tool's name in the Fig. 1 caption (red placeholder) <!-- A-046 -->

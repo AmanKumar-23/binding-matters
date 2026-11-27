@@ -428,3 +428,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: pending my review and my supervisors' written agreement on AI use
 - Where: chat only · this log entry
 - Counted: yes, as paper text (same text as A-044)
+
+### A-046 · 2026-11-27 · Graphical abstract and two-panel Fig. 1 (AI image tool) · my image tool + Claude Opus 5.5 (claude.ai)
+- Type: two images made by me with a general-purpose AI image tool from Claude's prompts (a graphical abstract, 2656 x 1062; a two-panel system-model and methodology figure, 3840 x 2160) + Claude's edit of the elsarticle package (Fig. 1 replaced by the two-panel figure on a landscape page, caption with the AI-tool disclosure, Section 5 points to panel b)
+- Prompt: my requests for image-generation prompts, then "do I need to add these images in the paper"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: updated binding-matters-elsarticle-overleaf.zip and PDF, sent in chat; not committed
+- Kept: the two-panel figure as Fig. 1 (Elsevier allows AI help for explanatory diagrams if each caption says so); the graphical abstract NOT for the journal (Elsevier's policy of June 2026 bars general-purpose AI image tools for graphical abstracts), only for slides or a poster
+- Where: chat only · this log entry
+- Counted: no (figures, not text); the caption names the tool
