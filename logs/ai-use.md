@@ -430,7 +430,7 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Counted: yes, as paper text (same text as A-044)
 
 ### A-046 · 2026-11-27 · Graphical abstract and two-panel Fig. 1 (AI image tool) · my image tool + Claude Opus 5.5 (claude.ai)
-- Type: two images made by me with a general-purpose AI image tool from Claude's prompts (a graphical abstract, 2656 x 1062; a two-panel system-model and methodology figure, 3840 x 2160) + Claude's edit of the elsarticle package (Fig. 1 replaced by the two-panel figure on a landscape page, caption with the AI-tool disclosure, Section 5 points to panel b)
+- Type: two images made by me with a general-purpose AI image tool from Claude's prompts (a graphical abstract, 2656 x 1062; a two-panel system-model and methodology figure, 3840 x 2160) + Claude's edit of the elsarticle package (Fig. 1 replaced by the two-panel figure on a landscape page, caption with the AI-tool disclosure, Section 5 points to panel b, and the generative-AI declaration now says that Claude drew Figs. 2-4 and wrote the prompt from which the image tool generated Fig. 1)
 - Prompt: my requests for image-generation prompts, then "do I need to add these images in the paper"
 - Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
 - Got: updated binding-matters-elsarticle-overleaf.zip and PDF, sent in chat; not committed
