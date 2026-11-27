@@ -67,3 +67,59 @@ ePrint 2026/819 (Tamarin, PQ migration, no QKD) · 2026/1230 (classical+PQ) · 2
 
 1 Dec 2026, covering work posted since 2026-11-02.
 <!-- AI-END A-002 -->
+
+<!-- AI-BEGIN A-041 -->
+## Check 2 · 2026-11-27 · sprint W2 (utility prompt U3)
+
+- **Window:** work posted since 2026-11-02 (Check 1). Items from before the window that Check 1 did not list are recorded separately below.
+- **Already known, excluded:** the U3 list in `logs/prompt-pack-v2.md` and every item of Check 1.
+- **Done by:** Claude (AI-use entry A-041), with web search; each item below was opened, except where marked. Check every item against its source before citing it.
+
+### Verdict
+
+Nothing posted since 2 November 2026 overlaps with the project. No new symbolic model of a hybrid QKD–PQC handshake, no new work on ETSI GS QKD 014 key IDs, key-ID confusion or dependent-key attacks, no new side-by-side benchmark of hybrid QKD–PQC handshakes, and no key-ID binding rule. One item from late October, not in Check 1, touches RQ5 at the key-management level. No claim has to narrow further.
+
+### New since 2 November 2026
+
+- None with overlap. Three arXiv postings of November 2026 came up and look unrelated by title: 2611.27735 (*Post-Quantum Migration in Brownfield 5G Core Networks: Verified Hybrid Key Establishment, Performance, and Rollback*; its page could not be read, rate-limited, so check by hand whether it involves QKD), 2611.12479 (introduction to PQC in industrial applications) and 2611.09707 (PQC adoption in TLS).
+
+### Found now, posted before the window (not in Check 1)
+
+1. **Orchestrating Key Scarcity: Global Capacity Allocation in Hybrid QKD-PQC Networks** — Pablo P. Rejo, Manuel Fernández-Veiga, Ana Fernández-Vilas, Diego Cajaraville-Aboy, Javier Vecino-Peñas, Rebeca P. Díaz-Redondo — arXiv 2610.27332, October 2026 (exact date not shown in the PDF) — https://arxiv.org/pdf/2610.27332 — **(c), partial**
+   - Overlap: key scarcity in a hybrid QKD–PQC key-management system: an SDN controller fills per-peer key buffers (trusted-relay QKD with an end-to-end ML-KEM wrap), files keys under ETSI 014 key IDs, and answers overload with rate limiting rather than empty buffers. It works at network and KMS level, with one design and no handshake comparison; the PQC fallback is described, not evaluated. RQ5's handshake-level starvation results stay distinct.
+2. **PQC-Enhanced QKD Networks: A Layered Approach** — Paul Spooren, Andreas Neuhold, Sebastian Ramacher, Thomas Hühn — arXiv 2604.05599, 7 Apr 2026 — https://www.emergentmind.com/papers/2604.05599 (summary page) — near miss: ETSI 014 keys as WireGuard pre-shared keys, with Rosenpass end to end over trusted-node hops; no key-ID handling, no formal model, no comparison of handshakes.
+3. **Key Transport over Untrusted QKD Relay Networks** — Sebastian Clermont, Antoine Gansel, Patrick Struck — ePrint 2026/1095, 29 May 2026 — https://eprint.iacr.org/2026/1095 — near miss: information-theoretic key transport over relays; no PQC, no key IDs.
+4. **Integrity from Algebraic Manipulation Detection in Trusted-Repeater QKD Networks** — Ailsa Robertson, Christian Schaffner, Sebastian R. Verschoor — ePrint 2026/092, 20 Jan 2026 — https://eprint.iacr.org/2026/092 — near miss: integrity for trusted-repeater networks; no PQC, no key IDs.
+5. **ITU-T Technical Report XSTR.hyb-qsafe, Overview of key management of hybrid approaches for quantum-safe communications** — ITU-T, June 2026 — https://www.itu.int/dms_pub/itu-t/opb/tut/T-TUT-ICTS-2026-5-PDF-E.pdf — standards context: QKD keys "combined with keys established using PQC" in a key manager, and "A comprehensive security analysis is therefore needed" for such systems; no key IDs, no protocol analysis. Useful for the problem statement.
+6. **qkdsec** (PyPI, John Jepsen; 0.2.0 on 19 May 2026, 0.3.0 on 2 Jul 2026) — https://pypi.org/project/qkdsec/ — tool: an ETSI GS QKD 014 client and conformance probe; it says it is not a hybrid QKD+PQC system.
+7. **A Unified Security Assessment Framework for Hybrid Cryptographic Key Distribution Architectures** — Marek Szulc, Aalborg University, master's thesis, 2026 — https://projekter.aau.dk/a-unified-security-assessment-framework-for-hybrid-cryptographic-key-distribution-architectures-1edc3347.html — near miss: attacker models and practical attacks on QKD key-distribution infrastructure; no Tamarin or ProVerif and no key IDs in the abstract (only the landing page was read).
+
+### Checked, not relevant
+
+ePrint 2026/2462 (Snyman, Boureanu, Gardham, 13 Oct 2026, PQQS '26: quantum–computational key distribution with reduced assumptions; no handshake, no key IDs) · ePrint 2026/1147 (Kobeissi, June 2026: ProVerif, hybrid ECDHE + ML-KEM in TLS 1.3; no QKD) · GitHub `adamsjack711-ux/adaptive-hybrid` (Tamarin and ProVerif, X25519 + ML-KEM policy switching; no QKD; no dates on the page).
+
+### Versions and venues of the papers I model
+
+- Hövelmanns et al., ePrint 2025/1671: no revision since 15 Sep 2025, the version modelled. Presented as a contributed talk at QCrypt 2026 (24 Aug 2026; https://qcrypt.net/2026/technical/accepted-papers/). The poster by Vieira Giestinhas and Spiller (already known) was at QCrypt 2026 too.
+- Clermont & Henrich, ePrint 2026/1231: no revision since 10 Jun 2026; "Published elsewhere. Minor revision. Africacrypt 2026".
+
+### Effect on my claims
+
+- No change. The narrowed claims of Check 1 stand: Part 1, "symbolic models of published hybrid QKD–PQC HAKEs under an ETSI 014 key-ID oracle (leak, override, reuse), with key-ID confusion and dependent-key lemmas"; Part 2, "a same-conditions benchmark of *published hybrid AKE protocols* … reporting QKD key per session and behaviour as the pool drains".
+- RQ5's related work gains Rejo et al. (2610.27332) for key scarcity at the key-management level; say that my results are per handshake, not per network.
+
+### Sources and queries
+
+- **Web search (25 queries):** Tamarin prover hybrid QKD post-quantum key exchange formal verification; ETSI GS QKD 014 key ID security analysis attack; hybrid QKD PQC authenticated key exchange protocols benchmark comparison latency 2026; dependent-key attack QKD key identifier hybrid key exchange; QKD key ID binding key confirmation hybrid key exchange KDF MAC; arXiv 2611 quantum key distribution post-quantum hybrid key exchange; site:eprint.iacr.org QKD hybrid key exchange 2026; ProVerif QKD post-quantum hybrid protocol formal analysis key identifier; "Muckle" hybrid authenticated key exchange QKD new protocol; ETSI TS 104 146 hybrid key establishment analysis; "QKD Oracles for Authenticated Key Exchange" Hövelmanns; "Hybrid Authenticated Key Exchange for QKD" without signatures Clermont Henrich; github QKD key_ID tamarin spthy hybrid post-quantum; the title of 2611.27735; hybrid QKD PQC key exchange formal verification ProVerif Tamarin November 2026; QKD key pool exhaustion hybrid handshake fallback benchmark ETSI 014 key management; hybrid QKD post-quantum TLS IPsec MACsec key exchange arXiv November 2026; QKD key relay trusted node formal verification Tamarin ProVerif 2026; semanticscholar citations of Hövelmanns et al.; arXiv 2604.01831 QKD; arXiv 2605.04650 hybrid key exchange QKD; "PQC-Enhanced QKD Networks: A Layered Approach"; "key ID" confusion QKD ETSI 014 hybrid protocol vulnerability 2026; github ETSI QKD 014 KME emulator hybrid post-quantum handshake benchmark tamarin model; master thesis 2026 Tamarin QKD hybrid key exchange verification.
+- **Pages opened:** the ePrint pages of 2025/1671, 2026/1231, 2026/2462, 2026/1147, 2026/1095 and 2026/092; arXiv 2610.27332 (PDF); the QCrypt 2026 accepted-papers page; the ITU-T report; the summary page of 2604.05599; PyPI qkdsec; the AAU thesis page; the `adaptive-hybrid` repository.
+
+### Not covered this time (do these by hand)
+
+- arXiv 2611.27735 (page rate-limited), and the titles of arXiv 2604.01831 and 2605.04650 (seen in search results, not identified).
+- arXiv 2503.07196, *QKD-KEM: Hybrid QKD Integration into TLS with OpenSSL Providers* (seen in search results, not opened; not in Check 1).
+- Still open from Check 1: GitHub code search (`QKD extension:spthy`, `key_ID extension:spthy`, `QKD extension:pv`), GitLab search, and Google Scholar "Cited by" for Hövelmanns et al., Clermont & Henrich, HDKEM and Malik et al.
+
+### Next check
+
+Step 33: 26 Apr 2027 and again on submission day, covering work posted since 2026-11-27.
+<!-- AI-END A-041 -->

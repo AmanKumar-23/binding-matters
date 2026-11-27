@@ -321,3 +321,11 @@ Never edit an old entry; add a dated correction instead.
 - Check: Table 2.1 equals `results/rq1_matrix.md` (by script); the other numbers checked by hand against their files. On the Mac, all 32 runs without a verdict ran out of memory (median 29 min)
 - Decision (for me and my supervisor): the readings that decide H1 (split keys) and H3 (P2); "P1 holds" is not claimed for Hövelmanns et al.'s leak and reuse cells
 - Next: W2 (novelty check), W3 (paper draft) <!-- A-040 -->
+
+## 2026-11-27 (Fri) · Claude session (~11:10–11:40 IST) · Sprint W2: novelty check (Step 33, U3)
+- Done: novelty check 2 with utility prompt U3 for work posted since 2 Nov 2026: 25 web searches, the relevant ePrint, arXiv and conference pages opened (A-041). Note: `lit/novelty-log.md`, Check 2
+- Result: nothing posted since 2 Nov overlaps with the project (no new symbolic model of a hybrid QKD–PQC handshake, nothing new on ETSI 014 key IDs or dependent keys, no new side-by-side benchmark, no key-ID binding rule). From before the window, not in Check 1: Rejo et al., arXiv 2610.27332 (key scarcity in hybrid QKD–PQC networks, at key-management level; partial overlap with RQ5's context) and six near misses
+- Versions: Hövelmanns et al. (ePrint 2025/1671) unrevised since 15 Sep 2025, the version modelled, and presented at QCrypt 2026; Clermont & Henrich (ePrint 2026/1231) unrevised since 10 Jun 2026 (Africacrypt 2026)
+- Claims: no further narrowing; RQ5's related work adds Rejo et al.
+- To do by hand: arXiv 2611.27735 (page not readable), arXiv 2503.07196, GitHub code search, GitLab, Google Scholar "Cited by"
+- Next: W3 (paper draft); next novelty check at Step 33 (26 Apr 2027) and on submission day <!-- A-041 -->

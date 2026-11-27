@@ -383,3 +383,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review; nothing goes into the report as my own text before my supervisor's written agreement
 - Where: those files (marked AI-BEGIN/END A-040) · commit `w1-results`
 - Counted: yes, as report text (about 3,900 words in the chapter, 700 in the methodology, 850 in the limitations) and as code (about 100 lines)
+
+### A-041 · 2026-11-27 · Sprint W2: novelty check 2 (U3) · Claude Opus 5.5 (claude.ai)
+- Type: search (25 web searches; ePrint, arXiv, QCrypt, ITU-T, PyPI and thesis pages opened) + text (`lit/novelty-log.md`, Check 2; research-log entry)
+- Prompt: Sprint W2 (`logs/prompt-pack-v3-sprint.md`), utility prompt U3 (`logs/prompt-pack-v2.md`)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: Check 2 in `lit/novelty-log.md`: no overlap since 2 Nov 2026; one partial (Rejo et al., arXiv 2610.27332) and six near misses from before the window; version checks of the modelled papers
+- Kept: all, pending my check of each item against its source before citing it
+- Where: `lit/novelty-log.md` (marked AI-BEGIN/END A-041) · commit `w2-novelty`
+- Counted: no (a search log, not report or paper text)
