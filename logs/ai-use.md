@@ -356,3 +356,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all; the falsified secrecy lemmas of Hövelmanns et al. are for me to analyse in W1
 - Where: `tamarin/results/*-mac/`, `tamarin/results/verdicts.csv`, `logs/research-log.md` · commit `tamarin-mac-pass2`
 - Counted: no (results and a log entry; no code, report or paper text)
+
+### A-038 · 2026-11-27 · Sprint S6, E1 session 3: check and commit · Claude Opus 5.5 (claude.ai)
+- Type: check (the pre-registered `analysis/e1_check.py`, run in Claude's cloud workspace on byte-identical copies of the session files) + text (research-log entry) + commit; the session itself was run by me on the Mac
+- Prompt: "E1 DONE"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `results/e1-session3-check.txt` (session valid, no rerun); the research-log entry of 27 Nov
+- Kept: all
+- Where: those files · commit `e1-session-3`
+- Counted: no (a check output and a log entry)

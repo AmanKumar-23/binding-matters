@@ -301,3 +301,9 @@ Never edit an old entry; add a dated correction instead.
 - Falsified with binding on (Hövelmanns et al., long-term-key and KEM reveals): P1 and P3 for Alice under leak (24 steps each), P1 for Bob under reuse (13 steps). The KEM-reveal finding of 26 Nov, now for both roles; to analyse in W1 before any claim
 - Falsified with binding off (S5's negative variant; no verdict in the cloud triage, decided on the Mac): Hövelmanns et al. P5 for Bob under reuse (16 steps); Clermont and Henrich P3 for Bob under override with long-term-key and KEM reveals (19 steps); Muckle# `P4_same_key_same_kid` under reuse (17 steps)
 - Next: E1 session 3 (clean tree), then S9 <!-- A-037 -->
+
+## 2026-11-27 (Fri) · E1 session 3 on the Mac; check by Claude (~10:20 IST) · Sprint S6
+- Done: `bash scripts/e1_session.sh 3` on the M2 at commit ac86f90, 09:42–10:13 IST (27,000 runs; `data/raw/e1/bench_20261127-094203.csv`, `logs/e1-session3-20261127-0942.txt`)
+- Check (`python -m analysis.e1_check`, no H4 test; run by Claude in its cloud workspace on byte-identical copies, SHA-256 checked; `results/e1-session3-check.txt`): AC power, Low Power Mode off, clean tree (git_dirty false); no exclusions; thermal level 0 at the start and end of every sub-block, no sub-block reruns; every design run in QKD mode; constant bytes and QKD bits per protocol. Session valid: no rerun
+- E1 is complete: three valid sessions on three different days (24, 26 and 27 Nov). The two files of 25 Nov (`bench_20261125-060153.csv`, battery; `bench_20261125-100824.csv`, stopped start) stay in `data/raw/e1/` and are reported, not analysed
+- Next: S9, H4 on sessions 1, 2 (26 Nov) and 3 <!-- A-038 -->

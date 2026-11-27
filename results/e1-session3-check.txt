@@ -1,0 +1,8 @@
+data/raw/e1/bench_20261127-094203.csv: session 3, started 2026-11-27T04:12:03+00:00, git ac86f90
+Run conditions: met
+Rows: 27000; runs per cell and latency: [1000] (expected [1000])
+Excluded rows: 0 {}; cells above 1%: 0
+Thermal level at sub-block start: {'0': 27000}; at end: {'0': 27000}; sub-blocks rerun: 0 rows
+Design runs not in QKD mode: 0
+Bytes and QKD bits constant per protocol: True
+Session valid: no rerun
