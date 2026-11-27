@@ -374,3 +374,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review; the H1 reading (split keys) and the wording of H1 and H5 are decisions for me and my supervisor
 - Where: those files (marked AI-BEGIN/END A-039) · commit `s9-analysis`
 - Counted: yes, as code (about 280 lines in `analysis/s9.py`) and as report text (about 1,500 words in `02-decisions.md`)
+
+### A-040 · 2026-11-27 · Sprint W1: results chapter, methodology and limitations update · Claude Opus 5.5 (claude.ai)
+- Type: text (results chapter draft with the Step 34 review; methodology Section 10; limitations after the sprint) + code (`analysis/rq1_matrix.py`; three lines in `analysis/s9.py`) + analysis (Hövelmanns et al.'s P1/P3 traces)
+- Prompt: Sprint W1 (`logs/prompt-pack-v3-sprint.md`)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `report/results.ai-draft.md`; `design/06-methodology.ai-draft.md`, Section 10; `design/07-limitations.ai-draft.md`, "After the sprint"; `analysis/rq1_matrix.py`; `results/rq1_matrix.md`; `results/rq4a_descriptives.csv` (regenerated with key-fetch and CPU time)
+- Kept: all, pending my review; nothing goes into the report as my own text before my supervisor's written agreement
+- Where: those files (marked AI-BEGIN/END A-040) · commit `w1-results`
+- Counted: yes, as report text (about 3,900 words in the chapter, 700 in the methodology, 850 in the limitations) and as code (about 100 lines)

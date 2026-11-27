@@ -143,7 +143,10 @@ def rq4a(df: pd.DataFrame, seed: int = 2026) -> pd.DataFrame:
                      "p95_ms": q[3], "p99_ms": q[4], "iqr_ms": q[2] - q[0],
                      "bytes_total": "/".join(str(b) for b in sorted(g.bytes_total.unique())),
                      "messages": "/".join(str(b) for b in sorted(g.messages.unique())),
-                     "qkd_bytes": "/".join(str(b) for b in sorted(g.qkd_bytes.unique()))})
+                     "qkd_bytes": "/".join(str(b) for b in sorted(g.qkd_bytes.unique())),
+                     # W1 (A-040): key-server calls, key-fetch time and CPU time per cell
+                     "kme_calls": "/".join(str(b) for b in sorted(g.kme_calls.unique())),
+                     "kme_median_ms": g.kme_ns.median() / 1e6, "cpu_median_ms": g.cpu_ns.median() / 1e6})
     return pd.DataFrame(rows)
 
 

@@ -195,6 +195,28 @@ Attacks that need a power outside the authors' assumptions, such as key reuse by
 
 This removes the April overload found in the Step 10 review.
 
+<!-- AI-BEGIN A-040 -->
+## 10. What was actually run (sprint, 22–27 Nov 2026)
+
+The sprint (`logs/prompt-pack-v3-sprint.md`) moved Steps 19–38 into one week. This section lists where the work differs from Sections 1–9; everything not listed ran as written. Results: `report/results.ai-draft.md`.
+
+**Track A**
+- **Machines and limits.** Every model ran first as a triage in Claude's cloud workspace (Tamarin 1.12.0, Maude 3.5.1, 2 vCPUs, about 6 GB, Tamarin's heap capped at 5.4 GB), with 5–15 minutes per lemma. The final runs on the M2 used the Section 3 limits (4 h per lemma, 8 h for P4 and P5) with the same heap cap. Pass 1 reran the 262 runs that had a cloud verdict and reproduced every one; pass 2 ran between E1 sessions and is incomplete (`tamarin/results/mac-final.md`). On the 8 GB Mac, all 32 runs without a verdict ran out of memory, after a median of 29 minutes, long before their 4 or 8 h limit. The plan-B machine with more memory (fix 13) was not used. Both machines' runs are in `tamarin/results/verdicts.csv`.
+- **Settings and reveals.** Besides the four settings, some lemmas ran with override and reuse together, and Hövelmanns et al.'s P5 also with leak and override or reuse. For Hövelmanns et al., override was also run with split keys (`-D=SPLIT_KEYS`: the attacker sets each part of a QKD key), and the reversed MAC order of the paper's p. 28 served as a positive control. Reveal rules are switched per lemma: P1 and P3 with long-term-key and KEM reveals (and Diffie–Hellman reveals in the two Muckle designs), P2 with long-term-key reveals, P4 and P5 with session-key reveals only.
+- **Search aids.** Where a lemma had no verdict, pinned exists-trace lemmas were used; a trace they find that is also a trace of the lemma's configuration is reported as F\*. Hövelmanns et al.'s P5 also got helper lemmas and a bound (`BOUND2`), without a verdict.
+- **Not modelled.** Multicast (`additional_slave_SAE_IDs`), so the multicast set left C; the mode or fallback flag; P6 and the downgrade lemma (cut first in the sprint).
+- **P2.** The design lemmas ask for a partner that has already accepted, which the party that sends the last message can never have. S8 added the wording of this methodology, Lowe's injective agreement with Run events, in copies of the designs (`*_p2r`, `*_kc`). Which reading the report uses is a decision for my supervisor.
+- **Binding rule (RQ3).** The generic model is the Step 24 handshake with four fields of C bindable by MAC or by KDF: the key ID, both SAE IDs, the protocol identifier and the transcript hash. H3's largest rule ran on the generic model; on the designs, H3 was checked with each design's own binding. Before the search, the KDF-bound key changed from KDF(q_s XOR k_pqc,s, F) to one multi-input KDF, because the XOR left a lemma without a verdict (`tamarin/results/binding-rule.md`, Section 1). KDF-bound, both deletion orders ran; MAC-bound, order A only. Monotonicity was tested once on the generic model, not on a design. The final rule was re-verified on copies of the designs with key confirmation both ways (`*_kc`), without P1 and P3.
+- **Validation.** VA1 and VA2 as planned (`tamarin/results/sanity.md`, `fig5-replay.md`).
+
+**Track B**
+- **E1.** Three valid sessions on 24, 26 and 27 Nov, about 31 minutes each, 1,000 runs per cell, no busy-wait (pilot P0) and no re-warm. Session 2 was rerun: its first attempt on 25 Nov ran on battery power (invalid under rule (a)), and a second start the same day was stopped after a minute (deviation 2, `logs/preregistration.md`, Section 6). The analysis used the three valid files only.
+- **H4's interval.** The rank-based interval is primary and the bootstrap a sensitivity analysis (`logs/preregistration.md`, Section 2), as the hypotheses document now says.
+- **E2.** As planned: 240 main and 40 fault-cell replicates. The fault cell ran on battery power (deviation 1).
+- **Not run:** the mutual-TLS sensitivity cell (fix 10), a two-pair E2 replicate (fix 11), the block bootstrap over sub-blocks (limitation L14), the cross-check against Clermont & Henrich's Go code (S10), and the box plots and CDFs of RQ4a for the three E1 sessions.
+- **Analysis.** H4 and H5 by `analysis/h4.py` and `analysis/h5.py`, as pre-registered; effect sizes, sensitivity checks and figures by `analysis/s9.py`; decisions in `analysis/notes/02-decisions.md`.
+<!-- AI-END A-040 -->
+
 ---
 
 ## Referee review (Step 12, 21 Nov 2026)

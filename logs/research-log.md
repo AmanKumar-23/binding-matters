@@ -314,3 +314,10 @@ Never edit an old entry; add a dated correction instead.
 - Sensitivity: H4 without outliers 36 of 36, on CPU time 32 of 36 (four cells at 10 or 50 ms, shifts in both directions); H5 without outliers unchanged; the bootstrap interval for H4 was still running (follow-up commit)
 - Decision (for me and my supervisor): whether split-key override counts for H1; H1's wording "satisfy P1–P5" is not met by Hövelmanns et al. with KEM reveals (to analyse in W1); H5 to be reported as mechanical, not as robustness
 - Next: W1 (results chapter), W2, W3 <!-- A-039 -->
+
+## 2026-11-27 (Fri) · Claude session (~10:50–11:30 IST) · Sprint W1: results chapter
+- Done: draft of the results chapter, one section per RQ, every number traced to a file (`report/results.ai-draft.md`); the RQ1 verdict matrix from the cloud and Mac runs (`analysis/rq1_matrix.py`, `results/rq1_matrix.md`); key-fetch and CPU time added to `results/rq4a_descriptives.csv`; methodology Section 10 (what was actually run) and limitations after the sprint, L19–L25 (A-040)
+- Finding: Hövelmanns et al.'s P1/P3 traces (leak and reuse, with KEM reveals) compromise both of the attacked session's key sources. They fall in two gaps of our lemmas (a KEM reveal counts only for the session or its partner by transcript; reuse does not count as a broken QKD source), so they are not a break of the hybrid guarantee. The corrected lemma has not been run
+- Check: Table 2.1 equals `results/rq1_matrix.md` (by script); the other numbers checked by hand against their files. On the Mac, all 32 runs without a verdict ran out of memory (median 29 min)
+- Decision (for me and my supervisor): the readings that decide H1 (split keys) and H3 (P2); "P1 holds" is not claimed for Hövelmanns et al.'s leak and reuse cells
+- Next: W2 (novelty check), W3 (paper draft) <!-- A-040 -->

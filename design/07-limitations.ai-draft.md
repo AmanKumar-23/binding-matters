@@ -39,3 +39,30 @@ Each row names a limitation, the research question or hypothesis it touches, wha
 | L17 | One person builds and judges, with the same AI assistant | All RQs | I write the models, the implementations and the variants, decide what counts as an attack, and am new to Tamarin. The prototype and much of the design text were drafted with the same AI assistant (A-013, A-014), so a mistake can repeat in both tracks, and the symbolic–code cross-check (VA3) is not independent | The H1–H3 decision rules were fixed in Step 11, before any model existed. Executability and mutation tests; the Fig. 5 replay; outside checks where possible (authors' code, test vectors); my supervisor or a peer reviews the lemma statements and one model, dated in the research log; the artifact lets others rerun everything | No fully independent replication within the project |
 | L18 | The novelty claim rests on a web search | Problem statement (gaps G1, G4–G6) | The novelty check of 2 Nov 2026 used web and source searches. The Scopus, Web of Science, IEEE Xplore and ACM searches have not been run, and new preprints keep appearing | Run the database searches with the library login, date the novelty sentence, and repeat the check before submission | Work that appears after the last search |
 <!-- AI-END A-015 -->
+
+<!-- AI-BEGIN A-040 -->
+## After the sprint (27 Nov 2026)
+
+What the sprint changed in the rows above, and the limitations it added. What was run against the plan: `design/06-methodology.ai-draft.md`, Section 10; results: `report/results.ai-draft.md`.
+
+**Status of L1–L18**
+- **L3, L4.** Every Mac run without a verdict (32) ran out of memory, after a median of 29 minutes, long before its 4 or 8 h limit; the machine with more memory was not used. Open cells that matter: Hövelmanns et al.'s P5 for Bob under override and for both roles under reuse (H2 undecided), Muckle#'s P1–P3 in the honest and leak settings, and the open cells of the binding rule's re-verification. The generic model's KDF-bound key avoids XOR, because XOR left a lemma without a verdict.
+- **L6.** Multicast and P6 were cut, so the multicast set and the mode flag are not in the binding rule's C.
+- **L7.** The deletion search used four modelled fields of C on the generic model: KDF-bound in two orders, MAC-bound in one, where the transcript hash stayed undecided. Monotonicity was tested once, on the generic model rather than on a design.
+- **L8.** Clermont & Henrich's key-ID carriage is now taken from the full text (in τ2, τ3 and c_QKD). Muckle#'s stays our reading of its Section 4 (`bench/protocols/DESIGNS.md`, 5.1, item 1), and H1 for Muckle# rests on it.
+- **L10.** The cross-check against Clermont & Henrich's Go code (S10) was not run, so no design has an external correctness check.
+- **L11, L14, L16.** The mutual-TLS cell, the block bootstrap over sub-blocks and the two-pair E2 replicate were not run. Across the three E1 sessions, the designs' median at 10 ms latency ranged from 30.2 to 32.8 ms (`results/rq4a_descriptives.csv`).
+- **L17.** In the sprint, Claude drafted and ran the Tamarin models, the binding rule search and the analysis, far above the 20% limit (`logs/ai-use.md`, A-021 onward). The independent review of the lemma statements and one model by my supervisor is still to come.
+
+**New limitations**
+
+| # | Limitation | Affects | Effect on the results | Mitigation | What remains |
+|---|---|---|---|---|---|
+| L19 | Two readings of P2 | RQ3, H3; RQ1 | The design lemmas ask for a partner that has already accepted, which the sender of the last message never has, so P2 for Bob fails in every design. H3 is decided with Lowe's injective agreement over Run events, the methodology's wording | Both readings are reported; the choice is my supervisor's | If the stricter reading is kept, no handshake can give P2 to the party that sends its last message |
+| L20 | The P1 and P3 lemmas are narrower than the hybrid guarantee | RQ1, H1's wording | They count a KEM reveal only for the session or its partner by transcript, and only leak and override as a broken QKD source. Hövelmanns et al.'s P1 and P3 traces under leak and reuse compromise both key sources through exactly these gaps | Each trace is explained in the results (Section 2) and worded as "both sources compromised" | The corrected lemma has not been run, so "P1 holds" cannot be claimed for those cells |
+| L21 | Split-key override is my modelling choice | H1 for Hövelmanns et al. | With it, a guided trace gives two partners the same key ID and different keys; without it, H1 holds for the design | Run as a separate flag and reported apart; the equations were fixed before any override result | H1 for this design depends on whether my supervisor counts it |
+| L22 | Some counterexamples come from search aids (F\*) | RQ1 | A pinned exists-trace lemma found the trace, not the property's own run, which had no verdict. Each such trace is also a trace of the property's configuration | Marked F\* everywhere, with the trace named | A reader has to accept the argument that the trace applies |
+| L23 | E2 measures throughput, not resilience | RQ5, H5 | With back-to-back handshakes, each refilled key becomes one QKD-mode session, so success rate and recovery time follow from key size and handshake speed | Results reported with that explanation and the refill-to-demand ratio | No conclusion about how a design copes with starvation beyond its key demand |
+| L24 | CPU time is noisy at 10 and 50 ms | RQ4b | On CPU time, 32 of 36 H4 cells pass; the four that do not have shifts in both directions | H4 is claimed for wall-clock latency only; CPU time reported as a sensitivity | No claim about binding's CPU cost |
+| L25 | Deviations in the runs | H4, H5 | E1 session 2 was rerun after an invalid attempt and a stopped start on 25 Nov (deviation 2); E2's fault cell ran on battery power (deviation 1) | Both recorded in `logs/preregistration.md`, Section 6; the analysis used the valid files only | If my supervisor counts the stopped start as session 2's rerun, H4 is reported as not decided |
+<!-- AI-END A-040 -->
