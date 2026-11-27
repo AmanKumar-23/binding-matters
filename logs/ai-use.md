@@ -347,3 +347,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all as written, pending my review; the P2 reading (Lowe's injective agreement) and the generic model's KDF-bound key are decisions for me and my supervisor
 - Where: the files above (marked AI-BEGIN/END A-036; generated models say so in their header) · commits `s8-binding-rule`, `s8-binding-rule-2`
 - Counted: yes, as code (about 670 lines: the generic model, the driver and the generators; the copies are generated) and as report text (about 5,500 words in `binding-rule.md`)
+
+### A-037 · 2026-11-27 · Mac pass-2 results committed before E1 session 3 · Claude Opus 5.5 (claude.ai)
+- Type: commit of the Mac's pass-2 Tamarin results (run by me with `run_final.sh`, A-035) + `verdicts.csv` regenerated (`verdicts.py`) + text (research-log entry); done by Claude through the link to my Mac
+- Prompt: "give me the steps that i have to run right now" (before E1 session 3)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: the commit `tamarin-mac-pass2`; the research-log entry of 27 Nov
+- Kept: all; the falsified secrecy lemmas of Hövelmanns et al. are for me to analyse in W1
+- Where: `tamarin/results/*-mac/`, `tamarin/results/verdicts.csv`, `logs/research-log.md` · commit `tamarin-mac-pass2`
+- Counted: no (results and a log entry; no code, report or paper text)

@@ -295,3 +295,9 @@ Never edit an old entry; add a dated correction instead.
 - Note: the Mac's run of 26 Nov found Hövelmanns et al.'s P1 for Alice falsified under leak with long-term-key and KEM reveals (24 steps; a non-partner's KEM secret gives Alice's post-quantum part); to analyse in W1 before any claim
 - Next: E1 session 3 (stop Tamarin first, commit its results, clean tree); S9; W1 <!-- A-036 -->
 - Update (`s8-binding-rule-2`, ~21:40 IST): the cloud runs finished. Hövelmanns et al. + KC: 23 of 28 runs verified, 5 open (P2 for Bob and P5 for Bob under override and reuse, P5 for Alice under reuse: the P5 cells S5 left open too), none falsified; Muckle# P2 for Bob (Run-based) with binding off: no verdict under override and reuse. `tamarin/results/binding-rule.md` updated <!-- A-036 -->
+
+## 2026-11-27 (Fri) · Claude session (~09:40 IST) · Mac Tamarin pass 2 stopped for E1 session 3
+- Done: `run_final.sh` (pass 2) stopped before E1 session 3 and its results committed: 38 runs since `tamarin-mac-pass1` (Hövelmanns et al. 27, now complete; Clermont and Henrich 5; Muckle# 6): 2 verified, 30 no verdict (mostly out of memory on the 8 GB M2), 6 falsified. `tamarin/results/verdicts.csv` regenerated with these runs and the S8 rows (A-037)
+- Falsified with binding on (Hövelmanns et al., long-term-key and KEM reveals): P1 and P3 for Alice under leak (24 steps each), P1 for Bob under reuse (13 steps). The KEM-reveal finding of 26 Nov, now for both roles; to analyse in W1 before any claim
+- Falsified with binding off (S5's negative variant; no verdict in the cloud triage, decided on the Mac): Hövelmanns et al. P5 for Bob under reuse (16 steps); Clermont and Henrich P3 for Bob under override with long-term-key and KEM reveals (19 steps); Muckle# `P4_same_key_same_kid` under reuse (17 steps)
+- Next: E1 session 3 (clean tree), then S9 <!-- A-037 -->

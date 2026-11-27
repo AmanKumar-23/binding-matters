@@ -1,0 +1,12 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P3_forward_secrecy_alice --output-json=results/clermont_henrich-mac/reuse_off_ltk_kem__P3_forward_secrecy_alice.json --output-dot=results/clermont_henrich-mac/reuse_off_ltk_kem__P3_forward_secrecy_alice.dot -D=BIND_OFF -D=REUSE -D=LTK -D=KEMREV /Users/aman/Projects/binding-matters/tamarin/models/clermont_henrich.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory ClermontHenrich] Theory loaded
+[Theory ClermontHenrich] Theory translated
+[Theory ClermontHenrich] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+tamarin-prover: Heap exhausted;
+tamarin-prover: Current maximum heap size is 5662310400 bytes (5400 MB).
+tamarin-prover: Use `+RTS -M<size>' to increase it.

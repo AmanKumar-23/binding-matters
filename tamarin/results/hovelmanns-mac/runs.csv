@@ -50,3 +50,30 @@ hovelmanns,on,honest,-D=LTK -D=KEMREV,honest_ltk_kem,P1_secrecy_bob,verified,all
 hovelmanns,on,honest,-D=LTK -D=KEMREV,honest_ltk_kem,P3_forward_secrecy_bob,verified,all-traces: verified (1206 steps),1206,53.8,1476,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
 hovelmanns,on,REUSE,-D=REUSE -D=LTK -D=KEMREV,reuse_ltk_kem,P3_forward_secrecy_bob,falsified,all-traces: falsified - found trace (13 steps),13,262.7,3640,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
 hovelmanns,on,OVERRIDE,-D=OVERRIDE,override,P5_dependent_key_alice,verified,all-traces: verified (3552 steps),3552,235.3,3230,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE,override,P5_dependent_key_bob,inconclusive,no verdict: out of memory,,2438.5,2536,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,REUSE,-D=REUSE,reuse,P5_dependent_key_alice,inconclusive,no verdict: out of memory,,873.7,4114,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,REUSE,-D=REUSE,reuse,P5_dependent_key_bob,inconclusive,no verdict: out of memory,,1289.2,3702,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE+REUSE,-D=OVERRIDE -D=REUSE,override_reuse,P5_dependent_key_alice,inconclusive,no verdict: out of memory,,2406.2,3842,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE+REUSE,-D=OVERRIDE -D=REUSE,override_reuse,P5_dependent_key_bob,inconclusive,no verdict: out of memory,,4198.9,3422,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,LEAK,-D=LEAK -D=LTK -D=KEMREV,leak_ltk_kem,P1_secrecy_alice,falsified,all-traces: falsified - found trace (24 steps),24,274.7,3723,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,LEAK,-D=LEAK -D=LTK -D=KEMREV,leak_ltk_kem,P1_secrecy_bob,inconclusive,no verdict: out of memory,,2319.9,3996,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=LTK -D=KEMREV,override_ltk_kem,P1_secrecy_alice,inconclusive,no verdict: out of memory,,1521.7,3686,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=LTK -D=KEMREV,override_ltk_kem,P1_secrecy_bob,inconclusive,no verdict: out of memory,,1723.0,3334,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,REUSE,-D=REUSE -D=LTK -D=KEMREV,reuse_ltk_kem,P1_secrecy_alice,inconclusive,no verdict: out of memory,,1700.6,3744,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,REUSE,-D=REUSE -D=LTK -D=KEMREV,reuse_ltk_kem,P1_secrecy_bob,falsified,all-traces: falsified - found trace (13 steps),13,245.2,3530,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,LEAK,-D=LEAK -D=LTK -D=KEMREV,leak_ltk_kem,P3_forward_secrecy_alice,falsified,all-traces: falsified - found trace (24 steps),24,300.9,3575,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,LEAK,-D=LEAK -D=LTK -D=KEMREV,leak_ltk_kem,P3_forward_secrecy_bob,inconclusive,no verdict: out of memory,,1958.1,3850,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=LTK -D=KEMREV,override_ltk_kem,P3_forward_secrecy_alice,inconclusive,no verdict: out of memory,,1000.7,3861,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=LTK -D=KEMREV,override_ltk_kem,P3_forward_secrecy_bob,inconclusive,no verdict: out of memory,,1663.9,3737,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,REUSE,-D=REUSE -D=LTK -D=KEMREV,reuse_ltk_kem,P3_forward_secrecy_alice,inconclusive,no verdict: out of memory,,1203.1,3227,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=SPLIT_KEYS,override_split,P4_same_key_same_kid,inconclusive,no verdict: out of memory,,2314.3,3871,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=SPLIT_KEYS,override_split,P4_same_kid_same_key,inconclusive,no verdict: out of memory,,1480.3,3671,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,REUSE,-D=BIND_OFF -D=REUSE,reuse_off,P5_dependent_key_alice,inconclusive,no verdict: out of memory,,2151.5,3695,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,off,REUSE,-D=BIND_OFF -D=REUSE,reuse_off,P5_dependent_key_bob,falsified,all-traces: falsified - found trace (16 steps),16,419.2,3254,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=SPLIT_KEYS -D=MAC_REVERSED,override_rev,P5_dependent_key_alice,inconclusive,no verdict: out of memory,,1010.5,2840,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=SPLIT_KEYS -D=MAC_REVERSED,override_rev,P5_dependent_key_bob,inconclusive,no verdict: out of memory,,553.9,3630,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=SPLIT_KEYS,override_split,P5_dependent_key_alice,inconclusive,no verdict: out of memory,,606.8,3216,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=SPLIT_KEYS,override_split,P5_dependent_key_bob,inconclusive,no verdict: out of memory,,509.5,3241,5400m,28800,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=SPLIT_KEYS -D=MAC_REVERSED,override_rev,nonpartners_same_key,inconclusive,no verdict: out of memory,,1401.6,3815,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=SPLIT_KEYS,override_split,split_partners_differ_pinned,inconclusive,no verdict: out of memory,,1607.3,2590,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16
+hovelmanns,on,OVERRIDE,-D=OVERRIDE -D=SPLIT_KEYS,override_split,nonpartners_same_key,inconclusive,no verdict: out of memory,,812.0,3181,5400m,14400,mac,2026-11-26,1.12.0,b2fb18663d16

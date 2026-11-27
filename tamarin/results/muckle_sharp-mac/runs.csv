@@ -40,3 +40,9 @@ muckle_sharp,off,OVERRIDE,-D=BIND_OFF -D=OVERRIDE,override,P5_dependent_key_bob,
 muckle_sharp,on,OVERRIDE+REUSE,-D=OVERRIDE -D=REUSE,override_reuse_on,P5_dependent_key_bob,verified,all-traces: verified (380 steps),380,210.2,3448,5400m,28800,mac,2026-11-26,1.12.0,727713d37628
 muckle_sharp,off,REUSE,-D=BIND_OFF -D=REUSE,reuse,swap_same_key_bob_reuse_pinned,verified,exists-trace: verified (25 steps),25,219.6,3555,5400m,14400,mac,2026-11-26,1.12.0,727713d37628
 muckle_sharp,off,REUSE,-D=BIND_OFF -D=REUSE,reuse,swap_same_key_alice_reuse_pinned,verified,exists-trace: verified (25 steps),25,223.6,3475,5400m,14400,mac,2026-11-26,1.12.0,727713d37628
+muckle_sharp,off,honest,-D=BIND_OFF,honest,P4_same_kid_same_key,verified,all-traces: verified (1515 steps),1515,1987.7,3122,5400m,28800,mac,2026-11-27,1.12.0,727713d37628
+muckle_sharp,off,LEAK,-D=BIND_OFF -D=LEAK,leak,P4_same_kid_same_key,verified,all-traces: verified (1515 steps),1515,2209.5,3904,5400m,28800,mac,2026-11-27,1.12.0,727713d37628
+muckle_sharp,off,OVERRIDE,-D=BIND_OFF -D=OVERRIDE,override,P4_same_kid_same_key,inconclusive,no verdict: out of memory,,2484.7,3566,5400m,28800,mac,2026-11-27,1.12.0,727713d37628
+muckle_sharp,off,REUSE,-D=BIND_OFF -D=REUSE,reuse,P4_same_key_same_kid,falsified,all-traces: falsified - found trace (17 steps),17,423.4,4137,5400m,28800,mac,2026-11-27,1.12.0,727713d37628
+muckle_sharp,off,REUSE,-D=BIND_OFF -D=REUSE,reuse,P4_same_kid_same_key,inconclusive,no verdict: out of memory,,3073.2,3988,5400m,28800,mac,2026-11-27,1.12.0,727713d37628
+muckle_sharp,off,OVERRIDE,-D=BIND_OFF -D=OVERRIDE,override,P5_dependent_key_alice,inconclusive,no verdict: out of memory,,14069.3,3979,5400m,28800,mac,2026-11-27,1.12.0,727713d37628

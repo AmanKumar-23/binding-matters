@@ -86,3 +86,8 @@ clermont_henrich,on,OVERRIDE,-D=OVERRIDE -D=LTK -D=KEMREV,override_ltk_kem,P1_se
 clermont_henrich,on,OVERRIDE,-D=OVERRIDE -D=LTK -D=KEMREV,override_ltk_kem,P3_forward_secrecy_bob,verified,all-traces: verified (10175 steps),10175,2379.2,4067,5400m,14400,mac,2026-11-26,1.12.0,851e597e7111
 clermont_henrich,off,REUSE,-D=BIND_OFF -D=REUSE -D=LTK,reuse_off_ltk,P2_agreement_alice,falsified,all-traces: falsified - found trace (17 steps),17,461.6,4009,5400m,14400,mac,2026-11-26,1.12.0,851e597e7111
 clermont_henrich,off,OVERRIDE,-D=BIND_OFF -D=OVERRIDE -D=LTK -D=KEMREV,override_off_ltk_kem,P1_secrecy_bob,falsified,all-traces: falsified - found trace (18 steps),18,344.9,4037,5400m,14400,mac,2026-11-26,1.12.0,851e597e7111
+clermont_henrich,off,REUSE,-D=BIND_OFF -D=REUSE -D=LTK -D=KEMREV,reuse_off_ltk_kem,P1_secrecy_alice,inconclusive,no verdict: out of memory,,4985.1,3556,5400m,14400,mac,2026-11-26,1.12.0,851e597e7111
+clermont_henrich,off,REUSE,-D=BIND_OFF -D=REUSE -D=LTK -D=KEMREV,reuse_off_ltk_kem,P1_secrecy_bob,inconclusive,no verdict: out of memory,,3443.9,3452,5400m,14400,mac,2026-11-26,1.12.0,851e597e7111
+clermont_henrich,off,OVERRIDE,-D=BIND_OFF -D=OVERRIDE -D=LTK -D=KEMREV,override_off_ltk_kem,P3_forward_secrecy_bob,falsified,all-traces: falsified - found trace (19 steps),19,1418.5,2893,5400m,14400,mac,2026-11-26,1.12.0,851e597e7111
+clermont_henrich,off,REUSE,-D=BIND_OFF -D=REUSE -D=LTK -D=KEMREV,reuse_off_ltk_kem,P3_forward_secrecy_alice,inconclusive,no verdict: out of memory,,3296.1,3753,5400m,14400,mac,2026-11-27,1.12.0,851e597e7111
+clermont_henrich,off,REUSE,-D=BIND_OFF -D=REUSE -D=LTK -D=KEMREV,reuse_off_ltk_kem,P3_forward_secrecy_bob,inconclusive,no verdict: out of memory,,2240.4,3759,5400m,14400,mac,2026-11-27,1.12.0,851e597e7111

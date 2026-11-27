@@ -1,0 +1,12 @@
+$ tamarin-prover +RTS -M5400m -RTS --derivcheck-timeout=0 --prove=P4_same_kid_same_key --output-json=results/muckle_sharp-mac/reuse__P4_same_kid_same_key.json --output-dot=results/muckle_sharp-mac/reuse__P4_same_kid_same_key.dot -D=BIND_OFF -D=REUSE /Users/aman/Projects/binding-matters/tamarin/models/muckle_sharp.spthy
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory MuckleSharp] Theory loaded
+[Theory MuckleSharp] Theory translated
+[Theory MuckleSharp] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+tamarin-prover: Heap exhausted;
+tamarin-prover: Current maximum heap size is 5662310400 bytes (5400 MB).
+tamarin-prover: Use `+RTS -M<size>' to increase it.
