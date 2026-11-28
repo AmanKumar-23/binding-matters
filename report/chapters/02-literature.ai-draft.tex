@@ -1,0 +1,143 @@
+% AI-BEGIN A-047
+% Sources: design/02-literature (A-007), lit/novelty-log.md (A-002, A-041), paper Section II (A-044).
+\chapter{Literature Review}
+\label{ch:literature}
+
+The review draws on the 73 sources of the project's literature matrix (46 primary studies, 10 landmark papers, 9 standards, 5 reviews and 3 policy statements), found through web search, citation lists and reference lists up to 3 November 2026, and on two novelty checks run on 2 and 27 November 2026. Each theme below ends with what it means for this project.
+
+\section{Review of Existing Approaches}
+\label{sec:review}
+
+\subsection*{QKD and its authentication problem}
+QKD lets two parties grow a shared key whose secrecy follows from physics~\cite{bennett2014quantum}, but every QKD protocol assumes an authenticated classical channel. The classical way to authenticate it is a Wegman--Carter one-time MAC~\cite{wegman1981new}, which is information-theoretically secure but consumes pre-shared key, so QKD expands a shared secret rather than creating one. The major reviews of practical QKD take this authentication for granted and concentrate on device imperfections and implementation attacks~\cite{scarani2009security,pirandola2020advances}. Later work authenticates QKD with public-key cryptography: Mosca, Stebila and Ustaoglu argue that QKD keys authenticated by a computational scheme stay secure even if that scheme is broken later~\cite{mosca2013quantum}, Wang et al.\ demonstrate QKD authenticated with post-quantum signatures~\cite{wang2021experimental}, and Vieira Giestinhas and Spiller propose post-quantum authentication for users of QKD networks through a public-key infrastructure~\cite{giestinhas2025postquantum}. Security agencies draw a sharper conclusion from the same dependency: the NSA notes that QKD does not authenticate the transmission source and does not recommend it for national security systems unless its limitations are overcome~\cite{nationalsecurityagency2026quantum}, the UK NCSC will not support QKD for government or military use~\cite{nationalcybersecuritycentreuk2025quantum}, and the French, German, Dutch and Swedish agencies recommend giving priority to post-quantum cryptography~\cite{anssi2024position}.
+
+\emph{For this project:} a deployed QKD key will sit inside a handshake whose authentication is classical or post-quantum, so the adversary model must give the attacker the network and the key-delivery interface, while authentication comes from the other parts of the handshake.
+
+\subsection*{Post-quantum standards and hybrid combiners}
+Shor's algorithm breaks factoring and discrete-logarithm schemes on a large quantum computer~\cite{shor1994algorithms}. The lattice KEM Kyber~\cite{bos2018crystals} became ML-KEM in FIPS~203~\cite{nationalinstituteofstandardsandtechnologyus2024modulelatticebased}, next to the signature standard ML-DSA~\cite{nationalinstituteofstandardsandtechnologyus2024modulelatticebaseda}, and the liboqs library of the Open Quantum Safe project makes these schemes available for experiments~\cite{stebila2016postquantum}. Because ML-KEM is new, deployments combine it with a classical exchange. Giacon, Heuer and Poettering show which KEM combiners stay secure when one input is secure, and that simply XOR-ing keys does not preserve security against chosen-ciphertext attacks in general~\cite{giacon2018kem}; Bindel et al.\ extend the analysis to hybrid authenticated key exchange against quantum adversaries~\cite{bindel2019hybrid}; and X-Wing fixes one concrete hybrid of X25519 and ML-KEM-768~\cite{barbosa2024xwing}, the combination used as the baseline in this project. ETSI TS~103~744 standardises hybrid key derivation from elliptic-curve and quantum-safe KEMs and mentions a QKD-derived pre-shared key only as an alternative input~\cite{etsi2026cyber}. Recent work asks what the combiner is bound to: Gupta and Rana bind it to the transcript to resist downgrade~\cite{gupta2026transcriptbound}, Bkakria and Bafouetila prove per-stage secrecy of staged hybrid key exchange through transcript binding~\cite{bkakria2026formula}, and Vieira Giestinhas and Spiller give a universal-hash combiner that takes a QKD key as one input and mixes transcript data into the key~\cite{giestinhas2026informationtheoretic}. KEMTLS~\cite{schwabe2020postquantum} and HPQ-AKE~\cite{pham-tuan2026hpqake} replace handshake signatures with KEM-based authentication.
+
+\emph{For this project:} these results assume that both parties feed the same values into the combiner. A QKD key that is fetched by reference meets this assumption only once both parties are known to hold the same key, which is what binding the key ID is for.
+
+\subsection*{Hybrid QKD--PQC key-exchange protocols}
+Muckle defined hybrid authenticated key exchange: it combines a QKD key with classical and post-quantum KEMs, authenticates with pre-shared symmetric keys, and keeps the session key secret while any one component holds~\cite{dowling2020many}. Muckle+ adds end-to-end authentication~\cite{bruckner2023muckle}. Muckle++ integrates a Toshiba QKD system, an FPGA Kyber core and a physically unclonable function, and generated about one hybrid key per second for more than 18 hours~\cite{garms2024experimental}. Muckle\# authenticates with KEMs~\cite{battarbee2025quantumsafe}, and VMuckle makes the design modular and applies it to MACsec~\cite{buruaga2025versatile}; ETSI TS~104~146 standardises an authenticated hybrid key establishment based on VMuckle~\cite{etsi2026cybera}.
+
+Three recent designs take other routes. H\"ovelmanns et al.\ model QKD as an oracle close to the GS QKD~014 interface and build a triple-KEM handshake whose transcript is covered by two one-time MACs~\cite{hovelmanns2025qkd}. Clermont and Henrich avoid signatures, prove their protocol through a multi-input key-derivation framework in the CK01 model, and benchmark it with ML-KEM, FrodoKEM and Classic McEliece~\cite{clermont2026best}. Ferreira does not treat the QKD phase as a black box and analyses its security loss inside a multi-property model~\cite{ferreira2026ake}, and HDKEM spreads authentication over three slots, uses ring signatures for deniability and treats QKD as an optional pairwise source~\cite{shakib2026hdkem}. Further designs add a finite-key analysis~\cite{gupta2025combined}, a network-level design~\cite{zeng2024practical}, a statistical evaluation without a security proof~\cite{chen2025hybrid}, or adaptive switching evaluated in simulation~\cite{abouelkheir2026aqtesla,hillary2026adaptive}.
+
+When H\"ovelmanns et al.\ re-examined the Muckle family under a key-delivery oracle, they reported that Muckle can be desynchronised by dropping one response, that the analysis of Muckle+ mishandles session keys, that the cleanliness definition of Muckle\# is incomplete, and that the quantum-secure PRF of Muckle++ cannot give information-theoretic security~\cite{hovelmanns2025qkd}. Abelard et al.\ assess the same designs and their technology readiness without an automated tool~\cite{abelard2026assessment}.
+
+\emph{For this project:} separate pen-and-paper models have already missed flaws that a common model exposed, which is the case for checking the designs side by side in one tool.
+
+\subsection*{Key-ID handling in standards and systems}
+In GS QKD~014, the master's \emph{Get key} call returns a key and its key ID, and the slave passes that key ID to \emph{Get key with key IDs}~\cite{etsi2019quantum}; how the key ID reaches the slave is left to the application~\cite{hovelmanns2025qkd}. GS QKD~004 instead opens a session-based key stream with its own identifier~\cite{etsi2020quantum}. HDKEM binds the QKD key identifier, when one is present, into authentication and key derivation~\cite{shakib2026hdkem}, and ETSI TS~104~146 fetches keys through the GS QKD~014 calls and requires that each key ID be used only once~\cite{etsi2026cybera}. IKEv2 offers an older parallel: RFC~8784 names an external post-quantum pre-shared key by an identifier~\cite{fluhrer2020mixing}, RFC~9867 names QKD as a source of frequently changing pre-shared keys~\cite{smyslov2025mixing}, and Gazdag et al.\ analysed the RFC~8784 extension in Tamarin~\cite{gazdag2021formal}. Engineering papers treat key IDs as a coordination cost: Blanco-Romero et al.\ coordinate quantum keys by identifier in IKEv2~\cite{blanco-romero2025hybrid}, Sanz et al.\ relay \emph{Get key with key IDs} between virtual key management systems and leave the exchange of key IDs between applications out of scope~\cite{sanz2026qulore}, and Lauterbach et al.\ measure the cost of key-ID synchronisation under GS QKD~014 and~004 in simulation~\cite{lauterbach2026implementationlevel}. The ProVerif model of ETSI key delivery represents the flow of key IDs only indirectly~\cite{prevost2024formal}.
+
+\emph{For this project:} four treatments of the identifier exist (binding it in the transcript, binding it in authentication and key derivation, a single-use rule, and naming it as in RFC~8784), each in a different paper or standard, and only H\"ovelmanns et al.\ let the adversary manipulate it.
+
+\subsection*{Formal verification of key exchange and of QKD}
+Symbolic models of security protocols descend from the Dolev--Yao network adversary~\cite{dolev1983security}, and the computational definitions of key-exchange security from Bellare and Rogaway and from Canetti and Krawczyk~\cite{bellare1994entity,canetti2001analysis}; HKDF fixes how secrets become keys~\cite{krawczyk2010cryptographic}. ProVerif~\cite{blanchet2001efficient} and Tamarin~\cite{meier2013tamarin} automate symbolic analysis for an unbounded number of sessions, Verifpal aims at accessibility~\cite{kobeissi2020verifpal}, and CryptoVerif has been made sound against quantum adversaries~\cite{blanchet2024postquantum}. Two streams of work use these tools. The first verifies classical and post-quantum hybrid handshakes: TLS~1.3 in Tamarin~\cite{cremers2017comprehensive}, Signal's PQXDH in ProVerif and CryptoVerif~\cite{bhargavan2024formal}, Apple's PQ3 in Tamarin~\cite{linker2025formal}, hybrid WireGuard with SAPIC+~\cite{lafourcade2025tale}, hybrid TLS and SSH in CryptoVerif~\cite{blanchet2024postquantum}, the post-quantum pre-shared-key extension of IKEv2 in Tamarin~\cite{gazdag2021formal}, and the provisioning of pre-shared keys into WireGuard in Tamarin~\cite{ng2026postquantum}. The second verifies QKD itself: ETSI key delivery in ProVerif~\cite{prevost2024formal} and in Tamarin~\cite{grigolo2025formal}, and the classical control of QKD protocols in Tamarin~\cite{malik2026quantum}.
+
+\emph{For this project:} the first stream has no QKD key and the second has no hybrid handshake; hybrid QKD--PQC handshakes appear in neither. Tamarin is the most common tool across both streams.
+
+\subsection*{Benchmarks and emulators}
+Post-quantum handshakes are routinely benchmarked with liboqs~\cite{stebila2016postquantum} under emulated network conditions~\cite{paquin2020benchmarking}, and QKD networks are simulated with QKDNetSim~\cite{mehic2017implementation}. Studies that include QKD report very different things. Buruaga et al.\ ran combinations of Diffie--Hellman, ECDH, ML-KEM and QKD through a GS QKD~014 key manager on real infrastructure for about six months and report per-operation times, handshake durations and message sizes~\cite{buruaga2026benchmarking}. Hernandez-Hernandez et al.\ measured a hybrid IKEv2 tunnel at about 103~ms against about 61~ms for their baseline, with about 7~ms for fetching the QKD key, and kept the tunnel alive through an outage of the key manager~\cite{hernandez-hernandez2026sentinelbased}. Prévost et al.\ add GS QKD~014 to a TLS stack written in Rust~\cite{prevost2025etsi}, Barral et al.\ deliver keys across three regional QKD networks~\cite{barral2026interconnecting}, and Rejo et al.\ study key scarcity at the level of a network's key management~\cite{rejo2026orchestrating}.
+
+\section{Comparative Evaluation of Related Work}
+\label{sec:comparison}
+Table~\ref{tab:designs-lit} compares the hybrid QKD--PQC designs by how the QKD key and its key ID enter the handshake, and Table~\ref{tab:measurements} compares the measurement studies by what they report.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}L{2.9cm}L{5.4cm}L{3.6cm}L{3.4cm}@{}}
+\toprule
+Design & QKD key and key ID & Authentication & Security argument \\
+\midrule
+Muckle~\cite{dowling2020many} & QKD key as a pre-shared input to each stage & Pre-shared symmetric keys, MAC & Computational (HAKE), by hand \\
+Muckle++~\cite{garms2024experimental} & Key material selected by an index, through a quantum-secure PRF & ITS MAC with a pre-shared key, or ECDSA + Falcon & Computational, supporting notes \\
+Muckle\#~\cite{battarbee2025quantumsafe} & Key ID sent with the first message (Section 4); not in Fig.~1 & KEMs, key confirmation both ways & Computational, by hand \\
+\hpsv~\cite{hovelmanns2025qkd} & Key ID in the transcript under two one-time MACs; key material XOR-ed & Triple KEM and MACs & CK+-style, with a GS QKD~014-like oracle \\
+\ch~\cite{clermont2026best} & Key ID in the MAC tags $\tau_2$, $\tau_3$ and in the KDF context & KEMs, no signatures & Multi-input KDF framework, CK01 \\
+HDKEM~\cite{shakib2026hdkem} & Identifier, when present, in authentication and key derivation; QKD optional & Ring signatures (deniability) & Stated component models \\
+ETSI TS~104~146~\cite{etsi2026cybera} & GS QKD~014 calls; each key ID used only once & VMuckle-based & Standard \\
+\bottomrule
+\end{tabular}
+\caption{Hybrid QKD--PQC designs and how they handle the QKD key ID}
+\label{tab:designs-lit}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}L{3.6cm}L{6.4cm}L{5.3cm}@{}}
+\toprule
+Study & What it measures & Open for this project \\
+\midrule
+Garms et al.~\cite{garms2024experimental} & Hybrid key rate of Muckle++ on QKD hardware (about one key per second) & No per-handshake latency, sizes, QKD key per session or baseline \\
+Clermont and Henrich~\cite{clermont2026best} & Their own protocol with several KEMs & No comparison with other designs \\
+Buruaga et al.~\cite{buruaga2026benchmarking} & Combinations of key sources through a GS QKD~014 key manager on real infrastructure & Key-source mixes, not published designs; no QKD key per session; no depletion \\
+Hernandez-Hernandez et al.~\cite{hernandez-hernandez2026sentinelbased} & Hybrid IKEv2 tunnel latency and failover through a key-manager outage & One protocol family; outage rather than gradual depletion \\
+Lauterbach et al.~\cite{lauterbach2026implementationlevel} & Key delivery and key-ID signalling, GS QKD~014 against~004, in simulation & No handshake \\
+Rejo et al.~\cite{rejo2026orchestrating} & Key scarcity in a network's key management & Network level, one design, no handshake comparison \\
+\bottomrule
+\end{tabular}
+\caption{Measurement studies that include QKD, and what they leave open for this project}
+\label{tab:measurements}
+\end{table}
+
+The designs differ on every axis of Table~\ref{tab:designs-lit}, and each is argued in its own model. The measurement studies compare key-source mixes or one protocol family, or simulate key consumption without a handshake; none measures the published designs side by side, and none reports the QKD key used per session together with the behaviour of a handshake as the pool drains.
+
+\section{Theoretical Foundations and Supporting Concepts}
+\label{sec:foundations}
+
+\subsection*{Key delivery through ETSI GS QKD 014}
+GS QKD~014 defines a REST interface between an SAE and its KME~\cite{etsi2019quantum}. The master SAE requests keys for a named slave SAE with \emph{Get key} and receives each key with a key ID, a universally unique identifier. The slave presents the key IDs to \emph{Get key with key IDs} and receives the same keys, after which the keys are removed from the pool. Each SAE talks to its KME over TLS. The standard does not say how the key IDs reach the slave; the application carries them, usually inside its handshake~\cite{hovelmanns2025qkd}.
+
+\subsection*{The hybrid guarantee and key-ID binding}
+A hybrid handshake derives its session key from several sources: here a QKD key, one or more post-quantum KEM secrets and, in some designs, a classical Diffie--Hellman secret. Its guarantee is that the session key stays secret while at least one source does~\cite{dowling2020many}. The guarantee assumes that both parties used the same inputs. With GS QKD~014, the responder's QKD input is whatever the KME returns for the key ID that reached it, so an adversary who can change the key ID in transit, or a KME that delivers a different or a reused key, can give the two parties different QKD inputs, or give two sessions the same one. Binding the key ID, by MAC or as a key-derivation input, lets each party detect such a mismatch before it accepts the session.
+
+The dependent-key attack of H\"ovelmanns et al.\ shows what happens without binding~\cite{hovelmanns2025qkd}. When session keys are formed by XOR-ing parts derived from different sources and the key IDs travel unbound, the adversary swaps the key IDs of two sessions. The session keys of four sessions then satisfy an XOR relation, so revealing three of them, which the security model allows for sessions that are not partners of the target, gives the fourth.
+
+\subsection*{Symbolic verification in Tamarin}
+Symbolic analysis treats cryptographic primitives as perfect function symbols and gives the network to a Dolev--Yao adversary, who can read, block, replay and compose messages but cannot break primitives~\cite{dolev1983security}. Tamarin~\cite{meier2013tamarin} describes a protocol and its environment as multiset-rewriting rules over facts. Linear facts are consumed when a rule fires, which models one-time use such as a key that is deleted after delivery, while persistent facts stay. Rules record action facts in the trace, and properties are first-order formulas over these action facts and their time points. An \emph{all-traces} lemma states a property of every execution; a counterexample is an attack trace. An \emph{exists-trace} lemma asks for one execution with a given shape, which is used to check that a model can run at all. Tamarin supports an unbounded number of sessions and built-in equational theories for Diffie--Hellman and XOR. Its proof search may not terminate, so a lemma can end without a verdict.
+
+The properties of this project follow the standard definitions. \emph{Secrecy} means the adversary never learns a key unless it compromised the material the property allows. \emph{Injective agreement}, the strongest level of Lowe's hierarchy of authentication~\cite{lowe1997hierarchy}, means that whenever a party completes a run apparently with a peer, the peer has been running the protocol with it on the same data, and each completed run corresponds to a unique run of the peer. \emph{Forward secrecy} means that long-term keys revealed after a session ends do not expose its key.
+
+\subsection*{Equivalence testing and rank-based statistics}
+A claim that binding adds ``no'' latency cannot rest on a non-significant difference test, because absence of evidence is not evidence of absence. Equivalence testing reverses the question: with two one-sided tests (TOST), two treatments are declared equivalent at level $\alpha$ if the $(1 - 2\alpha)$ confidence interval of their difference lies inside a margin $(-\Delta, +\Delta)$ fixed in advance~\cite{schuirmann1987comparison}. Latency distributions are skewed, so the difference is measured by the Hodges--Lehmann estimator, the median of all pairwise differences between the two samples, with a rank-based confidence interval~\cite{hodges1963estimates}; a bootstrap interval~\cite{efron1993introduction} is an alternative. Differences among more than two groups are tested with the Kruskal--Wallis test~\cite{kruskal1952use}, followed by pairwise Mann--Whitney U tests~\cite{mann1947test} whose $p$-values are adjusted by Holm's procedure~\cite{holm1979simple}. Cliff's delta~\cite{cliff1993dominance} and $\varepsilon^2$ express effect sizes on the rank scale.
+
+\section{Summary and Identification of Research Gaps}
+\label{sec:gaps}
+Table~\ref{tab:gaps} summarises the gaps that the review identifies and the research question that addresses each.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}L{0.7cm}L{5.4cm}L{6.9cm}L{1.6cm}@{}}
+\toprule
+\# & Gap & Evidence & RQ \\
+\midrule
+G1 & Published hybrid QKD--PQC handshakes have no automated analysis & Proofs by hand in separate models~\cite{dowling2020many,battarbee2025quantumsafe,buruaga2025versatile,hovelmanns2025qkd,clermont2026best}; listed as open by a survey~\cite{alotaibi2026combining}; assessed without tools~\cite{abelard2026assessment} & RQ1 \\
+G2 & No common adversary that leaks, overrides or reuses keys behind key IDs & Transport of key IDs left to the application~\cite{etsi2019quantum,hovelmanns2025qkd}; key-ID flow modelled only indirectly~\cite{prevost2024formal} & RQ1 \\
+G3 & No agreed minimal key-ID binding rule & Four different treatments~\cite{hovelmanns2025qkd,shakib2026hdkem,etsi2026cybera,fluhrer2020mixing}; combiners bind transcripts, not key IDs~\cite{gupta2026transcriptbound,bkakria2026formula} & RQ2, RQ3 \\
+G4 & No side-by-side cost of the published designs against a baseline & Throughput only~\cite{garms2024experimental}; one protocol~\cite{clermont2026best}; key-source mixes~\cite{buruaga2026benchmarking}; one IKEv2 family~\cite{hernandez-hernandez2026sentinelbased} & RQ4 \\
+G5 & Behaviour as the QKD key pool runs low is not measured & Outage rather than gradual depletion~\cite{hernandez-hernandez2026sentinelbased}; key consumption simulated without handshakes~\cite{lauterbach2026implementationlevel,abouelkheir2026aqtesla} & RQ5 \\
+G6 & Downgrade to a mode without QKD is not analysed formally for QKD hybrids & Downgrade resilience proved only without QKD~\cite{gupta2026transcriptbound}; degraded modes without a machine-checked proof~\cite{abouelkheir2026aqtesla,hernandez-hernandez2026sentinelbased} & RQ1, RQ5 \\
+\bottomrule
+\end{tabular}
+\caption{Research gaps}
+\label{tab:gaps}
+\end{table}
+
+Gap G6 was planned as the sixth property of RQ1 and was not modelled (Section~\ref{sec:method-summary}); it remains open after this project.
+
+\section{Justification for the Proposed Work}
+\label{sec:justification}
+The review supports the design of the study on four points.
+\begin{itemize}
+\item \textbf{A symbolic tool fits the question.} Whether two sessions agree on which QKD key they used is a question of which session a key belongs to, which symbolic tools answer well. They cannot show computational properties of combiners or information-theoretic security, so the study relies on the cited proofs for those.
+\item \textbf{Tamarin fits the designs.} It is the tool most used on comparable protocols, it handles an unbounded number of sessions, and its built-in theories cover the Diffie--Hellman and XOR operations of the designs.
+\item \textbf{The four designs span the treatments.} Muckle\#, Muckle++, \hpsv{} and \ch{} place the key ID outside the session, as an index, under MACs and in a key derivation, so that differences in the results can be traced to that choice.
+\item \textbf{An emulated key server makes the costs comparable.} An emulator lets pool size, refill rate, latency and failures be set, which real QKD hardware does not allow, and all designs share one code base and one machine.
+\end{itemize}
+
+The novelty checks narrowed what the project may claim. The benchmarks of Buruaga et al.\ and Hernandez-Hernandez et al.\ already compare hybrid configurations with QKD on real links~\cite{buruaga2026benchmarking,hernandez-hernandez2026sentinelbased}, so the claim of this project is limited to a same-conditions benchmark of \emph{published} hybrid authenticated key exchanges that counts the QKD key per session and follows the pool as it drains. An open-source testbed has measured key starvation and silent downgrade for a single KEM-authenticated hybrid protocol\footnote{\url{https://github.com/Abhinav-055/qkd-hybrid-security}, a code repository without a paper, recorded in the novelty check of 2 November 2026.}, and an unpublished manuscript models an X25519 + ML-KEM-768 + QKD key hierarchy in ProVerif and Tamarin at the level of the combiner rather than of a published handshake\footnote{\url{https://github.com/bgupta55/q-hydra}, recorded in the same novelty check.}. The claim for the symbolic part is therefore limited to models of published hybrid QKD--PQC handshakes under a GS QKD~014 key-ID oracle with leak, override and reuse, checked for key-ID confusion and dependent-key attacks. Within these limits, neither check found work that answers RQ1--RQ5.
+% AI-END A-047

@@ -437,3 +437,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: the two-panel figure as Fig. 1 (Elsevier allows AI help for explanatory diagrams if each caption says so); the graphical abstract NOT for the journal (Elsevier's policy of June 2026 bars general-purpose AI image tools for graphical abstracts), only for slides or a poster
 - Where: chat only · this log entry
 - Counted: no (figures, not text); the caption names the tool
+
+### A-047 · 2026-11-28 · Sprint W4: final report with the Step 37 review · Claude Opus 5.5 (claude.ai)
+- Type: text (the whole report in the university's structure, after my Semester V report as the template: cover, certificate, declaration, declaration on the use of generative AI built from this log, acknowledgement, abstract, Chapters 1–5, bibliography; Appendix A generated from this log) + code (`report/make_refs.py`, `report/make_ai_table.py`, `report/similarity_check.py`) + review (`report/review-step37.ai-draft.md`, the Step 37 questions, with a similarity check against the paper draft)
+- Prompt: "Sprint W4. Assemble the final report in report/ from design/, the results chapter and the paper, in the university's structure. Review it with the Step 37 questions." + my Semester V project report as the template
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `report/main.ai-draft.tex` with `front/` and `chapters/`, the generated bibliography and Appendix A table, three scripts, README, the Step 37 review, and a one-phrase number fix in `report/results.ai-draft.md` (0.30–0.45 ms); the report and the review as PDFs in chat. The university logo for the cover was taken from my Semester V report and stays out of git
+- Kept: all, pending my review; nothing goes into the submitted report as my own text before my supervisors' written agreement
+- Where: `report/` (marked AI-BEGIN/END A-047) · `.gitignore` (A-047 block) · this entry
+- Counted: yes, as report text (about 17,500 words) and as code (about 250 lines); the review and the README are review and process text (about 2,600 words)

@@ -359,3 +359,8 @@ Never edit an old entry; add a dated correction instead.
 - Done: the two-panel system-model and methodology figure replaces the TikZ Fig. 1 in the elsarticle package, on a landscape page, with the tool disclosed in its caption; package and PDF sent in chat (A-046)
 - Decision (Claude's, from Elsevier's policy): the AI-made graphical abstract is not submitted to the journal; if the journal wants one, I redraw it in PowerPoint or draw.io and upload it separately
 - Open: the tool's name in the Fig. 1 caption (red placeholder) <!-- A-046 -->
+
+## 2026-11-28 (Sat) · Claude session (~11:15 IST) · Sprint W4: final report
+- Done: the final report assembled in `report/` in the university's structure, with my Semester V report as the template (62 pages; cover, certificate, declaration, AI declaration from `logs/ai-use.md`, acknowledgement, abstract, Chapters 1–5, bibliography, Appendix A with the AI-use log); every number checked against its file; Step 37 review in `report/review-step37.ai-draft.md`; the stale "0.3–0.5 ms" in the results chapter corrected to 0.30–0.45 ms (A-047)
+- Decisions (Claude's, for me to confirm): template headings that only fit the Semester V machine-learning project renamed (3.1.3–3.1.5); AI declaration, list of figures, list of tables and Appendix A added; table captions below the tables as in the template; the university logo taken from my Semester V report and kept out of git
+- Open: my supervisors' written agreement on AI use (the declaration says the use is far above the 20% limit); 38.5% of the report's words are in 8-word runs shared with the paper (Chapters 3–5: 47–57%), so either the preprint is excluded from the similarity check or I rewrite those chapters; 12 red placeholders; 11 references to verify <!-- A-047 -->

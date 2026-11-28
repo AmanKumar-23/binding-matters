@@ -139,7 +139,7 @@ E1 ran three sessions on three days (24, 26 and 27 November 2026), each with 1,0
 | Clermont & Henrich | 4,660 | 4 | 256 | 1.225–1.272 | 30.2–32.1 | 111.5–112.1 |
 
 - **Binding changes no size**: bytes, messages and QKD key are the same with binding off and on in every design, because the key ID travels in all variants and binding changes only what goes into a MAC or the key derivation.
-- **The key server dominates.** Every design makes two key-server calls per handshake, which take a median of 0.89–0.93 ms of the 1.19–1.38 ms at 0 ms injected latency, and 28.3–29.8 ms and 109.5–109.8 ms at 10 and 50 ms (`kme_median_ms`). The rest of the handshake, cryptography included, takes roughly 0.3–0.5 ms.
+- **The key server dominates.** Every design makes two key-server calls per handshake, which take a median of 0.89–0.93 ms of the 1.19–1.38 ms at 0 ms injected latency, and 28.3–29.8 ms and 109.5–109.8 ms at 10 and 50 ms (`kme_median_ms`). At 0 ms, the rest of the handshake, cryptography included, takes 0.30–0.45 ms. <!-- A-047: was "The rest of the handshake, cryptography included, takes roughly 0.3–0.5 ms." (the paper was corrected in A-044; this chapter was not) -->
 - **The baseline is unauthenticated** and makes no key-server call; the difference to it mixes the cost of QKD with the cost of authentication (limitation L13). Its median rises from 0.19 ms in the 0 ms block to 0.87–1.35 ms in the 10 and 50 ms blocks, although it never calls the key server, so latencies are compared only within a block.
 
 ### 5.2 RQ4b: the latency cost of binding (H4)

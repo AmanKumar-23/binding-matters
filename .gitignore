@@ -61,3 +61,11 @@ paper/*.jpg
 # Paper build output (the draft PDF is sent to Aman, not committed)
 paper/*.pdf
 # AI-END A-044
+
+# AI-BEGIN A-047
+# Report build output, and the university logo for the cover (third-party, taken from the Semester V report)
+report/*.pdf
+*.lof
+*.lot
+report/figs/du-logo.png
+# AI-END A-047

@@ -1,0 +1,103 @@
+% AI-BEGIN A-047
+% Packages, page style and macros of the final report (sprint W4). Loaded by main.ai-draft.tex.
+% The look follows the university's report template (A4, 12 pt Computer Modern, chapter titles
+% set right with a rule, page number at the top right, numbered IEEE-style references).
+\usepackage[a4paper,left=2.2cm,right=2.2cm,top=2.4cm,bottom=2.4cm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{rotating}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{cite}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figs/}{../results/figs/}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.15}
+\setlist{itemsep=2pt,topsep=4pt}
+
+% Characters that appear in the generated AI-log table and in names
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{21D2}{\ensuremath{\Rightarrow}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{03B5}{\ensuremath{\varepsilon}}
+\DeclareUnicodeCharacter{03C4}{\ensuremath{\tau}}
+\DeclareUnicodeCharacter{0394}{\ensuremath{\Delta}}
+\DeclareUnicodeCharacter{2016}{\ensuremath{\|}}
+\DeclareUnicodeCharacter{00B2}{\textsuperscript{2}}
+\DeclareUnicodeCharacter{2713}{\ensuremath{\checkmark}}
+
+% Chapter titles as in the template: "Chapter n" in small capitals, the title large and bold,
+% both set right, with a rule underneath; unnumbered chapters (Certificate, Contents, ...) alike.
+\titleformat{\chapter}[display]
+  {\normalfont\filleft}
+  {\Large\scshape Chapter \thechapter}
+  {2pt}
+  {\Huge\bfseries}
+  [\vspace{4pt}\titlerule]
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\filleft}
+  {}
+  {0pt}
+  {\Huge\bfseries}
+  [\vspace{4pt}\titlerule]
+\titlespacing*{\chapter}{0pt}{40pt}{36pt}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+
+% Page number at the top right on every page, as in the template
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% AI-draft marking (logs/ai-use.md, A-047). Set \aidraftfalse only after the supervisors'
+% written agreement on AI use (logs/agreements/) and an updated AI declaration.
+\newif\ifaidraft
+\aidrafttrue
+\ifaidraft
+  \usepackage{draftwatermark}
+  \SetWatermarkText{AI DRAFT (A-047)}
+  \SetWatermarkScale{0.45}
+  \SetWatermarkColor[gray]{0.93}
+  \fancyfoot[C]{\scriptsize\color{gray}AI draft (logs/ai-use.md, A-047): drafted by Claude; not the student's own text until the supervisors agree in writing on AI use}
+  \fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\thepage}\renewcommand{\headrulewidth}{0pt}%
+    \fancyfoot[C]{\scriptsize\color{gray}AI draft (logs/ai-use.md, A-047): drafted by Claude; not the student's own text until the supervisors agree in writing on AI use}}
+\fi
+
+% Notation (Table 3.1)
+\newcommand{\kid}{\ensuremath{\mathit{kID}}}
+\newcommand{\Fs}{F\textsuperscript{*}}
+\newcommand{\mk}{Muckle\#}
+\newcommand{\mkb}{Muckle\#+B}
+\newcommand{\mpp}{Muckle++-style}
+\newcommand{\hpsv}{H\"ovelmanns et al.}
+\newcommand{\ch}{Clermont and Henrich}
+\newcommand{\PA}{P4a}
+\newcommand{\PB}{P4b}
+
+% What the student or the supervisors must supply or decide (red in the draft)
+\newcommand{\confirm}[1]{\textcolor{red}{[#1]}}
+
+\newcommand{\projecttitle}{Binding Matters: Symbolic Verification and Reproducible Benchmarking of Key-Identifier Handling in Hybrid QKD--PQC Key Exchange}
+% AI-END A-047
