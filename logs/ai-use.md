@@ -473,3 +473,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: nothing in the repository
 - Where: chat only · this entry
 - Counted: no (explanation)
+
+### A-051 · 2026-11-29 · Explanation of the Turnitin similarity report of the paper · Claude Opus 5.5 (claude.ai)
+- Type: explanation only (what the report says, with the matched passages read out of the PDF); no text, code or file for the project
+- Prompt: "THESE PDF IS SIMILARITY SCORE NOW TELL ME ABOUT THESE" + the Turnitin Similarity Report of `binding-matters-elsarticle.pdf` (submission trn:oid:::3618:160125799, 27 Nov 2026)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: 3% overall similarity (bibliography and matches under 10 words filtered), 16 match groups, every source below 1%, no integrity flags; the matches are Elsevier's standard statements, the affiliation line, short generic sentences and the V/F cells of the verdict table
+- Kept: nothing in the repository
+- Where: chat only · this entry
+- Counted: no (explanation)

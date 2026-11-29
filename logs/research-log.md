@@ -376,3 +376,7 @@ Never edit an old entry; add a dated correction instead.
 ## 2026-11-29 (Sun) · Claude session (~14:52 IST) · Turnitin AI report of the paper
 - Done: Claude explained the Turnitin AI writing report of the elsarticle paper (submitted under Dr. Jatin Sharma's name, 27 Nov): "*%", i.e. below Turnitin's 20% threshold, no score or highlights shown (A-050)
 - Open: the written agreement on AI use with my supervisors; the tool name in the Fig. 1 caption <!-- A-050 -->
+
+## 2026-11-29 (Sun) · Claude session (~15:02 IST) · Turnitin similarity report of the paper
+- Done: Claude explained the similarity report of the elsarticle paper: 3% overall, no source above 1%, no integrity flags (A-051)
+- Open: when the report goes through Turnitin, its text shared with the paper may match this stored submission; ask Dr. Jatin Sharma about excluding it <!-- A-051 -->
