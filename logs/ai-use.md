@@ -464,3 +464,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all; the single file leaves out the repository's provenance comments, and its Declaration keeps the AI sentence
 - Where: chat only · `report/preamble.tex` (comment) · this entry
 - Counted: no new text (same text as A-048)
+
+### A-050 · 2026-11-29 · Explanation of the Turnitin AI writing report of the paper · Claude Opus 5.5 (claude.ai)
+- Type: explanation only (what the report says); no text, code or file for the project
+- Prompt: "analyse these pdf and tell me what these pdf trying to tell me" + the Turnitin AI Writing report of `binding-matters-elsarticle.pdf` (submission trn:oid:::3618:160125799, 27 Nov 2026)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: the report shows "*%", an AI score between 1% and 19% that Turnitin neither states nor highlights; the PDF checked is the elsarticle version with the two-panel Fig. 1 and the generative-AI declaration
+- Kept: nothing in the repository
+- Where: chat only · this entry
+- Counted: no (explanation)

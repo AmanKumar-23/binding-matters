@@ -372,3 +372,7 @@ Never edit an old entry; add a dated correction instead.
 
 ## 2026-11-29 (Sun) · Claude session (~14:25 IST) · Report LaTeX for Overleaf
 - Done: the 22-page report as an Overleaf zip (one `main.tex`, `references.bib`, `figs/`), sent in chat; builds to the same PDF (A-049) <!-- A-049 -->
+
+## 2026-11-29 (Sun) · Claude session (~14:52 IST) · Turnitin AI report of the paper
+- Done: Claude explained the Turnitin AI writing report of the elsarticle paper (submitted under Dr. Jatin Sharma's name, 27 Nov): "*%", i.e. below Turnitin's 20% threshold, no score or highlights shown (A-050)
+- Open: the written agreement on AI use with my supervisors; the tool name in the Fig. 1 caption <!-- A-050 -->
