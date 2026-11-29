@@ -482,3 +482,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: nothing in the repository
 - Where: chat only · this entry
 - Counted: no (explanation)
+
+### A-052 · 2026-11-29 · Whether the paper's similarity and AI scores meet submission standards · Claude Opus 5.5 (claude.ai)
+- Type: explanation with web research (Elsevier's generative-AI policy of June 2026 and its guidance on similarity reports; UGC plagiarism regulations 2018; reports on AI limits in Indian universities); no text, code or file for the project
+- Prompt: "THE SCORE THAT IS GIVEN BY SIMALARITY SCORE AND AI WRITING REPORT, IT FOLLOW THE STANDARD LINE OF SUBMISSION OR NOT, IT IS FOR ANY MANUSCRIPT OR NOT"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: 3% similarity is within UGC Level 0 (up to 10%), and Elsevier sets no percentage; no rule sets an AI-score threshold for manuscripts (Elsevier asks for a declaration and forbids AI-generated sections without the author's own intellectual contribution); both reports apply to this paper PDF only
+- Kept: nothing in the repository
+- Where: chat only · this entry
+- Counted: no (explanation)

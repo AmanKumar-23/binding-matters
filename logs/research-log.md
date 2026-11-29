@@ -380,3 +380,7 @@ Never edit an old entry; add a dated correction instead.
 ## 2026-11-29 (Sun) · Claude session (~15:02 IST) · Turnitin similarity report of the paper
 - Done: Claude explained the similarity report of the elsarticle paper: 3% overall, no source above 1%, no integrity flags (A-051)
 - Open: when the report goes through Turnitin, its text shared with the paper may match this stored submission; ask Dr. Jatin Sharma about excluding it <!-- A-051 -->
+
+## 2026-11-29 (Sun) · Claude session (~15:08 IST) · Do the scores meet the standard?
+- Done: Claude checked the paper's 3% similarity and "*%" AI score against Elsevier's policies and the UGC regulations (A-052)
+- Open: Elsevier's June 2026 policy requires my own intellectual contribution to every AI-drafted section and an AI declaration that states my oversight; to settle with my supervisors before submission <!-- A-052 -->
