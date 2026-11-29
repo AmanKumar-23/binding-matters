@@ -446,3 +446,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review; nothing goes into the submitted report as my own text before my supervisors' written agreement
 - Where: `report/` (marked AI-BEGIN/END A-047) · `.gitignore` (A-047 block) · this entry
 - Counted: yes, as report text (about 17,500 words) and as code (about 250 lines); the review and the README are review and process text (about 2,600 words)
+
+### A-048 · 2026-11-29 · Sprint W4: report shortened to 22 pages, at my request · Claude Opus 5.5 (claude.ai)
+- Type: text (abstract and Chapters 1–5 shortened; certificate, declaration and acknowledgement edited) + code (`report/make_refs.py`: the notes of seven checked references dropped; `report/preamble.tex`: chapter titles on the left, no watermark, contents and float spacing) + review (addendum to `report/review-step37.ai-draft.md`) + reference check (seven references of `paper/extra-refs.bib` against Crossref, bibbase, scilit, the RFC Editor, dblp and Project Euclid)
+- Prompt: "don't include ai declaration page, watermark of ai draft, headline to be on left side of page and reprot should of between 20 to 25 page"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: a 22-page report with 31 references, without the AI-declaration page, the watermark, the lists of figures and tables and Appendix A, with chapter titles on the left; the Declaration states the use of generative AI in one sentence, which Claude kept because the report is AI-drafted; the PDF in chat
+- Kept: all, pending my review; the 62-page version stays in commit 69c02c5
+- Where: `report/` (marked AI-BEGIN/END A-048) · this entry
+- Counted: yes, as report text (about 5,600 words, replacing the A-047 text) and as code (about 30 changed lines)

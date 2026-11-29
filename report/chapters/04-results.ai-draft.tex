@@ -1,26 +1,26 @@
-% AI-BEGIN A-047
-% Sources: report/results.ai-draft.md (A-040), analysis/notes/02-decisions.md (A-039),
-% tamarin/results/*.md (A-023, A-024, A-028, A-030-A-032, A-036), results/*.csv and *.txt,
-% paper Sections VI-IX (A-044). Every number below comes from a file in results/ or tamarin/results/.
+% AI-BEGIN A-048
+% Shortened Chapter 4 (29 Nov 2026); the long version (A-047) is in commit 69c02c5.
+% Sources: report/results.ai-draft.md (A-040), tamarin/results/*.md, results/*.csv and *.txt,
+% paper Sections VI-IX (A-044). Every number comes from a file in results/ or tamarin/results/.
 \chapter{Result}
 \label{ch:results}
 
 \section{Results and Analysis}
 \label{sec:results}
-This chapter reports what the two tracks found, from the validation runs to the decision on each hypothesis. All Tamarin results are symbolic: they hold under the assumptions A1--A5 and the modelling choices of each design, and ``verified'' means that Tamarin found no attack in that model, not that a protocol is computationally secure. The benchmark results come from one MacBook Air M2 and an emulated key server. Table~\ref{tab:decisions} summarises the decisions.
+The Tamarin results hold under the symbolic assumptions A1--A5: ``verified'' means that Tamarin found no attack in the model, not that a protocol is computationally secure. The benchmark results come from one laptop and an emulated key server. Table~\ref{tab:decisions} summarises the decisions on the hypotheses.
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabular}{@{}L{1.0cm}L{9.2cm}L{4.9cm}@{}}
+\begin{tabular}{@{}L{1.0cm}L{14.2cm}@{}}
 \toprule
-& Decision & Where \\
+& Decision \\
 \midrule
-H1 & Supported by its decision rule if split-key override is not counted as part of the override setting; refuted for \hpsv{} if it is & Sections~\ref{sec:rq1} and~\ref{sec:interpretation} \\
-H2 & Not decided: no P5 failure found, and three P5 cells without a verdict & Section~\ref{sec:rq2} \\
-H3 & Supported, under monotonicity and the Run-based reading of P2 & Section~\ref{sec:rq3} \\
-H4 & Supported: binding changed median latency by less than 2\% in 36 of 36 cells & Section~\ref{sec:stats} \\
-H5 & Supported at both refill rates for both outcomes; the differences follow from key size and speed & Section~\ref{sec:stats} \\
+H1 & Supported by its decision rule, unless split-key override counts as override (then refuted for \hpsv) \\
+H2 & Not decided: no P5 failure found, but three P5 cells have no verdict \\
+H3 & Supported, assuming monotonicity and the Run-based reading of P2 \\
+H4 & Supported: binding changed median latency by less than 2\% in 36 of 36 cells \\
+H5 & Supported at both refill rates; the differences follow from key size and speed \\
 \bottomrule
 \end{tabular}
 \caption{Decisions on the hypotheses}
@@ -29,20 +29,9 @@ H5 & Supported at both refill rates for both outcomes; the differences follow fr
 
 \subsection{Experimental Results}
 \label{sec:experimental}
+\textbf{Validation.} All 71 sanity verdicts of the oracle were as expected, and each of the nine mutations broke the lemma it targets. Without the two MACs, Tamarin found the dependent-key attack of H\"ovelmanns et al.\ with the published shape (two Alice and two Bob sessions, swapped key IDs, three key reveals), and with the MACs the attack disappeared while the protocol still ran. On the laptop, all 262 runs that had a verdict in the cloud gave the same verdict. In total the study made 1,117 Tamarin runs (780 verified, 184 falsified, 153 without a verdict), the binding-rule search included.
 
-\subsubsection*{Validation}
-Both tracks reproduced known results before producing new ones.
-\begin{itemize}
-\item \textbf{VA1.} All 71 verdicts of the oracle's sanity lemmas in the four settings were as expected, and each of the nine mutations made the lemma that targets it fail.
-\item \textbf{VA2.} Without the two MACs, Tamarin found the dependent-key attack of H\"ovelmanns et al.\ with an all-traces lemma whose only search aid was a restriction to two parties, which can remove behaviours but cannot add any. The trace has the shape of the published attack: two Alice and two Bob sessions, swapped key IDs and three session-key reveals, and a further run showed that three reveals are the minimum. With the two MACs, the dependent-key lemmas verified while the protocol still executed. All 21 verdicts of the replay were as expected.
-\item \textbf{VA3.} The verdicts of the four generic variants matched the attack demonstration in code.
-\item \textbf{The laptop reproduces the cloud.} The first pass of the final runs on the MacBook reran every run that had a verdict in the cloud triage: 262 runs, 262 identical verdicts.
-\end{itemize}
-In total, the study made 1,117 Tamarin runs, 803 in the cloud and 314 on the laptop, with 780 verified, 184 falsified and 153 without a verdict.
-
-\subsubsection*{RQ1: which properties hold}
-\label{sec:rq1}
-Table~\ref{tab:verdicts} gives the verdicts for the published key handling of each design, from the cloud triage and the final runs together; no verdict differs between the two machines.
+\textbf{RQ1.} Table~\ref{tab:verdicts} gives the verdicts for the published key handling of each design.
 
 \begin{table}[htbp]
 \centering
@@ -54,211 +43,101 @@ Design (key handling) & Property & Honest & Leak & Override & Reuse \\
 \multirow{6}{=}{\mk{} (unbound)} & P1 secrecy & -- / -- & -- / -- & \Fs{} / \Fs & \Fs{} / \Fs \\
  & P2 agreement & -- / F & -- / F & \Fs{} / F & \Fs{} / F \\
  & P3 forward secrecy & -- / -- & -- / -- & \Fs{} / \Fs & \Fs{} / \Fs \\
- & \PA{} same key $\Rightarrow$ same key ID & V & V & F & F \\
- & \PB{} same key ID $\Rightarrow$ same key & V & V & \Fs & -- \\
+ & P4a same key $\Rightarrow$ same key ID & V & V & F & F \\
+ & P4b same key ID $\Rightarrow$ same key & V & V & \Fs & -- \\
  & P5 no dependent keys & V / V & V / V & \Fs{} / F & \Fs{} / \Fs \\
 \midrule
 \multirow{6}{=}{\mpp{} (index only)} & P1 secrecy & V / V & V / V & F / F & F / F \\
  & P2 agreement & F / F & F / F & F / F & F / F \\
  & P3 forward secrecy & V / V & V / V & F / F & F / F \\
- & \PA{} same key $\Rightarrow$ same key ID & V & V & F & F \\
- & \PB{} same key ID $\Rightarrow$ same key & F & F & F & \Fs \\
+ & P4a same key $\Rightarrow$ same key ID & V & V & F & F \\
+ & P4b same key ID $\Rightarrow$ same key & F & F & F & \Fs \\
  & P5 no dependent keys & V / V & V / V & F / F & F / F \\
 \midrule
 \multirow{6}{=}{\hpsv{} (MAC-bound)} & P1 secrecy & V / V & F / -- & -- / -- & -- / F \\
  & P2 agreement & V / F & V / F & V / F & V / F \\
  & P3 forward secrecy & V / V & F / -- & -- / -- & -- / F \\
- & \PA{} same key $\Rightarrow$ same key ID & V & V & V & V \\
- & \PB{} same key ID $\Rightarrow$ same key & V & V & V & V \\
+ & P4a same key $\Rightarrow$ same key ID & V & V & V & V \\
+ & P4b same key ID $\Rightarrow$ same key & V & V & V & V \\
  & P5 no dependent keys & V / V & V / V & V / -- & -- / -- \\
 \midrule
 \multirow{6}{=}{\ch{} (KDF-bound)} & P1 secrecy & V / V & V / V & V / V & V / V \\
  & P2 agreement & V / F & V / F & V / F & V / F \\
  & P3 forward secrecy & V / V & V / V & V / V & V / V \\
- & \PA{} same key $\Rightarrow$ same key ID & V & V & V & V \\
- & \PB{} same key ID $\Rightarrow$ same key & V & V & V & V \\
+ & P4a same key $\Rightarrow$ same key ID & V & V & V & V \\
+ & P4b same key ID $\Rightarrow$ same key & V & V & V & V \\
  & P5 no dependent keys & V / V & V / V & V / V & V / V \\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\parbox{\textwidth}{\footnotesize V verified; F falsified with a counterexample trace; \Fs{} falsified by a trace that another run found and that is also a trace of this configuration; -- no verdict within the limits. P2 is the accepted-partner form of the lemma. P1 and P3 ran with long-term-key and KEM reveals (and Diffie--Hellman reveals in the two Muckle designs), P2 with long-term-key reveals, and P4 and P5 with session-key reveals only.}
-\caption[Verdicts for the published key handling under A1--A5]{Verdicts for the published key handling under A1--A5 (Alice / Bob where a lemma has two roles)}
+\parbox{\textwidth}{\footnotesize V verified; F falsified with a trace; \Fs{} falsified by a trace found in a guided run; -- no verdict. Alice / Bob where a lemma has two roles; P2 asks for a partner that has already accepted.}
+\caption{Verdicts for the published key handling of each design}
 \label{tab:verdicts}
 \end{table}
 
-Four findings stand out.
 \begin{itemize}
-\item \textbf{Without binding, a misbehaving key server breaks the designs.} In \mk{} and \mpp, override or reuse lets the adversary put one QKD key under two key IDs. Two sessions then accept the same session key under different key IDs, so \PA{} fails, and revealing one session key gives the other, so P5 fails; through the same traces, P1 and P3 fail too. In \mk{} this happens although both sides confirm the key, because the confirmation does not cover the key ID. In the honest and leak settings, \PA{} and P5 hold in both designs, and so do P1 and P3 for \mpp; for \mk, P1 and P3 got no verdict there.
-\item \textbf{\mpp{} fails \PB{} in every setting, the honest one included.} Its tag does not cover the key ID and the design has no key confirmation, so the adversary can hand Bob the key ID of another session, and the two sides accept different keys under one key ID. No key leaks in this trace.
-\item \textbf{The bound designs keep key-ID consistency.} \ch{} verifies P1, P3, P4 and P5 for both roles in all four settings, and P4 and P5 also with override and reuse together. \hpsv{} verify both P4 lemmas in all four settings and P5 wherever Tamarin reached a verdict.
-\item \textbf{P2 for Bob fails in every design and setting.} This is not an attack. The lemma asks for a partner that has already accepted, which the party that sends the last message can never have. The question of agreement is taken up with the Run-based reading of P2 under RQ3.
+\item \textbf{Without binding, a misbehaving key server breaks the designs.} In \mk{} and \mpp, override or reuse puts one QKD key under two key IDs, so two sessions share a key under different key IDs (P4a fails) and revealing one gives the other (P5 fails); \mpp{} also fails P4b in every setting.
+\item \textbf{The bound designs keep key-ID consistency.} \ch{} verifies P1, P3, P4 and P5 in all four settings; \hpsv{} verify both P4 lemmas everywhere and P5 wherever Tamarin reached a verdict.
+\item \textbf{P2 for Bob fails in every design.} This is not an attack: the lemma asks for a partner that has already accepted, which the party sending the last message cannot have. RQ3 uses the Run-based reading instead.
 \end{itemize}
 
-\subsubsection*{RQ2: the XOR combiner of H\"ovelmanns et al.}
-\label{sec:rq2}
-RQ2 asks whether the XOR combination in the full protocol of H\"ovelmanns et al., protected by its two one-time MACs, satisfies P5 in each setting. Table~\ref{tab:p5} gives the verdicts.
+\textbf{RQ2.} For the XOR combiner of H\"ovelmanns et al., P5 is verified for both roles in the honest and leak settings and for Alice under override; Bob under override and both roles under reuse ran out of memory or time. No dependent-key attack was found, so H2 (which predicted one) is not supported, but it is not refuted either. With the key ID removed from the MACs, P4 and P5 fail at once under override and reuse, so the model could find such an attack.
 
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabular}{@{}L{4.2cm}C{2.4cm}L{7.6cm}@{}}
-\toprule
-Setting & Alice / Bob & Why there is no verdict \\
-\midrule
-Honest & V / V & \\
-Leak & V / V & \\
-Override & V / -- & Bob: no verdict in the cloud (15 minutes); out of memory on the laptop \\
-Reuse & -- / -- & Out of memory on the laptop; no verdict in the cloud, also with helper lemmas and a bound \\
-Override and reuse together & -- / -- & Out of memory on the laptop \\
-\bottomrule
-\end{tabular}
-\caption{P5 for the full protocol of H\"ovelmanns et al.}
-\label{tab:p5}
-\end{table}
-
-Under A1--A5, no dependent-key attack on the full protocol was found in any setting. H2 predicted a P5 failure under override or reuse, which was not found, so it is not supported; it would be refuted only if P5 were verified in all four settings, and three cells have no verdict. H2 is therefore not decided. Three further runs show that the model could have found such an attack:
-\begin{itemize}
-\item \textbf{Positive control.} With the order of the two MACs reversed, as in the paper's own counterexample~\cite{hovelmanns2025qkd}, Tamarin finds non-partner sessions with the same key under override.
-\item \textbf{Binding off.} With the key ID and the identities removed from the MAC inputs, P4 and P5 fail under override and reuse and still hold in the honest and leak settings.
-\item \textbf{Split keys.} Under override with split keys, the MACs authenticate only the MAC part of the QKD key, so two partners can end with the same key ID and different session keys; no session key leaks (Section~\ref{sec:interpretation}).
-\end{itemize}
-None of these traces is an attack on the published protocol within the assumptions and claims of its paper, so the project's disclosure procedure was not triggered.
-
-\subsubsection*{RQ3: the minimal key-ID binding rule}
-\label{sec:rq3}
-\paragraph{Key confirmation is needed (H3).} Table~\ref{tab:h3} gives P2, read as Lowe's injective agreement, on the generic model. Without key confirmation, neither binding gives P2 for Bob in any setting: Bob accepts as he sends his message, before Alice holds the key, so no Alice session can have reached its Run event (a trace of 7 steps). KDF-bound, Alice has no P2 either: nothing in Bob's message is checked, so the adversary can assemble one from other sessions' ciphertexts under a real key ID, and Alice accepts a key that no Bob session holds (12 steps). With key confirmation in both directions, P2 holds for both roles in the honest and leak settings with either binding.
-
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabular}{@{}L{5.6cm}C{1.0cm}C{3.3cm}C{3.3cm}@{}}
-\toprule
-Rule & KC & P2 for Alice & P2 for Bob \\
-\midrule
-All modelled fields, MAC-bound & no & V V V V & F F F F \\
-All modelled fields, KDF-bound & no & F F F F & F F F F \\
-All modelled fields, MAC-bound & yes & V V V V & V V -- -- \\
-All modelled fields, KDF-bound & yes & V V -- -- & V V V V \\
-Key ID only, MAC-bound & no & F F F F & F F F F \\
-\bottomrule
-\end{tabular}
-
-\smallskip
-\parbox{0.92\textwidth}{\footnotesize KC: key confirmation in both directions. Triage at 10~minutes per lemma; -- no verdict. The last row is the monotonicity test.}
-\caption[P2 (Run-based) on the generic model]{P2 (Run-based) on the generic model, in the honest, leak, override and reuse settings}
-\label{tab:h3}
-\end{table}
-
-The designs agree with the generic model. In \mpp{} and \hpsv, Alice computes her key only from Bob's last message and Bob accepts as he sends it, so any trace in which Bob accepts falsifies the Run-based P2 for Bob. In \ch, Alice computes her key before her last message, so the Run-based P2 for Bob can hold without Alice's confirmation: it is verified in the honest, leak and reuse settings and falsified under override (12 steps). There the adversary has the KME hand Alice and Bob two different keys of its choice under one key ID; $\tau_2$ covers the key ID but not the QKD key, so Bob accepts a key that Alice does not hold. \mk{} already confirms keys in both directions and lies outside the claim of H3. H3 is therefore supported, under monotonicity and the Run-based reading of P2. Under the accepted-partner reading of Table~\ref{tab:verdicts}, the party that sends the last message never has P2, whatever the binding.
-
-\paragraph{Deletion search.} With key confirmation in place, the search removed one field at a time (Table~\ref{tab:minimal}). KDF-bound, both orders ended at the key ID alone, so the minimal rule is unique there. MAC-bound, order~A kept the key ID and left the transcript hash undecided: with the key ID alone, P2 for Alice in the honest setting got no verdict within 10~minutes, and a search aid for the counterexample that would make the hash necessary found none within 15~minutes; order~B was not run. The SAE IDs and the protocol identifier could go in every pass. The only removal that breaks a property is that of the key ID: without it, the adversary under override has the KME give two of Bob's key IDs crossed keys, so Alice and Bob accept one key under two key IDs, and \PA{} fails even with key confirmation (13 steps KDF-bound, 15 steps MAC-bound). The SAE IDs are implied in this model because KEM-based authentication puts both static keys into the session key, and the protocol identifier cannot matter with one protocol in the model.
-
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabular}{@{}L{4.4cm}L{5.0cm}L{5.0cm}@{}}
-\toprule
-Field & KDF-bound (orders A and B) & MAC-bound (order A) \\
-\midrule
-Key ID & Needed: \PA{} falsified under override & Needed: \PA{} falsified under override \\
-Both SAE IDs & Removed & Removed \\
-Protocol identifier & Removed & Removed \\
-Transcript hash (without key ID) & Removed & Undecided \\
-Multicast set, mode flag & Not modelled & Not modelled \\
-\bottomrule
-\end{tabular}
-\caption{Minimality of the binding fields (generic model, with key confirmation)}
-\label{tab:minimal}
-\end{table}
-
-\paragraph{The rule.} Within its scope (the four designs as modelled, the GS QKD~014 oracle with leak, override and reuse, and P1--P5 under A1--A5), the search gives the following rule, worded with the key words of RFC~2119~\cite{bradner1997key,leiba2017ambiguity}:
+\textbf{RQ3.} Without key confirmation, no binding gives P2 to Bob, who accepts before Alice holds the key, so H3 is supported. With key confirmation in both directions, the deletion search removed the SAE IDs and the protocol identifier in every order; removing the key ID broke P4a under override, and the transcript hash was removable when bound by key derivation and undecided when bound by MAC. The resulting rule, in the key words of RFC~2119~\cite{bradner1997key}, is:
 \begin{enumerate}[label=R\arabic*.]
-\item The key ID of each QKD key that enters the session key MUST be bound into the handshake, either as an input of the key derivation (KDF-bound) or under MACs that the peer checks before accepting, keyed with material derived from the QKD key and the post-quantum secret (MAC-bound). A field that covers the key ID, such as a hash of every message including the key ID, binds it as well.
-\item Each party MUST receive key confirmation from its peer, a MAC under a key derived from the session key, before it accepts. The party that sends the last message therefore needs a further message from its peer.
-\item Both SAE IDs and a transcript hash SHOULD be bound. Neither was needed once R1 and R2 held, but only because of properties a design may lack: identities bound through KEM-based authentication, and key confirmation keyed by the session key.
+\item The key ID of each QKD key MUST be bound, as a key-derivation input or under MACs that the peer checks before accepting.
+\item Each party MUST receive key confirmation from its peer before it accepts.
+\item Both SAE IDs and a transcript hash SHOULD be bound.
 \item A protocol identifier MAY be bound.
 \end{enumerate}
-R1 and R2 form the deletion-minimal rule; R3 and R4 are not needed for P1--P5 in the generic model. The rule says nothing about the multicast set or the mode flag, which were not modelled.
-
-\paragraph{Re-verification and monotonicity.} On the generic model, the KDF-bound final rule verifies P1--P5 for both roles in every setting except three pairs without a verdict, the same three that the largest rule leaves open. Applied to copies of the designs, the rule left nothing falsified: \ch{} verifies all 28 runs of its plan, \mpp{} 24 (4 without a verdict) and \hpsv{} 23 (5 without a verdict), and \mkb, which already follows the rule, verifies the Run-based P2 for Bob in the honest and leak settings. P1 and P3 were not rerun on these copies. The monotonicity test bound only the key ID, by MAC and without key confirmation (last row of Table~\ref{tab:h3}). P2 for Bob still fails in every setting, and P2 for Alice, which verifies with every field bound, now fails in every setting too (24 steps): with the transcript hash and the identities out of $\tau_1$, a tag keyed by the QKD key no longer depends on the session, and once both long-term keys are revealed, the adversary reuses Bob's $\tau_1$ under his key ID and forges $\tau_2$ for ciphertexts of its choice. Fewer fields gave weaker agreement, as the assumption requires; one test does not prove it in general.
-
-\paragraph{Single-use key IDs are not enough.} ETSI TS~104~146 requires that each key ID be used only once~\cite{etsi2026cybera}. That rule constrains key IDs, not the keys behind them. In the reuse setting, the KME hands one key out under two different key IDs, each of which is used only once, so the rule does not exclude the traces of RQ1; nor does it say anything about override. It remains worth keeping, because it rules out the replay of a key ID, but it does not replace R1.
+Applied to copies of the four designs, the rule left nothing falsified. A single-use rule for key IDs, as in ETSI TS~104~146, does not replace R1: under reuse, the KME hands out one key under two key IDs, each used only once.
 
 \subsection{Visualization and Interpretation}
 \label{sec:interpretation}
-Figure~\ref{fig:h1} shows the P4 and P5 verdicts on which H1 is decided.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{fig7_h1_verdicts.png}
-\caption[P4 and P5 verdicts of the published designs (H1)]{P4 and P5 verdicts of the published designs in the four oracle settings, with the split-key form of override for \hpsv{} (H1). Red cells are falsified; \Fs{} marks a trace found by a guided run.}
-\label{fig:h1}
-\end{figure}
-
-\paragraph{The decision on H1.} The decision rule looks only at P4 and P5 of the published designs and only at lemmas with a verdict. P4 and P5 lemmas are falsified with traces in 3 pairs of lemma and setting for \mk{} and in 9 for \mpp. For the bound designs there are none: \hpsv{} verify 13 such pairs and leave 5 open, and \ch{} verify 20 of 20. H1 is therefore supported by its decision rule, with one open question. When override is split, so that the adversary sets each part of a QKD key separately, a guided trace of 16 steps gives two partner sessions of \hpsv{} the same key ID and different session keys, a counterexample to \PB{} whose own run got no verdict. $\tau_1$ authenticates only the MAC part of the QKD key, so the key part can differ between the two sides; no session key leaks, and the paper's notion of correctness excludes corrupted keys~\cite{hovelmanns2025qkd}. If split-key override counts as part of the override setting, H1 is refuted for this design. The wording of H1 also claims P1--P5 for the bound designs; the decision rule tests only P4 and P5, and the secrecy traces below contradict the wording but not the rule.
-
-\paragraph{The secrecy traces of H\"ovelmanns et al.} P1 and P3 fail for Alice under leak (24 steps) and for Bob under reuse (13 steps). In both traces, every key source of the attacked session is compromised:
-\begin{itemize}
-\item \emph{Leak.} A Bob session answers Alice's first message unchanged and therefore encapsulates exactly Alice's KEM secrets. The adversary reveals that session's KEM secret and leaks the QKD key of another key ID; with both, it recomputes the two MACs on the Bob session's reply with the leaked key ID in place of its own, and Alice accepts under that key ID. The Bob session is not Alice's partner by transcript, so the lemma does not count its KEM reveal, although the revealed secret is Alice's.
-\item \emph{Reuse.} The KME hands Bob's QKD key to a session of another pair of parties, whose session key and KEM secret the adversary reveals; with Bob's own KEM secret revealed as well, the adversary has Bob's key. The lemma counts only leak and override as a broken QKD source, not reuse.
-\end{itemize}
-These traces show that the P1 and P3 lemmas are narrower than the hybrid guarantee they stand for, not that the protocol loses a key while one source is intact. A lemma that counts these reveals and reuse would be expected to verify these cells; it has not been run, so the report claims neither P1 nor an attack for them \confirm{interpretation to be checked with the supervisors}.
+The decision rule of H1 looks only at P4 and P5 with a verdict. The unbound designs fail them in 3 (\mk) and 9 (\mpp) pairs of lemma and setting, and the bound designs in none, so H1 is supported. Under split-key override, however, a guided trace gives two partner sessions of \hpsv{} the same key ID and different session keys, because $\tau_1$ authenticates only the MAC part of the QKD key; no key leaks, but if this setting counts as override, H1 is refuted for that design. The P1 and P3 traces of \hpsv{} compromise every key source of the attacked session, so they show that these lemmas are narrower than the hybrid guarantee, not that a key is lost while one source is intact.
 
 \subsection{Performance Comparison with Baselines}
 \label{sec:rq4a}
-E1 measured 81,000 handshakes in three sessions, with no run excluded. Table~\ref{tab:cost} gives the cost per handshake of each design against the baseline.
+E1 measured 81,000 handshakes with no run excluded (Table~\ref{tab:cost}). Binding changes neither bytes nor messages nor QKD key, because the key ID travels in all variants. The two KME calls of a handshake take a median of 0.89--0.93~ms of the 1.19--1.38~ms that a handshake takes at 0~ms injected latency; the rest, cryptography included, takes 0.30--0.45~ms. At 0~ms the designs take six to seven times as long as the baseline, which makes no KME call and authenticates no one, and they send 1.07 (\mpp) to 3.07 (\mk) times as many bytes.
 
 \begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{@{}L{3.3cm}R{1.4cm}R{1.65cm}R{1.2cm}C{2.1cm}C{2.1cm}C{2.1cm}@{}}
 \toprule
-Design & Bytes on the wire & Messages & QKD bits & Latency at 0~ms KME latency & at 10~ms & at 50~ms \\
+Design & Bytes & Messages & QKD bits & 0~ms & 10~ms & 50~ms \\
 \midrule
-Baseline X25519 + ML-KEM-768 & 2,344 & 2 & 0 & 0.194--0.196 & 0.87--1.30 & 0.94--1.35 \\
+Baseline & 2,344 & 2 & 0 & 0.194--0.196 & 0.87--1.30 & 0.94--1.35 \\
 \mk & 7,200 & 8 & 256 & 1.334--1.378 & 31.2--32.8 & 112.4--113.0 \\
 \mpp & 2,510 & 2 & 256 & 1.187--1.231 & 30.3--31.9 & 111.5--112.0 \\
 \hpsv & 4,594 & 2 & 512 & 1.206--1.251 & 30.2--32.0 & 111.5--112.1 \\
 \ch & 4,660 & 4 & 256 & 1.225--1.272 & 30.2--32.1 & 111.5--112.1 \\
 \bottomrule
 \end{tabular}
-
-\smallskip
-\parbox{\textwidth}{\footnotesize The baseline authenticates neither party and makes no KME call. Each median comes with its p95, p99, interquartile range and 95\% bootstrap interval in \texttt{results/rq4a\_descriptives.csv}.}
-\caption[Cost per handshake (RQ4a)]{Cost per handshake, binding on and off together. Latencies are medians in milliseconds, given as the range over the three E1 sessions}
+\caption[Cost per handshake]{Cost per handshake with binding on and off: median latency (ms) at each injected KME latency, as the range over the three E1 sessions}
 \label{tab:cost}
 \end{table}
 
-\begin{itemize}
-\item \textbf{Binding changes no size.} Bytes, messages and QKD key are the same with binding on and off in every design, because the key ID travels in all variants and binding changes only what enters a MAC or the key derivation.
-\item \textbf{The key server dominates.} Every design makes two KME calls per handshake, which take a median of 0.89--0.93~ms of the 1.19--1.38~ms that a handshake takes at 0~ms injected latency, and 28.3--29.8~ms and 109.5--109.8~ms at 10 and 50~ms. At 0~ms, the rest of the handshake, cryptography included, takes 0.30--0.45~ms. A nominal injected latency of 10~ms thus becomes 14--15~ms per call on this testbed, so the measured key-fetch time, not the nominal one, is what readers should compare with their own KME.
-\item \textbf{Against the baseline.} At 0~ms, the designs take about six to seven times as long as the baseline, and they send from 7\% more bytes (\mpp) to about three times as many (\mk). Because the baseline authenticates no one and makes no KME call, this difference mixes the cost of QKD with the cost of authentication.
-\item \textbf{The baseline also slows down.} Although it never calls the KME, its median rises from 0.19~ms in the 0~ms block to 0.87--1.35~ms in the other blocks, most likely because the CPU idles while the other cells of the block wait for the key server. This is why designs are compared only within a block.
-\end{itemize}
-
 \subsection{Statistical Analysis}
 \label{sec:stats}
-
-\paragraph{H4: the latency cost of binding.} H4 is supported. In all 36 cells, the 90\% rank-based interval of the Hodges--Lehmann shift (binding on minus off) lies inside $\pm2\%$ of the binding-off median, so every TOST passes at $\alpha = 0.05$ (Figure~\ref{fig:h4}). The shifts lie between $-0.30\%$ and $+0.32\%$, and the interval ends between $-0.82\%$ and $+0.88\%$, at most 0.44 of the margin. The largest shift is 140~\textmu s (0.125\%; \mpp, 50~ms block, third session), and Cliff's delta lies between $-0.025$ and $0.071$. In 5 of the 36 cells the interval excludes zero, all with binding slower: by 2.1--3.0~\textmu s in four cells at 0~ms and by the 140~\textmu s above. These shifts are detectable but small, and none appears in all three sessions, so the supported claim is ``less than 2\%'', not ``no effect''.
-
-The sensitivity analyses agree. Without 1.5$\times$IQR outliers, 36 of 36 cells pass, with shifts from $-0.32\%$ to $+0.31\%$; with the bootstrap interval, 36 of 36 pass, each interval 0.99--1.01 times as wide as the rank-based one. On CPU time, 32 of 36 cells pass. The four that miss are at 10 or 50~ms, where CPU time is noisy (interquartile range up to 30\% of the median) and the shifts go both ways ($-68$ to $+117$~\textmu s); every 0~ms cell passes. The result is therefore claimed for latency only.
+\textbf{H4.} In all 36 cells, the 90\% interval of the Hodges--Lehmann shift (binding on minus off) lies inside $\pm2\%$ of the binding-off median (Figure~\ref{fig:h4}). The shifts lie between $-0.30\%$ and $+0.32\%$, the interval ends use at most 0.44 of the margin, and the largest shift is 140~\textmu s. Five cells exclude zero, all with binding slightly slower, and none of them recurs in all three sessions. The result holds without outliers and with a bootstrap interval; the claim is ``less than 2\%'', not ``no effect''.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{fig5_h4_tost.png}
-\caption[H4: equivalence test of the latency cost of binding]{H4: Hodges--Lehmann shift of median latency (binding on minus off) with its 90\% rank-based interval, for each design, session and KME latency, against the $\pm2\%$ margin.}
+\includegraphics[width=0.78\textwidth]{fig5_h4_tost.png}
+\caption{H4: shift of median latency from binding, with its 90\% interval, against the $\pm2\%$ margin}
 \label{fig:h4}
 \end{figure}
 
-\paragraph{H5: behaviour as the key pool drains.} In E2, every replicate's key accounting balanced, with no unaccounted bits. Table~\ref{tab:e2} gives the medians across replicates. In the main cells, the handshakes that found no QKD key completed in PQ-only fallback, and none failed. H5 is supported at both refill rates for both outcomes: the Kruskal--Wallis tests give $p \le 1.3\times10^{-21}$ with $\varepsilon^2$ between 0.84 and 0.94; with Holm's correction, every pair of designs differs in success rate, and in recovery time every pair except \ch{} against \hpsv{} (Figure~\ref{fig:h5}). Without 1.5$\times$IQR outliers, all four tests still reject.
+\textbf{H5.} In E2, the handshakes that found no QKD key completed in post-quantum fallback, and none failed (Table~\ref{tab:e2}, Figure~\ref{fig:h5}). The Kruskal--Wallis tests give $p \le 1.3\times10^{-21}$ with $\varepsilon^2$ of 0.84--0.94, and after Holm's correction every pair of designs differs in success rate, and in recovery time every pair except \ch{} against \hpsv. The differences are mechanical: with back-to-back handshakes, each refilled key becomes exactly one QKD-mode session, 2,343 per minute at 10~kbit/s, or 1,171 for \hpsv, whose handshake takes 512 bits.
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabular}{@{}L{3.6cm}C{1.7cm}C{1.7cm}C{1.7cm}C{1.7cm}C{3.0cm}@{}}
+\begin{tabular}{@{}L{3.6cm}C{1.8cm}C{1.8cm}C{1.8cm}C{1.8cm}C{2.6cm}@{}}
 \toprule
- & \multicolumn{2}{c}{QKD-mode share} & \multicolumn{2}{c}{Recovery time (ms)} & Wasted key in the \\
+& \multicolumn{2}{c}{QKD-mode share} & \multicolumn{2}{c}{Recovery time (ms)} & Wasted key, \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Design & 10~kbit/s & 1~kbit/s & 10~kbit/s & 1~kbit/s & fault cell (bits) \\
 \midrule
@@ -268,35 +147,22 @@ Design & 10~kbit/s & 1~kbit/s & 10~kbit/s & 1~kbit/s & fault cell (bits) \\
 \ch & 3.22\% & 0.314\% & 1.21 & 1.22 & 31,744 \\
 \bottomrule
 \end{tabular}
-
-\smallskip
-\parbox{0.92\textwidth}{\footnotesize QKD-mode share: handshakes completed with a QKD key. Wasted key: QKD key taken by handshakes that did not complete, per replicate of the fault cell (5\% KME failures, 10~kbit/s).}
 \caption{Key starvation (E2): medians across replicates}
 \label{tab:e2}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{fig6_h5_e2.png}
-\caption[H5: QKD-mode share and recovery time under key starvation]{H5: QKD-mode share and recovery time per design at refill rates of 10 and 1~kbit/s (30 replicates each; dots are replicates, lines medians).}
+\includegraphics[width=0.66\textwidth]{fig6_h5_e2.png}
+\caption{H5: QKD-mode share and recovery time per design at refill rates of 10 and 1~kbit/s}
 \label{fig:h5}
 \end{figure}
 
-The differences are mechanical. With back-to-back handshakes, every refilled key becomes exactly one QKD-mode session: 2,343 per minute at 10~kbit/s with 256-bit keys, and 1,171 for \hpsv, whose handshake takes 512 bits. The QKD-mode share is therefore the number of keys per minute divided by the number of handshakes per minute, and recovery takes about one handshake. H5 shows that the designs differ in speed and key size, not that one of them copes better with starvation. In the fault cell, 5\% injected failures wasted about 28--32~kbit per replicate in every design.
-
 \subsection{Discussion}
 \label{sec:discussion}
-\paragraph{The key server belongs in the threat model.} Both unbound designs behave well with an honest key server and lose key-ID consistency and dependent-key resistance as soon as the server overrides or reuses a key. A design analysed only against an honest KME can therefore look safer than it is. The two bound designs keep both properties wherever Tamarin reached a verdict, which agrees with the fix that H\"ovelmanns et al.\ proposed for the dependent-key attack~\cite{hovelmanns2025qkd}.
+\textbf{The key server belongs in the threat model.} The unbound designs are safe with an honest key server and fail as soon as it overrides or reuses keys.
 
-\paragraph{Binding is cheap.} Binding the key ID adds no bytes, no messages and no QKD key, and in these measurements it changed median latency by less than 2\%, with no observed shift larger than 0.32\%. The cost of a hybrid QKD handshake lies elsewhere: in this testbed, two calls to the key server took most of the handshake time even with no injected latency, so in a deployment the key server and the network round trips, not the binding, will set the latency.
+\textbf{Binding is cheap but not sufficient.} Binding adds less than 2\% latency, while the key server dominates handshake time. Agreement also needs key confirmation both ways (R2), which three designs lack in at least one direction, and a single-use rule constrains identifiers, not keys.
 
-\paragraph{Binding alone is not enough.} Agreement for the party that sends the last message also needs key confirmation from its peer (R2). Three of the four designs lack it in at least one direction: \mpp{} and \hpsv{} have none, and in \ch{} nothing confirms Alice's key to Bob. \mk{} confirms keys in both directions but does not cover the key ID in this reading, which is why its confirmation did not stop the override and reuse traces. Both parts of the rule are needed, and neither replaces the other.
-
-\paragraph{A single-use rule constrains identifiers, not keys.} ETSI TS~104~146 forbids using a key ID twice, but a reuse trace delivers one key under two different key IDs, each used once. A standard that relies on key IDs being unique therefore still needs R1.
-
-\paragraph{The XOR combiner.} The XOR of H\"ovelmanns et al.\ behind its two MACs showed no dependent-key attack wherever Tamarin reached a verdict, while removing the key ID from the MACs immediately broke P4 and P5. The key ID under the MACs, not the combiner, carries the protection, and the open cells under reuse are where a future run with more memory should look.
-
-\paragraph{Starvation measures speed, not resilience.} Under the uniform fallback policy and back-to-back handshakes, the share of QKD-mode sessions follows from the key each design needs and from how fast it runs. \hpsv{} spend 512 bits per handshake and so complete about half as many QKD-mode sessions as the others. A comparison of how designs cope with scarcity needs other loads, such as competing SAE pairs or handshakes at a fixed rate.
-
-\paragraph{No attack on a published design.} No trace is an attack on a published design within the assumptions and claims of its paper. The unbound results concern this project's reading of \mk{} and its adaptation of Muckle++; every trace against the bound designs needs a power the paper excludes, falls in a gap of the lemmas, or concerns a property the paper does not claim, such as agreement for a party that receives no key confirmation. The disclosure procedure of the methodology was therefore not triggered; the traces are to be shared with the authors before publication \confirm{to do before submission}.
-% AI-END A-047
+\textbf{No attack on a published design.} The unbound results concern this project's reading of Muckle\# and its adaptation of Muckle++, and every trace against the bound designs needs a power their papers exclude or concerns a property they do not claim. Under key starvation, the designs differ in speed and key size, not in robustness.
+% AI-END A-048

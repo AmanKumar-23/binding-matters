@@ -139,3 +139,25 @@ Also before submission:
 - The database searches for the novelty claim.
 - The reference checks above.
 <!-- AI-END A-047 -->
+
+<!-- AI-BEGIN A-048 -->
+## Addendum, 29 Nov 2026: the shortened report (A-048)
+
+At Aman's request the report was changed: no separate AI-declaration page, no watermark, chapter titles on the left, and 20–25 pages. The result has 22 pages and 31 references. The three questions again, for what changed:
+
+1. **Structure.** Aim (1.4), literature review, methodology, results, discussion (4.1.5), conclusions and references are still present, in the template's order. The repetitions listed under Question 1 went with the cuts. The lists of figures and tables and Appendix A were removed.
+2. **References.** Seven of the eleven entries in `paper/extra-refs.bib` are cited. Claude checked them on 29 Nov:
+   - Schuirmann against Crossref, Holm against bibbase, Kruskal and Wallis against scilit, and RFC 2119 against the RFC Editor.
+   - Lowe, Hodges and Lehmann, and Mann and Whitney against their dblp and Project Euclid identifiers only, because those pages did not show page numbers.
+
+   The report no longer prints their "verify" note (`make_refs.py`); import them into Zotero. The other points of Question 2 (title case, arXiv dates, section-level claims, the agency pages) still apply to the references that remain.
+3. **Integrity.**
+   - The use of AI is now stated in one sentence of the Declaration (the tools, what they did, where the log is) and in the process limitation of 5.3. The entry-by-entry account is in `logs/ai-use.md`, not in the report.
+   - The sentence agrees with the log in substance. It does not give the share, which the 62-page version did (99.8% of the code lines and all of the text). Whether the report should give it, and how much AI-drafted text the report may contain, are for the supervisors' written agreement, which is still not recorded.
+   - Overlap with the paper, measured the same way: Abstract 38.7%, Ch. 1 12.4%, Ch. 2 5.4%, Ch. 3 20.9%, Ch. 4 28.4%, Ch. 5 11.0%. Overall it is 20.0% (24.2% against the Overleaf PDF), still above 10% if the paper or a preprint is public first, so the decision under Question 3 stands.
+   - The red placeholders went with the cut, but their questions remain open:
+     - the supervisors' decisions on split-key override and on the reading of P2 (now stated as conditions in Table 4.1 and in 4.1.2);
+     - sharing the traces with the authors;
+     - the artifact release;
+     - an independent review of the lemmas (5.3).
+<!-- AI-END A-048 -->

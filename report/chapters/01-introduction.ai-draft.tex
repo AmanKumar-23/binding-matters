@@ -1,116 +1,55 @@
-% AI-BEGIN A-047
-% Sources: design/01-problem, design/03-statement-scope, design/04-objectives-rqs,
-% design/05-hypotheses, design/07-limitations (AI drafts A-003, A-010, A-011, A-012, A-015, A-040).
+% AI-BEGIN A-048
+% Shortened Chapter 1 (29 Nov 2026); the long version (A-047) is in commit 69c02c5.
+% Sources: design/01, 03, 04, 05, 07 (A-003, A-010, A-011, A-012, A-015, A-040).
 \chapter{Introduction}
 \label{ch:intro}
 
 \section{Background and Context}
 \label{sec:background}
-Key exchange on the Internet rests on public-key schemes such as elliptic-curve Diffie--Hellman, which a sufficiently large quantum computer would break~\cite{shor1994algorithms}. Two responses are being deployed. The first is post-quantum cryptography (PQC): new schemes believed to resist quantum attacks, such as the module-lattice key encapsulation mechanism (KEM) ML-KEM standardised in FIPS~203~\cite{nationalinstituteofstandardsandtechnologyus2024modulelatticebased}. Because ML-KEM is young, it is usually run next to a classical exchange such as X25519, and the two secrets are combined so that the result survives the failure of either~\cite{giacon2018kem,barbosa2024xwing}. The second response is quantum key distribution (QKD), which grows a shared key whose secrecy rests on physics rather than on a computational assumption~\cite{bennett2014quantum}. QKD, however, needs an authenticated classical channel~\cite{wegman1981new} and dedicated hardware, and national security agencies in the United States, the United Kingdom and four European countries advise against relying on it alone~\cite{nationalsecurityagency2026quantum,nationalcybersecuritycentreuk2025quantum,anssi2024position}.
+A large quantum computer would break the public-key schemes on which key exchange relies today~\cite{shor1994algorithms}. Post-quantum cryptography (PQC) replaces them with schemes such as ML-KEM~\cite{nationalinstituteofstandardsandtechnologyus2024modulelatticebased}, usually combined with X25519~\cite{barbosa2024xwing}. Quantum key distribution (QKD) grows a key whose secrecy rests on physics~\cite{bennett2014quantum}, but it needs an authenticated channel~\cite{wegman1981new} and dedicated hardware, and security agencies advise against relying on it alone~\cite{nationalsecurityagency2026quantum,nationalcybersecuritycentreuk2025quantum,anssi2024position}. Where QKD is deployed, it is therefore expected inside a \emph{hybrid authenticated key exchange}, whose session key stays secret while any one of its QKD, classical and post-quantum sources does~\cite{dowling2020many}.
 
-Where QKD is deployed, it is therefore expected to sit inside a \emph{hybrid authenticated key exchange} (HAKE): a handshake that combines a QKD key with classical and post-quantum secrets and whose session key should stay secret as long as any one of these sources does~\cite{dowling2020many}. Several such designs exist. The Muckle family started with Muckle~\cite{dowling2020many} and continued with Muckle+~\cite{bruckner2023muckle}, Muckle++~\cite{garms2024experimental}, Muckle\#~\cite{battarbee2025quantumsafe} and VMuckle~\cite{buruaga2025versatile}; newer designs come from H\"ovelmanns et al.~\cite{hovelmanns2025qkd}, Clermont and Henrich~\cite{clermont2026best} and the authors of HDKEM~\cite{shakib2026hdkem}. In August 2026, ETSI published TS~104~146, a standard for authenticated hybrid key establishment based on VMuckle~\cite{etsi2026cybera}.
-
-Applications do not run QKD themselves. A secure application entity (SAE) obtains QKD keys from a key management entity (KME), here also called the key server, through a standard interface, in this project ETSI GS QKD~014~\cite{etsi2019quantum}. One SAE, the \emph{master}, calls \emph{Get key} and receives a key together with a \emph{key identifier} (key ID); the other SAE, the \emph{slave}, passes that key ID to \emph{Get key with key IDs} and receives the same key. The key ID therefore has to travel from one party to the other, normally inside the handshake, and the standard leaves how it travels to the protocol that uses it~\cite{hovelmanns2025qkd}. This project is about that step.
+Applications obtain QKD keys from a key server through ETSI GS QKD~014~\cite{etsi2019quantum}. The \emph{master} calls \emph{Get key} and receives a key with its \emph{key identifier} (key ID); the \emph{slave} passes the key ID to \emph{Get key with key IDs} and receives the same key. The key ID must therefore travel inside the handshake, and the standard leaves how to the protocol~\cite{hovelmanns2025qkd}.
 
 \section{Motivation of the Study}
 \label{sec:motivation}
-A handshake \emph{binds} the key ID when the key ID is authenticated as part of the session, for example inside a message authentication code (MAC) that the peer checks or as an input of the key derivation, so that both parties agree on which QKD key they used and no other session can use it. H\"ovelmanns et al.\ showed why this matters with a \emph{dependent-key attack}~\cite{hovelmanns2025qkd}. In a design that sends key IDs unbound and combines key material by XOR, an adversary swaps the key IDs that the responder meant for two sessions. One of the initiator's sessions is then left without a partner, and the XOR of three other session keys, which the adversary may legitimately learn, equals its key. Their fix is to put the key ID into the transcript that the MACs cover.
-
-The published designs do not agree on how to treat the key ID. As this project reads them, Muckle\# sends it with the first message but outside every input of its key schedule; Muckle++ uses it only to select key material; H\"ovelmanns et al.\ put it under two one-time MACs; Clermont and Henrich put it into their MAC tags and their key derivation; HDKEM binds it into authentication and key derivation when it is present~\cite{shakib2026hdkem}; and ETSI TS~104~146 requires that each key ID be used only once~\cite{etsi2026cybera}. Each design was proved secure by hand in its own model~\cite{dowling2020many,battarbee2025quantumsafe,hovelmanns2025qkd,clermont2026best}, and when H\"ovelmanns et al.\ re-examined the Muckle family under a model of key delivery, they reported gaps in several of these analyses~\cite{hovelmanns2025qkd}. A 2026 survey lists the formal verification of hybrid QKD--PQC handshakes as an open problem~\cite{alotaibi2026combining}.
-
-Measurements are just as scattered. Garms et al.\ report about one hybrid key per second over a long run but no per-handshake latency, message sizes or baseline~\cite{garms2024experimental}; Clermont and Henrich benchmark their own protocol only~\cite{clermont2026best}; Buruaga et al.\ compare combinations of key sources on real QKD infrastructure~\cite{buruaga2026benchmarking}; and Hernandez-Hernandez et al.\ study a hybrid IPsec tunnel through an outage of the key manager~\cite{hernandez-hernandez2026sentinelbased}. None of them compares the published handshakes under the same conditions, counts the QKD key each session consumes, or follows a handshake as the key pool slowly runs dry.
-
-The question is timely. TS~104~146 now standardises a hybrid handshake on top of GS QKD~014 calls, and the agencies cited above expect any QKD key to be combined with other cryptography. A deployed QKD key will therefore sit inside a hybrid handshake whose authentication is classical or post-quantum, which is exactly where the handling of the key ID decides whether the hybrid guarantee survives a misbehaving key server.
+A handshake \emph{binds} the key ID when it authenticates it as part of the session, for example under a MAC or as a key-derivation input. H\"ovelmanns et al.\ showed why this matters: when key IDs travel unbound and key parts are combined by XOR, an adversary who swaps the key IDs of two sessions can obtain one session's key from three others, a \emph{dependent-key attack}~\cite{hovelmanns2025qkd}. The published designs treat the key ID in different ways (Table~\ref{tab:designs-lit}), from leaving it unbound to binding it under MACs or in the key derivation, and TS~104~146 requires each key ID to be used only once. Their proofs are separate and by hand, their automated verification is listed as open~\cite{alotaibi2026combining}, and they have not been measured against one another.
 
 \section{Problem Definition}
 \label{sec:problem}
-Four terms recur throughout the report.
-\begin{itemize}
-\item \textbf{Key ID.} The identifier that ETSI GS QKD~014 returns with each QKD key; the slave presents it to the KME to obtain the same key.
-\item \textbf{Binding.} Authenticating the key ID as part of the session, by MAC, as a key-derivation input, or in a confirmed transcript.
-\item \textbf{Oracle powers.} In the model of this project, the adversary can make the KME \emph{leak} a key, \emph{override} the key it delivers for a key ID, or \emph{reuse} a key that it should have deleted.
-\item \textbf{Key-ID confusion.} Two honest sessions that end with the same session key under different key IDs, or with the same key ID and different keys.
-\end{itemize}
-
-\noindent\textbf{Problem statement.} Hybrid QKD--PQC handshakes obtain their QKD key through ETSI GS QKD~014, and the key ID that names this key must reach the responder during the handshake. The published designs handle the key ID in different ways, and the difference is not cosmetic: unbound key IDs enable dependent-key attacks. Yet the designs have only been proved in separate models, no automated tool has checked them side by side against one adversary who can make the key server leak, override and reuse keys, and no study has measured them under the same conditions with the QKD key per session counted. This project therefore asks which handling of the key ID keeps the hybrid guarantee, what the smallest sufficient binding rule is, and what that protection costs.
+No automated tool has checked the published designs side by side against one adversary who can make the key server \emph{leak}, \emph{override} or \emph{reuse} keys, and no study has measured them under the same conditions. The problem is to find which handling of the key ID keeps the hybrid guarantee, the smallest sufficient binding rule, and its cost.
 
 \section{Research Questions / Hypotheses}
 \label{sec:rqs}
-\textbf{Aim.} To find out how hybrid QKD--PQC key exchanges must handle ETSI GS QKD~014 key IDs to keep their security guarantees, and what that handling costs, by verifying four published designs in Tamarin and benchmarking them against an X25519 + ML-KEM-768 baseline.
-
-The properties P1--P5, the oracle settings and the assumptions A1--A5 named below are defined in Section~\ref{sec:framework}. The study answers five research questions:
+\textbf{Aim:} to establish how hybrid QKD--PQC key exchanges must handle GS QKD~014 key IDs to keep their guarantees, and at what cost. The study asks five research questions; the properties P1--P5 are defined in Section~\ref{sec:framework}.
 \begin{itemize}[label=--]
-\item \textbf{RQ1:} Which of P1--P5 hold for each of the four handshakes in each oracle setting (honest, leak, override, reuse)?
-\item \textbf{RQ2:} Under A1--A5, does the XOR combination in the full protocol of H\"ovelmanns et al., protected by its two one-time MACs, resist dependent-key attacks (P5) in each oracle setting?
-\item \textbf{RQ3:} Which minimal set of fields, bound by MAC or by key derivation and with or without key confirmation, makes these properties hold in all four handshakes under this oracle?
-\item \textbf{RQ4:} What does protecting the key ID cost? (a) Per session, how much latency, how many bytes on the wire and how many QKD key bits does each handshake use compared with the baseline? (b) How much handshake latency does binding the key ID add?
-\item \textbf{RQ5:} As the QKD key pool drains, how do the four handshakes differ in success rate, wasted key, recovery time and fallback?
+\item \textbf{RQ1:} Which of P1--P5 hold for four published designs when the key server is honest, leaks, overrides or reuses keys?
+\item \textbf{RQ2:} Does the XOR combination of H\"ovelmanns et al., protected by two one-time MACs, resist dependent-key attacks in each of these settings?
+\item \textbf{RQ3:} Which minimal set of bound fields, with or without key confirmation, makes the properties hold in all four designs?
+\item \textbf{RQ4:} What does protecting the key ID cost, against a post-quantum baseline?
+\item \textbf{RQ5:} How do the designs behave as the QKD key pool drains?
 \end{itemize}
-A sixth property, no silent downgrade to a mode without QKD, was planned as part of RQ1 and was cut during the experiments (Section~\ref{sec:method-summary}).
-
-Five hypotheses, one per question except the descriptive RQ4a, were fixed together with their decision rules on 4 November 2026, before any model of the four designs existed; the statistical analysis of H4 and H5 was pre-registered on 24 November 2026, before the main benchmark runs. Table~\ref{tab:hypotheses} states them.
-
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabular}{@{}L{0.7cm}L{1.05cm}L{6.3cm}L{7.2cm}@{}}
-\toprule
-ID & RQ & Hypothesis & Decision rule \\
-\midrule
-H1 & RQ1 & The designs that leave the key ID unbound or use it only as an index (\mk, \mpp) each violate P4 or P5 in at least one oracle setting; the bound designs (\hpsv, \ch) satisfy P1--P5 in all four. & Supported if each unbound design has a falsified P4 or P5 lemma with a trace and no bound design has one; judged only on lemmas with a verdict. \\
-H2 & RQ2 & In the full protocol of \hpsv, P5 holds in the honest and leak settings and fails under override or reuse. & Supported if P5 is verified in honest and leak and falsified in override or reuse; refuted if it is verified in all four settings or falsified in honest or leak. \\
-H3 & RQ3 & No binding rule without key confirmation gives P2 in all four handshakes. & Test the largest rule without key confirmation, bound by MAC and by key derivation; if neither gives P2 in all four, no smaller rule can (assuming monotonicity). \\
-H4 & RQ4b & Binding changes median handshake latency by less than $\Delta = 2\%$ of the binding-off median, for every design at each key-server latency. & Two one-sided tests (TOST) per cell at $\alpha = 0.05$; supported only if every cell passes. \\
-H5 & RQ5 & At refill rates of 10 and 1~kbit/s, the four designs differ in success rate and in recovery time. & Kruskal--Wallis per refill rate and outcome at $\alpha = 0.05$, then pairwise Mann--Whitney U tests with Holm's correction. \\
-\bottomrule
-\end{tabular}
-\caption{Hypotheses and their decision rules}
-\label{tab:hypotheses}
-\end{table}
+The hypotheses were fixed before the design models existed, and the analysis was pre-registered before the main benchmark:
+\begin{itemize}[label=--]
+\item \textbf{H1:} The two designs that do not bind the key ID violate key-ID consistency (P4) or dependent-key resistance (P5) in some setting; the two that bind it satisfy P1--P5.
+\item \textbf{H2:} For H\"ovelmanns et al., P5 holds with an honest or leaking key server and fails under override or reuse.
+\item \textbf{H3:} No binding rule without key confirmation gives agreement (P2) in all four designs.
+\item \textbf{H4:} Binding changes median handshake latency by less than 2\% of the binding-off median (equivalence test).
+\item \textbf{H5:} At refill rates of 10 and 1~kbit/s, the designs differ in success rate and recovery time.
+\end{itemize}
 
 \section{Objectives and Expected Outcomes}
 \label{sec:objectives}
-The objectives of this work are:
-\begin{itemize}[label=--]
-\item \textbf{O1.} Build a Tamarin model of ETSI GS QKD~014 key delivery with the four oracle settings, and validate it by reproducing the dependent-key attack of H\"ovelmanns et al.
-\item \textbf{O2.} Model the four published handshakes on that oracle and settle P1--P5 for each in every oracle setting.
-\item \textbf{O3.} Derive a minimal key-ID binding rule by deleting one field at a time, in a MAC-bound and a KDF-bound variant, and re-verify the four models with it.
-\item \textbf{O4.} Build an emulated GS QKD~014 key server and one Python harness, implement the four handshakes and the baseline with binding on and off, and measure them in a pre-registered benchmark.
-\item \textbf{O5.} Keep the models, code and raw data in a form from which every result can be rebuilt, and cross-check one design against its authors' implementation.
-\end{itemize}
-
-The expected outcomes were a validated oracle model; a verdict matrix of design, property and oracle setting, with attack traces and run times; a binding rule worded with MUST and SHOULD, with a table that shows why each field is needed; raw benchmark data with a decision for every hypothesis; and a reproducible set of models, code and data. Reproducibility is a property of the method, tested by O5, rather than a research question of its own.
+The objectives were to (O1) model GS QKD~014 key delivery in Tamarin and validate it on a known attack; (O2) settle P1--P5 for the four designs in every setting; (O3) derive a minimal key-ID binding rule; (O4) measure the designs and a baseline in a pre-registered benchmark; and (O5) keep every result reproducible. The expected outcomes were a verdict matrix with attack traces, a binding rule and a decision on every hypothesis.
 
 \section{Scope and Limitations}
 \label{sec:scope}
-\textbf{Scope.}
-\begin{itemize}
-\item Four published handshakes that place the key ID in four different ways, so that differences in the results can be traced to that choice: \mk{} (chosen over VMuckle), a \mpp{} handshake adapted to GS QKD~014, \hpsv{} and \ch.
-\item An X25519 + ML-KEM-768 baseline, the hybrid already deployed without QKD, to show what adding QKD costs.
-\item ETSI GS QKD~014 key delivery (\emph{Get key}, \emph{Get key with key IDs}), the interface that hands out key IDs and on which TS~104~146 builds.
-\item Symbolic (Dolev--Yao) analysis in Tamarin with a key server that can leak, override and reuse keys.
-\item A software benchmark on one MacBook Air M2, in Python with liboqs, against an emulated key server whose pool size, refill rate, latency and failures can be set.
-\end{itemize}
-
-\noindent\textbf{Out of scope.} The physics of QKD and the quantum channel; information-theoretic, finite-key and computational proofs, which are cited rather than redone; QKD hardware and side channels; ETSI GS QKD~004, whose identifier names a key stream rather than a single key~\cite{etsi2020quantum}; networks of several key servers and trusted-node relays; packet loss and jitter on the handshake channel; and application domains such as the Internet of Things, which raise no new question about key IDs.
-
-\noindent\textbf{Limitations.} The verification results are symbolic: they hold under perfect cryptographic primitives (A1--A5) and say nothing about computational security. The models are readings of the papers, and some lemmas got no verdict within the memory of the machines used. The benchmark measures Python implementations on one laptop against an emulated key server, so absolute times do not carry over to real deployments. The work was done by one student with extensive help from an AI assistant, as declared at the front of this report. Section~\ref{sec:limitations} discusses each limitation and its effect on the results.
+The study covers four designs and a baseline, GS QKD~014 key delivery, symbolic analysis in Tamarin and a benchmark on one laptop; QKD physics, computational proofs and QKD hardware are out of scope (limits in Section~\ref{sec:limitations}).
 
 \section{Significance of the Study}
 \label{sec:significance}
-As far as its searches could establish, the study is the first to check published hybrid QKD--PQC handshakes side by side in one automated tool against an adversary who controls the key server, and the first to measure these designs under the same conditions with the QKD key per session counted. The novelty checks of 2 and 27 November 2026 found related work that narrows these claims (Section~\ref{sec:justification}) but none that makes them; they used web and source searches, and the database searches planned in the search protocol are still to be run.
-
-The results matter to three groups. Designers and standards bodies get a concrete binding rule and evidence that a single-use rule for key IDs, as in ETSI TS~104~146, does not replace it. Implementers get measured costs: binding the key ID is nearly free, while the key server dominates handshake time. Researchers get a reusable Tamarin model of GS QKD~014 key delivery with leak, override and reuse, together with the implementations, the data and the analysis scripts.
+As far as its searches found, this is the first side-by-side automated check and same-conditions benchmark of published hybrid QKD--PQC handshakes. It gives designers a binding rule, implementers measured costs, and researchers a reusable Tamarin model of GS QKD~014 key delivery.
 
 \section{Organization of the Report}
 \label{sec:organization}
-The report is organised as follows:
-\begin{itemize}[label=--]
-\item Chapter~\ref{ch:literature} reviews QKD key delivery, hybrid key exchange, symbolic verification and measurements, and identifies the research gaps.
-\item Chapter~\ref{ch:method} describes the system model, the four designs, the symbolic models and their validation, the binding-rule search, the implementations and the experiments.
-\item Chapter~\ref{ch:results} presents the results for RQ1--RQ5 and discusses them.
-\item Chapter~\ref{ch:conclusion} summarises the findings and contributions, discusses the limitations and outlines future work.
-\item Appendix~\ref{app:ailog} lists the entries of the AI-use log.
-\end{itemize}
-Chapters~\ref{ch:method}--\ref{ch:conclusion} report the same study as the journal manuscript prepared from this project~\confirm{cite the manuscript or preprint once it exists}; the two documents share their tables and findings.
-% AI-END A-047
+Chapters~\ref{ch:literature}--\ref{ch:conclusion} cover related work, method, results and conclusions; Chapters~\ref{ch:method}--\ref{ch:conclusion} report the same study as a journal manuscript in preparation.
+% AI-END A-048

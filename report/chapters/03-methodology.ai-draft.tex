@@ -1,122 +1,48 @@
-% AI-BEGIN A-047
-% Sources: design/04-objectives-rqs, design/05-hypotheses, design/06-methodology incl. Section 10
-% (A-011, A-012, A-014, A-040), bench/protocols/DESIGNS.md (A-025), logs/preregistration.md (A-026),
-% paper Sections III-V (A-044).
+% AI-BEGIN A-048
+% Shortened Chapter 3 (29 Nov 2026); the long version (A-047) is in commit 69c02c5.
+% Sources: design/04-06 incl. Section 10 (A-011, A-012, A-014, A-040), bench/protocols/DESIGNS.md (A-025),
+% logs/preregistration.md (A-026), paper Sections III-V (A-044).
 \chapter{Methodology}
 \label{ch:method}
 
 \section{Research Methodology}
 \label{sec:methodology}
-This chapter describes how the study was designed and carried out: the system model and the properties checked, the four designs, the symbolic models and their validation, the search for a binding rule, the implementations and the testbed, the experiments, and the metrics and statistical tests. Where the work as run differs from the plan, the difference is stated in Section~\ref{sec:method-summary}.
 
 \subsection{Research Design Overview}
 \label{sec:design-overview}
-The study follows an experimental design with two tracks on the same four designs (Figure~\ref{fig:system}b):
-\begin{enumerate}
-\item \textbf{Track A, symbolic verification.} Each design is modelled in Tamarin on a shared model of GS QKD~014 key delivery in which the adversary may make the key server leak, override or reuse keys. The models answer RQ1 and RQ2, and a generic model answers RQ3.
-\item \textbf{Track B, benchmark.} Each design and a baseline are implemented in Python and measured against an emulated GS QKD~014 key server, with the binding of the key ID switched on and off. The measurements answer RQ4 and RQ5.
-\end{enumerate}
-Two safeguards run through both tracks. First, a track produced results only after it had reproduced a known result: the Tamarin oracle had to find the dependent-key attack of H\"ovelmanns et al., and the code had to agree with the symbolic verdicts of four generic variants. Second, the hypotheses and their decision rules were fixed before any model of the designs existed, and the statistical analysis was pre-registered before the main benchmark runs, so that no decision could be tuned to the data.
+The study has two tracks on the same four designs (Figure~\ref{fig:system}). \emph{Track~A} models each design in Tamarin on a shared model of GS QKD~014 key delivery and answers RQ1--RQ3. \emph{Track~B} implements the designs and a baseline in Python and measures them against an emulated key server, answering RQ4 and RQ5. Each track first had to reproduce a known result, and the hypotheses and the statistical analysis were fixed before the data existed. A Semester~VII prototype with generic variants preceded the final models and experiments (22--27 November 2026).
 
-The work ran in two stages. During Semester~VII, the design documents were written and a prototype was built: a toy Tamarin model with four generic variants, an attack demonstration in code, and a first benchmark of the generic variants on the laptop. From 22 to 27 November 2026, a one-week sprint built the oracle and the four design models, implemented the designs, ran the experiments and analysed them.
-
-\begin{sidewaysfigure}
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textheight]{system-methodology.png}
-\caption[System model and methodology]{System model and methodology. (a) QKD key delivery through ETSI GS QKD~014 inside a hybrid handshake, with the network adversary and the oracle adversary at the key server; the master SAE is Bob in the design of H\"ovelmanns et al. (b) The two tracks of the study and the research questions they answer; the baseline is part of Track~B only, and 1,117 is the total number of Tamarin runs, the binding-rule search included. This figure was created with the assistance of \confirm{tool name}.}
+\includegraphics[width=0.86\textwidth]{system-methodology.png}
+\caption[System model and methodology]{System model and methodology: (a) QKD key delivery through GS QKD~014 inside a hybrid handshake, with the network and oracle adversaries; (b) the two tracks and the research questions they answer.}
 \label{fig:system}
-\end{sidewaysfigure}
+\end{figure}
 
 \subsection{Proposed Framework}
 \label{sec:framework}
+\textbf{System and adversary.} Alice and Bob run a hybrid handshake as SAEs of one key server (KME). The master, Alice in three designs and Bob in that of H\"ovelmanns et al., obtains the QKD key $q$ and its key ID $\kid$; the key ID travels in a handshake message, and the peer fetches $q$ with it. The adversary controls the network and may reveal keys as each property allows. Its power over key delivery is set by four \emph{oracle settings}: \emph{honest} (each key delivered once to each SAE, then deleted), \emph{leak} (the adversary learns a chosen key), \emph{override} (the adversary chooses the key delivered for a key ID) and \emph{reuse} (the KME delivers a key to a second session). For H\"ovelmanns et al., a \emph{split-key} override, in which each part of a QKD key is set separately, was also run.
 
-\subsubsection*{Roles and key delivery}
-Two parties, Alice (the initiator) and Bob (the responder), run a hybrid handshake. Each is an SAE of one KME that serves every SAE pair (Figure~\ref{fig:system}a). The party that calls \emph{Get key} is the master: Alice in three of the designs and Bob in that of H\"ovelmanns et al. The master receives a QKD key $q$ and its key ID $\kid$; the key ID travels to the peer in a handshake message; and the peer fetches $q$ with \emph{Get key with key IDs}. The session key is derived from $q$, the post-quantum KEM secrets and, where a design has one, a classical Diffie--Hellman secret. Table~\ref{tab:notation} collects the notation.
+\textbf{Assumptions.} A1: perfect cryptography; A2: primitives are function symbols, with Tamarin's built-in XOR; A3: one KME, reached over an authentic and confidential channel; A4: the four oracle settings; A5: unbounded sessions.
+
+\textbf{Properties.} P1, \emph{secrecy}: the adversary does not learn a session key unless it compromised every key source of the session or revealed the key; P2, \emph{injective agreement} on key, key ID and identities; P3, \emph{forward secrecy}: P1 with long-term keys revealed after the session; P4, \emph{key-ID consistency}: same session key implies same key ID (P4a), and same key ID implies same session key (P4b); P5, \emph{no dependent keys}: a session key stays secret while non-partner session keys are revealed.
+
+\subsection{Designs Under Study}
+\label{sec:designs}
+Four published designs were chosen because they place the key ID in four different ways (Table~\ref{tab:designs}). Each has a \emph{binding switch}: the binding-on and binding-off variants differ only in whether the key ID (and, where present, the SAE IDs) enter the MAC or key-derivation inputs, so both send the same bytes. \mk{} is modelled with the key ID next to its first message and outside every hash, KDF and MAC input; this follows the project's reading of its Section~4, and if the authors' implementation hashes the key ID, the design is bound. The \mpp{} design adapts Muckle++~\cite{garms2024experimental} to GS QKD~014, with the key ID as an index and HKDF in place of its quantum-secure PRF. In \hpsv, Bob sends MAC tags $\tau_1$ (keyed from the QKD key) and $\tau_2$ (keyed from the KEM secrets) over a transcript that includes the key ID, and the session key XORs the rest of the QKD key with a KEM-derived key. In \ch, the key ID enters the tags $\tau_2$, $\tau_3$ and the key-derivation context; $\tau_3$ confirms Bob's key to Alice, but nothing confirms Alice's key to Bob. The baseline is X25519 + ML-KEM-768 with HKDF and no authentication. If \emph{Get key} fails, every design falls back to a post-quantum-only mode with a mode flag.
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabular}{@{}L{4.2cm}L{11.2cm}@{}}
+\begin{tabular}{@{}L{2.9cm}L{4.8cm}C{1.3cm}C{1.9cm}C{1.3cm}C{1.6cm}@{}}
 \toprule
-Symbol & Meaning \\
+Design & Key ID in the published design & Master & Messages (flights) & QKD bits & Bytes on the wire \\
 \midrule
-SAE, KME & Secure application entity; key management entity, also called the key server (ETSI GS QKD~014) \\
-Alice, Bob & Initiator and responder of a handshake \\
-$q$, $\kid$ & QKD key and its key ID \\
-Honest, leak, override, reuse & Oracle settings (this section) \\
-A1--A5 & Symbolic assumptions \\
-P1--P5 & Properties; \PA: same session key $\Rightarrow$ same key ID; \PB: same key ID $\Rightarrow$ same session key \\
-$C$ & Candidate binding fields: key ID, both SAE IDs, multicast set, mode flag, protocol identifier, transcript hash \\
-KC & Key confirmation: a MAC under a key derived from the session key, checked by the peer before it accepts \\
-V, F, \Fs, -- & Verified; falsified with a trace; falsified by a trace that another run found and that is also a trace of this configuration; no verdict within the limits \\
-\mkb & \mk{} with the key ID and the SAE IDs in the KDF input (a variant of this project) \\
-$\Delta$ & Equivalence margin: 2\% of the binding-off median latency \\
-\bottomrule
-\end{tabular}
-\caption{Notation}
-\label{tab:notation}
-\end{table}
-
-\subsubsection*{Adversary and oracle settings}
-The adversary controls the network and may reveal session keys, long-term keys and the per-session KEM and Diffie--Hellman secrets, as far as each property allows. Its power over key delivery is fixed by four \emph{oracle settings}, all compiled from one model:
-\begin{itemize}
-\item \emph{Honest}: each key is delivered once to the master and once to the named slave, then deleted.
-\item \emph{Leak}: the adversary learns a key of its choice.
-\item \emph{Override}: the adversary chooses the key delivered for a key ID, which amounts to a compromised KME.
-\item \emph{Reuse}: the KME delivers a key to a second session, either again under the same key ID or under a new one.
-\end{itemize}
-Each power has its own action fact, so every trace shows which power it used. For the design of H\"ovelmanns et al., a \emph{split-key} form of override was also run, in which the adversary sets each part of a QKD key separately.
-
-\subsubsection*{Assumptions}
-All symbolic results rest on five assumptions:
-\begin{enumerate}[label=A\arabic*.]
-\item Perfect cryptography: the adversary controls the network but cannot break primitives.
-\item KDFs, MACs, KEMs and signatures are function symbols, and XOR uses Tamarin's built-in theory.
-\item One KME serves every SAE, and the channel between an SAE and the KME is authentic and confidential, as the TLS of GS QKD~014 intends.
-\item The four oracle settings above.
-\item Unbounded sessions; any result that needs a bound is labelled as bounded.
-\end{enumerate}
-
-\subsubsection*{Properties}
-Five properties are checked for every design:
-\begin{itemize}
-\item \textbf{P1, secrecy (hybrid):} the adversary does not learn a session key unless it revealed that key or the long-term keys that authenticate it, or compromised every key source of the session: the QKD key (by leak or override), the KEM secret and, where present, the Diffie--Hellman secret.
-\item \textbf{P2, injective agreement:} each accepted session has exactly one partner session that agrees on the session key, the key ID and both identities. The design lemmas ask for a partner that has already accepted; the binding-rule search uses Lowe's injective agreement over Run events instead (Section~\ref{sec:models}).
-\item \textbf{P3, forward secrecy:} as P1, but long-term keys may be revealed after the session ends.
-\item \textbf{P4, key-ID consistency,} as two lemmas: two honest sessions with the same session key used the same key ID (\PA), and two honest sessions with the same key ID derived the same session key (\PB).
-\item \textbf{P5, no dependent keys:} a session key stays secret while the keys of non-partner sessions are revealed. Partners are sessions with matching transcripts, never sessions that merely share a key ID, so a swapped key ID cannot make two sessions partners.
-\end{itemize}
-Each lemma runs in the corruption setting it needs: P1 and P3 with reveals of long-term keys and KEM secrets (and of Diffie--Hellman secrets in the two Muckle designs), P2 with long-term-key reveals, and P4 and P5 with session-key reveals only. A sixth property, no silent downgrade to a mode without QKD, was planned and not modelled.
-
-\subsection{Designs Under Study}
-\label{sec:designs}
-Four published designs were chosen because they place the key ID in four different ways. For each, a binding switch gives a \emph{binding-on} and a \emph{binding-off} variant that differ only in whether the key ID (and, where the design has them there, both SAE IDs) enter the MAC or KDF inputs. Both variants make the same number of MAC and KDF calls and send the same bytes, and the exact fields and encodings of every variant are fixed in the project's design notes. For three designs, one variant is the published one and the other belongs to this project; both variants of \mpp{} are adaptations. Table~\ref{tab:designs} summarises the designs as modelled and implemented.
-
-\paragraph{\mk~\cite{battarbee2025quantumsafe}.} The design authenticates with KEMs in eight messages and confirms keys in both directions. Its Section~4 states that the key ID must be included in the initial message, but not whether it enters the transcript hash of that message, and its Figure~1 shows no key ID. The project models the key ID as sent next to the first message and outside every hash, KDF and MAC input, so the published \mk{} is unbound in this reading. If the authors' implementation hashes the key ID with the first message, \mk{} is bound, and the results here describe the reading rather than the protocol. The binding-on variant, \mkb, adds the key ID and both SAE IDs to a KDF input.
-
-\paragraph{\mpp.} Garms et al.\ select QKD key material by an index into a key array on Toshiba's hardware stack~\cite{garms2024experimental}. The adaptation to GS QKD~014 makes the initiator the master and lets the key ID only select the key, sent next to the first message (\emph{index only}). It replaces the quantum-secure PRF by HKDF, so the variant makes no information-theoretic claim, and it follows the branch of the design that authenticates with a pre-shared key and an HMAC tag. The design has no key confirmation. Binding on adds the key ID and both SAE IDs to the KDF input. The results describe this adaptation, not Toshiba's system.
-
-\paragraph{\hpsv~\cite{hovelmanns2025qkd}.} A triple-KEM handshake in two messages with Bob as the master. Bob sends two one-time MAC tags over the transcript $t$, which includes the key ID, and over both identities: $\tau_1$ under a key taken from the QKD key and $\tau_2$ under a key derived from the KEM secrets. The session key is the XOR of the rest of the QKD key and a key derived from the KEM secrets, so a handshake takes 512 QKD bits: a 256-bit MAC key and a 256-bit key part. The published design is bound; binding off leaves the key ID and the identities out of the MAC inputs.
-
-\paragraph{\ch~\cite{clermont2026best}.} A signature-free handshake in four messages. The key ID enters the MAC tags $\tau_2$ and $\tau_3$ and the context $c_{\mathrm{QKD}} = A \| B \| \kid$ of the multi-input KDF. $\tau_3$ confirms Bob's key to Alice; nothing confirms Alice's key to Bob. The published design is bound; binding off removes the key ID from $\tau_2$ and $\tau_3$ and leaves $c_{\mathrm{QKD}}$ empty.
-
-\paragraph{Baseline.} X25519 + ML-KEM-768 with HKDF, the ML-KEM secret first: the hybrid already deployed without QKD. It agrees on a key but authenticates neither party, so it is called unauthenticated key agreement throughout.
-
-\paragraph{Fallback policy.} One policy applies to every design: if the master's \emph{Get key} fails, the handshake continues without the QKD share and sets a mode flag to PQ-only. What this means is fixed per design: an empty QKD input for \mk, a standard PRF in place of the quantum-secure one for \mpp, the triple-KEM part alone without $\tau_1$ and the XOR term for \hpsv, and the KDF on the KEM inputs alone for \ch. The policy belongs to this project, not to the papers, and it shapes the results of RQ5.
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}L{2.1cm}L{3.7cm}L{3.3cm}C{1.15cm}C{1.45cm}C{1.1cm}C{1.9cm}@{}}
-\toprule
-Design & Key ID in the published design & Other variant & Master & Messages (flights) & QKD bits & Bytes A$\to$B / B$\to$A \\
-\midrule
-\mk & Next to the first message, outside every hash, KDF and MAC input (this project's reading); key confirmation both ways & Binding on (\mkb): key ID and SAE IDs in a KDF input & Alice & 8 (6) & 256 & 3,667 / 3,533 \\
-\mpp & Index only, next to the first message; no key confirmation (adapted to GS QKD~014) & Binding on: key ID and SAE IDs in the KDF input & Alice & 2 (2) & 256 & 1,322 / 1,188 \\
-\hpsv & In the transcript under $\tau_1$ (QKD-keyed) and $\tau_2$ (KEM-keyed), with both identities & Binding off: key ID and identities out of both MACs & Bob & 2 (2) & 512 & 2,308 / 2,286 \\
-\ch & In $\tau_2$, $\tau_3$ and the KDF context $c_{\mathrm{QKD}}$; $\tau_3$ confirms Bob's key to Alice & Binding off: key ID out of $\tau_2$ and $\tau_3$; $c_{\mathrm{QKD}}$ empty & Alice & 4 (4) & 256 & 2,284 / 2,376 \\
-Baseline & No QKD; no authentication & -- & -- & 2 (2) & 0 & 1,220 / 1,124 \\
+\mk & Next to the first message, unbound (this project's reading) & Alice & 8 (6) & 256 & 7,200 \\
+\mpp & Index only; no key confirmation & Alice & 2 (2) & 256 & 2,510 \\
+\hpsv & In the transcript under $\tau_1$ and $\tau_2$ & Bob & 2 (2) & 512 & 4,594 \\
+\ch & In $\tau_2$, $\tau_3$ and the KDF context & Alice & 4 (4) & 256 & 4,660 \\
+Baseline & No QKD, no authentication & -- & 2 (2) & 0 & 2,344 \\
 \bottomrule
 \end{tabular}
 \caption{The four designs and the baseline as modelled and implemented}
@@ -125,88 +51,25 @@ Baseline & No QKD; no authentication & -- & -- & 2 (2) & 0 & 1,220 / 1,124 \\
 
 \subsection{Symbolic Models and Their Validation}
 \label{sec:models}
+One Tamarin theory of the KME serves every protocol model. \emph{Get key} creates a fresh key and key ID and delivers them once to the master; \emph{Get key with key IDs} delivers the same key once to the named slave. One-time delivery uses linear facts, and the leak, override and reuse rules exist only under compile-time flags. Each design is modelled message by message from its paper. Before any result, three checks had to pass: the oracle's sanity lemmas had to give the expected verdicts and nine mutations had to break them (VA1); Tamarin had to find the dependent-key attack of H\"ovelmanns et al.\ on their design without MACs and lose it with them (VA2); and four generic variants had to match an attack demonstration in code (VA3).
 
-\subsubsection*{Oracle and protocol models}
-One Tamarin theory of the KME is shared by every protocol model, which talks to it only through request and answer facts (A3). \emph{Get key} creates a fresh key and key ID for a master--slave pair and delivers them once to the master; \emph{Get key with key IDs} delivers the same key once, and only to the named slave. One-time delivery uses linear facts, so a delivered key is gone, and several SAE pairs share the KME. The leak, override and reuse rules exist only under their compile-time flags (\texttt{-D}). Multicast through additional slave SAE IDs is not modelled.
+Lemmas ran first as a cloud triage (5--15~minutes each) and then on the MacBook Air M2 (limits of 4~hours, 8 for P4 and P5); a lemma without a verdict is reported as open, and a counterexample found by a guided run is marked \Fs.
 
-Each protocol model follows the protocol figure of its paper message by message, and a table of modelling choices per design lists every simplification and whether it could hide or create an attack. KEMs are modelled by encapsulation and a decapsulation equation in which the encapsulated key depends on the public key, as with ML-KEM; X25519 uses Tamarin's Diffie--Hellman theory; KDFs and MACs are free function symbols; and XOR uses the built-in theory. For tractability, the classical KEM of \mk{} is a generic KEM rather than Diffie--Hellman, and its transcript hashes are taken over the plaintexts of its encrypted messages.
-
-\subsubsection*{Validation before any result}
-Three checks had to pass before any result was produced:
-\begin{itemize}
-\item \textbf{VA1, the oracle.} Sanity lemmas (executability, one-time delivery without reuse, key secrecy without leak and others) must give the expected verdict in each setting, and each of nine mutations of the oracle, such as a KME that issues a key ID twice, must make the lemma that targets it fail.
-\item \textbf{VA2, the attack replay.} On the design of H\"ovelmanns et al.\ without its MACs, Tamarin must find their dependent-key attack~\cite[Fig.~5]{hovelmanns2025qkd}, and with the MACs the attack must disappear while the protocol still runs.
-\item \textbf{VA3, symbolic against concrete.} The verdicts of four generic variants (unbound, bound, bound with key confirmation, and XOR-combined) must match an attack demonstration in code.
-\end{itemize}
-
-\subsubsection*{Proof runs}
-The models ran on Tamarin~1.12.0 with Maude~3.5.1. Every lemma ran first as a triage in a cloud workspace (2~vCPUs, about 6~GB of memory, Tamarin's heap capped at 5.4~GB, 5--15~minutes per lemma). The final runs used the MacBook Air M2 with 8~GB of memory, the same heap cap and the planned limits of 4~hours per lemma and 8~hours for P4 and P5. A lemma without a verdict within its limit, or whose run ran out of memory, is reported as open and never counts as verified. Where a lemma's own run gave no verdict, a pinned exists-trace lemma sometimes found a trace that is also a trace of the lemma's configuration; such counterexamples are marked \Fs. Some lemmas also ran with override and reuse together, and for \hpsv{} a version with the order of the two MACs reversed, as in the paper's own counterexample, served as a positive control.
-
-\subsubsection*{Binding-rule search}
-The search for a binding rule (RQ3) runs on a generic model: the two-message handshake of H\"ovelmanns et al.\ on the shared oracle, as used in VA2, with each modelled field of $C$ made bindable. These fields are the key ID, both SAE IDs, a protocol identifier and a transcript hash over the messages without the key ID; the multicast set and the mode flag are not modelled. Two forms of binding are compared:
-\begin{itemize}
-\item \emph{MAC-bound:} Bob sends $\tau_1 = \mathrm{MAC}(q_m, F)$ and $\tau_2 = \mathrm{MAC}(k_m, \langle \tau_1, F \rangle)$ over the bound fields $F$, with $q_m$ taken from the QKD key and $k_m$ derived from the KEM secrets; the session key is the XOR of the rest of the QKD key and a KEM-derived key.
-\item \emph{KDF-bound:} there are no tags, and the session key is one multi-input KDF over the QKD key part, the KEM-derived key and $F$. Before the search, this key was changed from a KDF over the XOR of the two keys to the multi-input form, because the XOR left one lemma without a verdict.
-\end{itemize}
-\emph{Key confirmation} runs both ways: Bob sends a MAC under a key derived from the session key with his message, and Alice answers with her own in a third message. For the rule, P2 is read as Lowe's injective agreement~\cite{lowe1997hierarchy}: each role records a Run event once it has computed the key and sent its last message, and when a session accepts, a peer session with the same identities, key ID and key must have reached its Run event before, with no other session of the same role accepting the same data.
-
-The search proceeds in four steps:
-\begin{enumerate}
-\item \textbf{H3.} The largest rule, every modelled field without key confirmation, is checked both MAC-bound and KDF-bound. If neither gives P2 in every setting, no smaller rule can either, provided that binding fewer fields never strengthens agreement (monotonicity).
-\item \textbf{Deletion.} Starting from the largest rule with key confirmation, one field at a time is removed, in order~A (key ID, SAE IDs, protocol identifier, transcript hash) and in the reverse order~B. A removal is kept if every pair of lemma and setting that the largest rule verifies still verifies (P2, P4 and P5 for both roles in the four settings); P1 and P3 are checked on the final rule.
-\item \textbf{Monotonicity.} The assumption behind H3 is tested once with a smaller rule.
-\item \textbf{Re-verification.} The final rule is applied to copies of the four designs, each with its own binding switched on and key confirmation added in both directions where it was missing, and re-verified.
-\end{enumerate}
-The search runs are a triage of 10~minutes per lemma.
+For RQ3, a generic two-message model with bindable fields (key ID, both SAE IDs, a protocol identifier, a transcript hash) was bound by MAC or by key derivation, with or without key confirmation. The largest rule without key confirmation tested H3; from the largest rule with it, fields were removed one at a time while every verified property stayed verified, and the final rule was re-verified on the four designs.
 
 \subsection{Implementations and Testbed}
 \label{sec:testbed}
-Each design is implemented in Python~3.12 from its paper, with binding on and off, together with the baseline. ML-KEM-768 comes from liboqs (version 0.16.0) through its Python wrapper liboqs-python (version 0.16.0.2), and X25519, HKDF-SHA256, HMAC-SHA256, AES-256-GCM and Poly1305 come from the Python \texttt{cryptography} package (version 50.0.2). Every value that enters a MAC, KDF or hash is length-prefixed in one shared encoding. The 93 design tests check, for each variant, that both parties derive the same key, that changing any field of any message aborts the handshake, that each QKD key is used once, that a used key ID is refused, and that binding on and off differ only in the bound inputs; 92 pass, and one placeholder for an external test vector is skipped. Eight deliberately planted bugs each made a test fail.
-
-The emulated KME is a FastAPI service on the loopback interface, one process per latency block, with a finite key pool, a refill rate, injected latency, a failure probability and a reuse fault. A request names its caller in an \texttt{X-SAE-ID} header instead of mutual TLS. Both parties run in one Python process and exchange serialised messages in memory; only the KME calls go over HTTP, through one keep-alive client per party.
+The designs and the baseline were implemented in Python~3.12 with binding on and off, using liboqs~0.16.0 for ML-KEM-768 and the \texttt{cryptography} package for X25519, HKDF, HMAC and AES-GCM. Of 93 design tests (same key on both sides, abort on any changed field, single use of each QKD key), 92 pass and one placeholder is skipped; eight planted bugs each made a test fail. The emulated KME is a FastAPI service on the loopback interface with a finite pool, a refill rate, injected latency and fault injection; both parties run in one process and call the KME over HTTP.
 
 \subsection{Experimental Setup}
 \label{sec:setup}
-\paragraph{Machine and run conditions.} All benchmark runs and the final Tamarin runs used one MacBook Air M2 (8~GB of memory, fanless, macOS~27.2.1), on mains power, with Low Power Mode off and other applications closed. Thermal pressure was logged for every 200-run sub-block, and a sub-block with raised thermal pressure is rerun. No Tamarin proofs ran during a benchmark session.
-
-\paragraph{Pilot P0.} A pilot of 200 runs per cell on 24 November 2026 estimated the spread of the measurements and the power of the H4 test. A simulation that resamples the pilot data with a true shift of zero gave a joint power of 1.000 for the 36 tests at 1,000 runs per cell, which fixed the run count. The pilot also rejected a 1~ms busy-wait before each run that was meant to counter CPU idling during key-server waits: it was to be kept only if it brought the baseline in the 10~ms block within 10\% of the 0~ms block, and the ratio was 3.98 with it against 4.87 without.
-
-\paragraph{Experiment E1 (RQ4).} Each block has nine cells (the baseline and the four designs with binding on and off) at one nominal KME latency of 0, 10 or 50~ms, with unlimited refill. Each block has its own KME process and runs 50 warm-up and 1,000 measured handshakes per cell in random order (seed 2026), with garbage collection disabled within each 200-run sub-block and 5~s of cooldown between sub-blocks. E1 ran three times, on 24, 26 and 27 November 2026, about 31 minutes each. Because the baseline, which never calls the KME, still slows down in blocks with injected latency, designs are compared only within a block.
-
-\paragraph{Experiment E2 (RQ5).} Each design runs 30 replicates at refill rates of 10 and 1~kbit/s. Each replicate starts a fresh KME with an empty pool and runs back-to-back handshakes for 60~s at 0~ms injected latency, with one SAE pair. A fault cell adds a 5\% probability of KME failure (10 replicates per design at 10~kbit/s) to exercise wasted key. E2 ran 240 main and 40 fault-cell replicates.
+All benchmark runs used one MacBook Air M2 (8~GB) on mains power with other applications closed; a pilot of 200 runs per cell fixed the run count. \textbf{E1 (RQ4)} measured nine cells (the baseline and the four designs with binding on and off) at injected KME latencies of 0, 10 and 50~ms, with 50 warm-up and 1,000 measured handshakes per cell in random order, in three sessions on 24, 26 and 27~November 2026. \textbf{E2 (RQ5)} ran each design for 60~s of back-to-back handshakes from an empty pool at refill rates of 10 and 1~kbit/s (30 replicates each), plus a fault cell with 5\% KME failures.
 
 \subsection{Evaluation Metrics}
 \label{sec:metrics}
-\paragraph{Symbolic results.} Every pair of lemma and setting ends as V (verified), F (falsified with a trace), \Fs{} (falsified by a trace found by a search aid that is also a trace of this configuration) or -- (no verdict within the limits). For each run, the command, the flags, the wall time and the peak memory are recorded, and every trace is kept.
-
-\paragraph{Benchmark measures.} Each run records:
-\begin{itemize}
-\item \emph{Latency}, measured with \texttt{time.perf\_counter\_ns} from before any key generation until both parties hold the session key; it is computation plus key-fetch time, not network latency.
-\item \emph{Key-fetch time}, the sum of the durations of the KME calls, and \emph{CPU time}.
-\item \emph{Bytes on the wire} in each direction and the number of messages.
-\item \emph{QKD key per session}: key size times the number of distinct QKD keys the session consumes.
-\item \emph{Success}: completion in QKD mode; completions in PQ-only mode are \emph{fallbacks}.
-\item \emph{Recovery time}: within an E2 replicate, the time from the moment the pool again holds enough key for one session to the end of the next handshake completed in QKD mode, timed on a system-wide clock because the KME runs in its own process.
-\item \emph{Wasted key}: key bits removed from the pool by handshakes that do not complete.
-\end{itemize}
-
-\paragraph{Statistical tests.} The analysis was pre-registered before E1.
-\begin{itemize}
-\item \textbf{H4} is tested per cell with TOST at $\alpha = 0.05$~\cite{schuirmann1987comparison}: binding is equivalent to no binding if the 90\% rank-based confidence interval of the Hodges--Lehmann shift~\cite{hodges1963estimates} (binding on minus off) lies inside $\pm\Delta$, with $\Delta$ equal to 2\% of the binding-off median. H4 is supported only if all 36 cells (4 designs $\times$ 3 latencies $\times$ 3 sessions) pass, an intersection--union test that needs no correction for multiple comparisons. Cliff's delta~\cite{cliff1993dominance} gives the effect size. A bootstrap interval with 10,000 resamples~\cite{efron1993introduction}, the removal of outliers by the 1.5$\times$IQR rule, and the same test on CPU time are sensitivity analyses that do not decide.
-\item \textbf{H5} is tested per refill rate and outcome with a Kruskal--Wallis test on replicate values~\cite{kruskal1952use}, followed by pairwise Mann--Whitney U tests~\cite{mann1947test} with Holm's correction over the six pairs~\cite{holm1979simple}, with $\varepsilon^2$ as effect size.
-\item \textbf{RQ4a} is descriptive: medians with their p95, p99, interquartile range and 95\% bootstrap interval for latency, and exact counts of bytes, messages and QKD bits, which each design fixes.
-\item \textbf{H1--H3} are decided by the rules of Table~\ref{tab:hypotheses} on the verdicts.
-\end{itemize}
+Each lemma ends as V (verified), F (falsified with a trace), \Fs{} or -- (no verdict). Each handshake records its latency (from before key generation until both parties hold the key), key-fetch time, bytes, messages, QKD bits and mode; E2 adds success rate, recovery time and wasted key. H4 is tested per cell with TOST at $\alpha = 0.05$, using the 90\% rank-based interval of the Hodges--Lehmann shift against a margin of 2\% of the binding-off median; it holds only if all 36 cells (4 designs, 3 latencies, 3 sessions) pass. H5 is tested with Kruskal--Wallis tests and Holm-corrected pairwise Mann--Whitney U tests. H1--H3 are decided on the verdicts.
 
 \subsection{Summary}
 \label{sec:method-summary}
-The methodology checks four designs against one symbolic adversary who controls the key server, searches for the smallest binding rule on a generic model, and measures the designs and a baseline on one machine under pre-registered tests. Both tracks reproduced a known result before producing a new one.
-
-The work as run differs from the plan in the following points, all recorded in the project's methodology notes and pre-registration:
-\begin{itemize}
-\item \textbf{Cut:} multicast in the oracle, the mode flag, and the downgrade property P6; multicast set and mode flag therefore left the field set $C$ of the binding rule.
-\item \textbf{Not run:} the planned machine with more memory for lemmas that ran out of memory on the laptop; the MAC-bound deletion search in order~B; P1 and P3 on the design copies with the rule; a cell with mutual TLS; an E2 replicate with two SAE pairs; a block bootstrap over sub-blocks; the cross-check against the authors' code of \ch; and the box plots and cumulative distribution plots of RQ4a for the three E1 sessions.
-\item \textbf{Deviations:} the second E1 session was rerun in full on 26 November after a first attempt on 25 November ran on battery power, which the run rules forbid, and a second start the same day was stopped after a minute; and the fault cell of E2 ran on battery power. The analysis uses only the three valid E1 sessions.
-\item \textbf{Readings to decide:} whether split-key override counts as part of the override setting (H1), and which reading of P2 the report uses (H3). Both are decisions for the supervisors \confirm{supervisors' decision}.
-\end{itemize}
-% AI-END A-047
+Multicast, a downgrade property, mutual TLS, two-pair E2 runs and a cross-check against the authors' code were planned but not run.
+% AI-END A-048

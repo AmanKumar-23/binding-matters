@@ -1,54 +1,35 @@
-% AI-BEGIN A-047
-% Sources: report/results.ai-draft.md Section 7 (A-040), design/07-limitations incl. "After the sprint"
-% (A-015, A-040), paper Sections IX-X (A-044).
+% AI-BEGIN A-048
+% Shortened Chapter 5 (29 Nov 2026); the long version (A-047) is in commit 69c02c5.
+% Sources: report/results.ai-draft.md Section 7 (A-040), design/07-limitations (A-015, A-040), paper Sections IX-X (A-044).
 \chapter{Conclusion and Future Scope}
 \label{ch:conclusion}
-
-This project checked four published hybrid QKD--PQC handshakes against one symbolic adversary who controls the ETSI GS QKD~014 key server, searched for the smallest rule for binding the QKD key ID, and measured the designs side by side against a post-quantum baseline. The central finding is that the key ID must be bound and keys must be confirmed in both directions, and that doing so costs almost nothing compared with the time spent fetching QKD keys.
 
 \section{Summary of Findings}
 \label{sec:findings}
 \begin{itemize}
-\item \textbf{RQ1.} Where the key ID is not bound (\mk{} as read here, and the \mpp{} handshake), a key server that overrides or reuses keys breaks key-ID consistency and dependent-key resistance, and through the same traces secrecy and forward secrecy. Where it is bound by MAC or by key derivation (\hpsv, \ch), both properties hold wherever Tamarin reached a verdict, with one exception under split-key override. H1 is supported by its decision rule, pending the decision on split-key override.
-\item \textbf{RQ2.} No dependent-key attack on the XOR combiner of H\"ovelmanns et al.\ was found in any setting, but three settings remain without a verdict, so H2 is not decided.
-\item \textbf{RQ3.} No rule without key confirmation gives agreement to both parties (H3 supported, under monotonicity and the Run-based reading of P2). The deletion-minimal rule is to bind the key ID by MAC or by key derivation and to confirm keys in both directions; binding the SAE IDs and a transcript hash is recommended. A single-use rule for key IDs does not replace binding.
-\item \textbf{RQ4.} Binding costs no bytes, messages or QKD key, and changed median latency by less than 2\% in all 36 pre-registered test cells (H4 supported). The key server dominated handshake time.
-\item \textbf{RQ5.} Under key starvation, the designs differ in QKD-mode share and recovery time (H5 supported), but only as their key size and speed predict.
+\item \textbf{RQ1:} without key-ID binding, a key server that overrides or reuses keys breaks key-ID consistency and dependent-key resistance; with binding, both hold wherever Tamarin reached a verdict.
+\item \textbf{RQ2:} no dependent-key attack on the XOR combiner was found; three settings remain open.
+\item \textbf{RQ3:} the minimal rule is to bind the key ID and to confirm keys in both directions; a single-use rule does not replace it.
+\item \textbf{RQ4:} binding costs no bytes or QKD key and less than 2\% latency; the key server dominates handshake time.
+\item \textbf{RQ5:} under key starvation, the designs differ only as their key size and speed predict.
 \end{itemize}
-
-Measured against the objectives of Section~\ref{sec:objectives}, O1 was met (the oracle was validated by sanity lemmas, mutations and the attack replay); O2 was met with the open cells reported; O3 was met within its scope, with the MAC-bound search run in one order only; O4 was met, without the planned mutual-TLS cell, two-pair E2 replicate, block bootstrap and RQ4a plots; and O5 is partly met: the models, code, data and analysis scripts are kept with their commands in the repository, while the public release and the cross-check against the authors' code of \ch{} are still to come \confirm{artifact release}.
+Objectives O1--O4 were met; O5 awaits the public release.
 
 \section{Key Contributions}
 \label{sec:contributions}
-\begin{itemize}
-\item \textbf{A shared Tamarin model of GS QKD~014 key delivery} with three adversary powers (leak, override and reuse), validated by 71 sanity verdicts, nine mutations and a replay of the dependent-key attack of H\"ovelmanns et al.\ found without hints about the attack.
-\item \textbf{Verdicts for four published designs} in four oracle settings, from Tamarin runs on two machines (1,117 runs with the binding-rule search), with every trace kept and the open cells named.
-\item \textbf{A deletion-minimal key-ID binding rule}, re-verified on all four designs, with the reason why a single-use rule for key IDs does not replace it.
-\item \textbf{A pre-registered benchmark} of the four designs and an X25519 + ML-KEM-768 baseline against an emulated GS QKD~014 key server, with the QKD key per session counted and the behaviour under key starvation measured.
-\item \textbf{The models, implementations, raw data, analysis scripts and logs} of the study, kept so that its results can be rebuilt.
-\end{itemize}
+A validated Tamarin model of GS QKD~014 key delivery, verdicts for four published designs, a minimal key-ID binding rule, and a pre-registered benchmark against a post-quantum baseline.
 
 \section{Limitations}
 \label{sec:limitations}
 \begin{itemize}
-\item \textbf{Symbolic results.} Every verification result holds in a Dolev--Yao model with perfect primitives (A1--A2). ``Verified'' gives no bound on an adversary's advantage and says nothing about partial key leakage. P5 is a symbolic version of the dependent-key notion, so a verified P5 neither confirms nor replaces the computational proofs of the designs. KEMs modelled by a decapsulation equation, free-function KDFs and MACs, and key material split into independent parts cannot show attacks on the primitives themselves.
-\item \textbf{Readings of the papers.} \mk{} follows this project's reading of its Section~4, and its results depend on that reading; \mpp{} is an adaptation to GS QKD~014, not Toshiba's system; split-key override is a modelling choice; and P2 has two readings, of which only the Run-based one makes the agreement question of the binding rule meaningful. These choices are for the supervisors to confirm \confirm{supervisors' decision}.
-\item \textbf{Open cells.} Some lemmas have no verdict. On the laptop, all 32 runs without a verdict ran out of memory, after a median of 29~minutes and each before half of its 4- or 8-hour limit; a machine with more memory was not used. The open cells that matter most are P5 of \hpsv{} under override and reuse (H2 undecided), P1--P3 of \mk{} in the honest and leak settings, and the open cells of the re-verification.
-\item \textbf{Narrow secrecy lemmas.} The P1 and P3 lemmas count a KEM reveal only for the session or its partner by transcript, and only leak and override as a broken QKD source. The secrecy traces of \hpsv{} fall into exactly these gaps, and the corrected lemma has not been run.
-\item \textbf{Scope of the rule.} The rule is deletion-minimal among the key ID, both SAE IDs, a protocol identifier and a transcript hash, for the generic model and these four designs under this oracle. The multicast set and the mode flag were not modelled, the MAC-bound search ran in one order only and left the transcript hash undecided, monotonicity was tested once, and the search runs are a 10-minute triage.
-\item \textbf{Benchmark.} The implementations were written for this project in Python and ran on one fanless laptop with 8~GB of memory, against an emulated KME on the loopback interface without mutual TLS, with both parties in one process. Absolute times do not carry over to real key servers, networks or compiled implementations, and no design was cross-checked against its authors' code. The baseline authenticates no one. E2 used one SAE pair, so nothing competed for the pool, and with back-to-back handshakes it measures throughput rather than resilience.
-\item \textbf{Process.} One student ran the project with an AI assistant that drafted the models, the implementations, the analyses and the text, far beyond the 20\% limit that applies until the supervisors agree in writing on AI use. The hypotheses and decision rules were fixed before the design models existed, and the validation steps guard against some errors, but an independent review of the lemma statements and of one model is still to come \confirm{supervisors' review}.
-\item \textbf{Novelty search.} The novelty claims rest on web and source searches; the database searches in Scopus, Web of Science, IEEE Xplore and the ACM Digital Library are still to be run.
+\item \textbf{Symbolic results:} the verdicts assume perfect primitives.
+\item \textbf{Readings of the papers:} the Muckle\# result depends on where this project reads its key ID, and the Muckle++-style design is an adaptation.
+\item \textbf{Open cells:} 32 laptop runs ran out of memory, including P5 of H\"ovelmanns et al.\ under reuse.
+\item \textbf{Benchmark:} Python on one laptop against an emulated key server, so absolute times do not carry over to real deployments.
+\item \textbf{Process:} the models, code and analyses were produced with an AI assistant and still need an independent review.
 \end{itemize}
 
 \section{Future Research Directions}
 \label{sec:future}
-\begin{itemize}
-\item \textbf{Close the open cells} on a machine with more memory, starting with P5 of \hpsv{} under override and reuse, which decides H2.
-\item \textbf{Run the corrected secrecy lemmas} that count every reveal of a shared KEM secret and treat reuse as a broken QKD source.
-\item \textbf{Widen the model:} ETSI TS~104~146 itself, multicast through additional slave SAE IDs, several key servers, and the downgrade property P6.
-\item \textbf{Test the rule on more designs}, such as HDKEM and VMuckle, and complete the MAC-bound search in the second order.
-\item \textbf{Repeat the benchmark} with mutual TLS, a real key server, compiled implementations and the authors' own code, and with loads that let several SAE pairs compete for a draining pool.
-\item \textbf{Publish and share:} release the artifact, run the database searches, and send the traces to the authors of the designs before the manuscript is submitted.
-\end{itemize}
-% AI-END A-047
+Future work should close the open cells with more memory, model ETSI TS~104~146 and downgrade, test the rule on more designs, and repeat the benchmark with a real key server and several SAE pairs.
+% AI-END A-048

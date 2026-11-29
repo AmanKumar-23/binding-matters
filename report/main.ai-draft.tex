@@ -1,8 +1,12 @@
 % AI-BEGIN A-047
 % Final report of the B.Tech academic project "Binding Matters" (sprint W4, Step 37).
-% AI draft: drafted by Claude (logs/ai-use.md, A-047) from design/, report/results.ai-draft.md
-% and the paper draft in paper/. Not the student's own text before the supervisors' written
-% agreement on AI use (logs/agreements/). Build: see README.md.
+% Drafted by Claude (logs/ai-use.md, A-047; shortened to 20-25 pages in A-048) from design/,
+% report/results.ai-draft.md and the paper draft in paper/. Build: see README.md.
+% AI-END A-047
+% AI-BEGIN A-048
+% Since 29 Nov 2026, at Aman's request: no separate AI-declaration page, no watermark, no lists of
+% figures and tables, no Appendix A; the Declaration states the use of generative AI in one sentence.
+% front/ai-declaration.ai-draft.tex and chapters/appendix-a-ai-log.ai-draft.tex are kept but not used.
 \documentclass[12pt,a4paper,oneside]{report}
 \input{preamble}
 
@@ -12,16 +16,11 @@
 \input{front/cover.ai-draft}
 \input{front/certificate.ai-draft}
 \input{front/declaration.ai-draft}
-\input{front/ai-declaration.ai-draft}
 \input{front/acknowledgement.ai-draft}
 
+\begingroup\small\renewcommand{\baselinestretch}{0.96}\selectfont
 \tableofcontents
-\clearpage
-\phantomsection\addcontentsline{toc}{chapter}{List of Figures}
-\listoffigures
-\clearpage
-\phantomsection\addcontentsline{toc}{chapter}{List of Tables}
-\listoftables
+\endgroup
 
 \input{front/abstract.ai-draft}
 
@@ -38,9 +37,5 @@
 \bibliographystyle{IEEEtran}
 \bibliography{references.gen}
 
-% ---------- Appendix ----------
-\appendix
-\input{chapters/appendix-a-ai-log.ai-draft}
-
 \end{document}
-% AI-END A-047
+% AI-END A-048
