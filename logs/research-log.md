@@ -369,3 +369,6 @@ Never edit an old entry; add a dated correction instead.
 - Done: report shortened to 22 pages at my request: no separate AI-declaration page, no watermark, no lists of figures and tables, no Appendix A, chapter titles on the left; 31 references; seven references that Claude had added were checked; addendum to the Step 37 review (A-048)
 - Decision: the Declaration keeps one sentence on the use of generative AI (Claude would not remove it, because the report is AI-drafted)
 - Open: my supervisors' written agreement on AI use; overlap with the paper now 20.0% (Abstract 38.7%, Ch. 4 28.4%); signatures <!-- A-048 -->
+
+## 2026-11-29 (Sun) · Claude session (~14:25 IST) · Report LaTeX for Overleaf
+- Done: the 22-page report as an Overleaf zip (one `main.tex`, `references.bib`, `figs/`), sent in chat; builds to the same PDF (A-049) <!-- A-049 -->

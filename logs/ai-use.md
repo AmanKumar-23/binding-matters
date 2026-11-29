@@ -455,3 +455,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review; the 62-page version stays in commit 69c02c5
 - Where: `report/` (marked AI-BEGIN/END A-048) · this entry
 - Counted: yes, as report text (about 5,600 words, replacing the A-047 text) and as code (about 30 changed lines)
+
+### A-049 · 2026-11-29 · Overleaf package of the shortened report · Claude Opus 5.5 (claude.ai)
+- Type: code (the report's LaTeX as one `main.tex` with the cited references and the figures, for Overleaf) + a comment fix in `report/preamble.tex`
+- Prompt: "give me these pdf latex code as well"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: `binding-matters-report-overleaf.zip` (`main.tex`, `references.bib` with the 31 cited references, `figs/` with the logo and the three figures), sent in chat; a clean build from it gives the same 22-page PDF; not committed (the sources stay in `report/`)
+- Kept: all; the single file leaves out the repository's provenance comments, and its Declaration keeps the AI sentence
+- Where: chat only · `report/preamble.tex` (comment) · this entry
+- Counted: no new text (same text as A-048)
