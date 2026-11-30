@@ -83,6 +83,11 @@ CHECKED = {
     "lowe1997hierarchy": "dblp record conf/csfw/Lowe97a (CSFW 1997); pages not shown",
     "hodges1963estimates": "Project Euclid identifier aoms/1177704172; pages not shown",
     "mann1947test": "Project Euclid identifier aoms/1177730491; pages not shown",
+    # checked on 30 Nov 2026 (A-053)
+    "efron1993introduction": "Crossref: Springer US record of the 1993 edition, print ISBN 9780412042317",
+    "cliff1993dominance": "Crossref: vol. 114, no. 3, pp. 494-509, Nov. 1993",
+    "leiba2017ambiguity": "RFC Editor: RFC 8174 (BCP 14), May 2017",
+    "rejo2026orchestrating": "arXiv: 2610.27332v1, 21 Oct 2026, same title and authors",
 }
 # AI-END A-048
 

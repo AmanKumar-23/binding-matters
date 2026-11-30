@@ -19,7 +19,7 @@ Changed on 29 Nov 2026 at Aman's request (A-048): no separate AI-declaration pag
 | `preamble.tex` | Page layout, chapter titles, macros |
 | `front/*.ai-draft.tex` | Cover, certificate, declaration, acknowledgement, abstract |
 | `chapters/0*.ai-draft.tex` | Chapters 1–5 |
-| `make_refs.py` → `references.gen.bib` | Bibliography for IEEEtran, built from `../lit/references.bib` and `../paper/extra-refs.bib` (arXiv numbers, URLs, access dates, DOIs, labels for standards, RFCs and ePrint papers; drops the "verify" note of the seven references checked on 29 Nov) |
+| `make_refs.py` → `references.gen.bib` | Bibliography for IEEEtran, built from `../lit/references.bib` and `../paper/extra-refs.bib` (arXiv numbers, URLs, access dates, DOIs, labels for standards, RFCs and ePrint papers; drops the "verify" note of the eleven references checked on 29 and 30 Nov) |
 | `similarity_check.py` | Step 37, question 3: share of the report's words in 8-word runs shared with the paper |
 | `figs/system-methodology.png` | Figure 3.1, made by Aman with an AI image tool (A-046) |
 | `figs/du-logo.png` | University logo for the cover, from the Semester V report; not in git (third-party). Without it the cover shows a box |

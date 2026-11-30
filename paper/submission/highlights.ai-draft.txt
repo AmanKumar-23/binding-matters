@@ -1,0 +1,8 @@
+AI-BEGIN A-053
+Highlights (Elsevier: 3 to 5 bullets, each at most 85 characters with spaces; upload as a Word file, Highlights.docx in chat)
+- Tamarin model of ETSI GS QKD 014 key delivery with leak, override and reuse
+- Unbound key IDs break key-ID consistency once the key server misbehaves
+- Binding the key ID plus two-way key confirmation is minimal in our model
+- Binding the key ID changed median handshake latency by less than 2%
+- Under key starvation, the designs differ only by key size and speed
+AI-END A-053

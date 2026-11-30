@@ -1,0 +1,61 @@
+% AI-BEGIN A-053
+% Cover letter for the submission of the paper to the Journal of Information Security and Applications
+% (Elsevier). Draft by Claude (logs/ai-use.md, A-053); Aman reviews it, and the supervisors approve the
+% manuscript, before it is uploaded. Compile with pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{empty}
+\setlist{itemsep=2pt,topsep=2pt}
+
+\begin{document}
+
+\begin{flushright}
+Aman Kumar\\
+Department of Computer Science and Engineering\\
+Faculty of Technology, University of Delhi\\
+New Delhi 110007, India\\
+\href{mailto:amanku123123@gmail.com}{amanku123123@gmail.com}\\[6pt]
+\today
+\end{flushright}
+
+The Editor-in-Chief\\
+\emph{Journal of Information Security and Applications}
+
+\textbf{Submission of the manuscript ``Binding Matters: Symbolic Verification and Benchmarking of Key-Identifier Handling in Hybrid QKD--PQC Key Exchange''}
+
+Dear Editor,
+
+We submit the above manuscript for consideration as a Full Length Article in the \emph{Journal of Information Security and Applications}.
+
+Hybrid key exchanges that use quantum key distribution (QKD) obtain their QKD keys from a key server through the ETSI GS QKD 014 interface, and each key is named by a key identifier (key ID) that the handshake must carry between the parties. Published designs handle this key ID in different ways. We model the key delivery in the Tamarin prover with an adversary who can make the key server leak, override or reuse keys, and verify four published designs side by side. Where the key ID is not bound, override or reuse breaks key-ID consistency and resistance to dependent-key attacks. A deletion search gives a minimal rule: bind the key ID by MAC or by key derivation, and confirm keys in both directions. In a pre-registered benchmark of 81,000 handshakes, binding changed median handshake latency by less than 2\%.
+
+We believe the paper suits the journal: it studies the security of a standard key-delivery interface in published protocol designs, combines verification with measured implementations, and ends in a rule that designers and implementers can apply directly.
+
+We confirm that:
+\begin{itemize}
+\item the manuscript is original, has not been published, and is not under consideration elsewhere;
+\item all authors have read and approved the manuscript and agree to its submission;
+\item the authors have no competing interests, and the work received no specific funding;
+\item the use of generative AI tools is declared in the manuscript, as the journal's policy requires;
+\item the models, implementations, raw data and analysis scripts will be released as an open artifact upon publication;
+\item no result is an attack on a published design within the assumptions and claims of its paper, and we will share our traces with the designs' authors before publication.
+\end{itemize}
+
+Thank you for considering our manuscript.
+
+Yours sincerely,
+
+\vspace{6pt}
+Aman Kumar\\
+Corresponding author, on behalf of all authors\\
+(co-authors: Jatin Sharma and Sunil Kumar)
+
+\end{document}
+% AI-END A-053

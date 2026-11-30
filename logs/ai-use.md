@@ -491,3 +491,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: nothing in the repository
 - Where: chat only · this entry
 - Counted: no (explanation)
+
+### A-053 · 2026-11-30 · What the paper still needs for submission: journal fit, drafts and a reference check · Claude Opus 5.5 (claude.ai)
+- Type: web research (scope of Computers & Security, the Journal of Information Security and Applications (JISA), IACR Communications in Cryptology and the International Journal of Information Security; Elsevier's policies on generative AI (June 2026), highlights and CRediT; JISA's official Guide for Authors refused automated access, so its limits come from a third-party summary) + reference check (the last four references of `paper/extra-refs.bib`: Efron and Tibshirani and Cliff against Crossref, RFC 8174 against the RFC Editor, Rejo et al. against arXiv; all four match) + text (elsarticle package: journal set to JISA; abstract cut from 268 to 247 words; six keywords instead of seven; one sentence in Section 5.5 saying that the analysis scripts draw Figs. 2–4; a CRediT statement with the roles to confirm; the AI declaration under the June 2026 heading, naming the scripts behind Figs. 2–4, with a placeholder for the extent of oversight; a one-page cover letter; a Highlights Word file) + code (`report/make_refs.py`: the four references added to CHECKED)
+- Prompt: "what i have to add more for manuscript submission"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: Computers & Security has excluded cryptology since 2006 and does not review submissions with cryptology as a principal component, so the draft now names JISA (scope: cryptographic protection in systems and applications, verification of applied systems); the updated Overleaf package and its 38-page PDF, the cover letter as PDF and `Highlights.docx`, sent in chat; `paper/submission/` with the cover letter's source, the highlights and a checklist
+- Kept: all, pending my review, my supervisors' approval of the manuscript and their written agreement on AI use; the choice of journal is mine and my supervisors'
+- Where: `paper/submission/` (marked AI-BEGIN/END A-053) · `report/make_refs.py`, `report/references.gen.bib`, `report/README.md` · the elsarticle package in chat only · this entry
+- Counted: yes, as paper text (about 600 words: cover letter, CRediT statement, AI declaration, highlights and one method sentence; the abstract cut adds none) and as code (5 lines)
