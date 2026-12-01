@@ -397,3 +397,7 @@ Never edit an old entry; add a dated correction instead.
 
 ## 2026-12-01 (Tue) · Claude session (~19:26 IST) · Page number at the bottom right
 - Done: the report's page numbers moved from the top right to the bottom right, in my Overleaf copy and in `report/` (A-056) <!-- A-056 -->
+
+## 2026-12-01 (Tue) · Claude session (~21:47 IST) · Project presentation (8 slides)
+- Done: Claude built an eight-slide presentation in my Slides artifact: title, executive summary, problem, solution, how it works, proof and metrics, advantage, next steps (A-057)
+- Open: the presentation date on the title slide; my additions to the deck <!-- A-057 --> 

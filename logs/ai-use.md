@@ -527,3 +527,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all
 - Where: `report/preamble.tex` (comments marked A-056) · this entry
 - Counted: as code (4 changed lines); no text
+
+### A-057 · 2026-12-01 · Eight-slide presentation of the project (Slides artifact) · Claude Opus 5.5 (claude.ai)
+- Type: text and design (an eight-slide deck: title, executive summary, the problem with a key-delivery diagram, the solution with the binding rule, the four-step method, proof and metrics with the verdict table, the advantage table, next steps), in simple language, built only from facts in the report, the paper and this project's logs
+- Prompt: "use entire chat history of these project ... create a high professional academic presentation of 8 page ... (Title, Executive Summary, The Problem, The Solution, How It Works, Proof & Metrics, Advantage, Next Steps) ... don't give me final output at last because if i have to add something then i can add"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: the deck in my Slides artifact (https://claude.ai/code/artifact/a0de08da-32e4-4cd1-9bd1-6036a2bdcb09), with the date set to December 2026 and no speaker notes; open for my additions
+- Kept: all, pending my review
+- Where: the Slides artifact only (not in git) · this entry
+- Counted: yes, as presentation text (about 880 words)
