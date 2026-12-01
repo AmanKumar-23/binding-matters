@@ -572,3 +572,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review
 - Where: the Slides artifact only (not in git) · this entry
 - Counted: yes, as presentation text (about 150 new words)
+
+### A-062 · 2026-12-01 · Presentation: new cover, backup slides and thank-you line removed · Claude Opus 5.5 (claude.ai)
+- Type: design (cover between a plum header band and a plum footer band edged in gold, the University seal as a medallion on the header's edge, details centred, a gold line-and-diamond ornament, the session and date in the footer band); the four backup slides removed; the "Thank you" line removed from the Next Steps slide, which stays as the closing slide
+- Prompt: "make front page more attractive professional and remove all the backup slide and thank you slide as well"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: a 12-slide deck in my Slides artifact
+- Kept: all
+- Where: the Slides artifact only (not in git) · this entry
+- Counted: no (layout and removals)

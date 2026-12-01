@@ -414,3 +414,6 @@ Never edit an old entry; add a dated correction instead.
 
 ## 2026-12-01 (Tue) · Claude session (~23:24 IST) · Presentation: centred cover, backup slides
 - Done: cover details centred; the Semester VII prototype figures (fig1–fig4) added as four backup slides after the closing slide (A-061) <!-- A-061 -->
+
+## 2026-12-01 (Tue) · Claude session (~23:32 IST) · Presentation: cover, removals
+- Done: banded cover with the seal as a medallion; backup slides and the thank-you line removed; 12 slides (A-062) <!-- A-062 -->
