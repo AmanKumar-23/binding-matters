@@ -7,7 +7,7 @@ Drafted by Claude (logs/ai-use.md, A-047; shortened in A-048) from `design/`, `r
 
 ## Structure
 
-22 pages, after the university's template (Aman's Semester V project report): cover, Certificate, Declaration, Acknowledgement, Contents, Abstract, Chapters 1–5 (Introduction, Literature Review, Methodology, Result, Conclusion and Future Scope) with the template's section headings where they fit, and Bibliography. Chapter titles are set on the left.
+23 pages (22 before the Methodology summary was expanded in A-055), after the university's template (Aman's Semester V project report): cover, Certificate, Declaration, Acknowledgement, Contents, Abstract, Chapters 1–5 (Introduction, Literature Review, Methodology, Result, Conclusion and Future Scope) with the template's section headings where they fit, and Bibliography. Chapter titles are set on the left.
 
 Changed on 29 Nov 2026 at Aman's request (A-048): no separate AI-declaration page (one sentence in the Declaration instead), no watermark or draft footer, no lists of figures and tables, no Appendix A, chapter titles on the left, and every chapter shortened to bring the report to 20–25 pages. The 62-page version is in commit `69c02c5`.
 

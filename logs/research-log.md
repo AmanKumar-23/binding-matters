@@ -391,3 +391,6 @@ Never edit an old entry; add a dated correction instead.
 
 ## 2026-12-01 (Tue) · Claude session (~18:57 IST) · Table captions above the tables
 - Done: table captions moved above the tables in my Overleaf copy of the report and in `report/`; still 22 pages (A-054) <!-- A-054 -->
+
+## 2026-12-01 (Tue) · Claude session (~19:19 IST) · Methodology summary expanded
+- Done: Section 3.1.8 now summarises the method per research question (new Table 3.2), its safeguards and its limits; the report has 23 pages (A-055) <!-- A-055 -->

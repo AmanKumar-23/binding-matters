@@ -509,3 +509,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all
 - Where: `report/preamble.tex` (comment marked A-054) · `report/chapters/02`–`04` (caption and label lines moved, no new text) · the Overleaf copy in chat only · this entry
 - Counted: as code (3 lines added, 12 lines moved); no new text
+
+### A-055 · 2026-12-01 · Methodology summary of the report expanded · Claude Opus 5.5 (claude.ai)
+- Type: text (Section 3.1.8 "Summary": the two tracks in one paragraph; a new Table 3.2 with method, output and hypothesis test per research question; the safeguards (validation before any result, hypotheses and analysis fixed in advance, pilot, tests with planted bugs, random order and mains power, the two recorded deviations); the limits of the method), built only from facts already in the report and the paper
+- Prompt: the Summary subsection + "add more content into the summary / output should be only latec code only of these part"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: the LaTeX of the subsection, in chat; the same text in `report/chapters/03-methodology.ai-draft.tex`; the report now builds to 23 pages
+- Kept: all, pending my review
+- Where: `report/chapters/03-methodology.ai-draft.tex` (marked AI-BEGIN/END A-055) · `report/README.md` · this entry
+- Counted: yes, as report text (about 500 words)

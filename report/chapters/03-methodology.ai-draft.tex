@@ -69,7 +69,31 @@ All benchmark runs used one MacBook Air M2 (8~GB) on mains power with other appl
 \label{sec:metrics}
 Each lemma ends as V (verified), F (falsified with a trace), \Fs{} or -- (no verdict). Each handshake records its latency (from before key generation until both parties hold the key), key-fetch time, bytes, messages, QKD bits and mode; E2 adds success rate, recovery time and wasted key. H4 is tested per cell with TOST at $\alpha = 0.05$, using the 90\% rank-based interval of the Hodges--Lehmann shift against a margin of 2\% of the binding-off median; it holds only if all 36 cells (4 designs, 3 latencies, 3 sessions) pass. H5 is tested with Kruskal--Wallis tests and Holm-corrected pairwise Mann--Whitney U tests. H1--H3 are decided on the verdicts.
 
+% AI-BEGIN A-055 (Summary expanded at Aman's request, 1 Dec 2026)
 \subsection{Summary}
 \label{sec:method-summary}
-Multicast, a downgrade property, mutual TLS, two-pair E2 runs and a cross-check against the authors' code were planned but not run.
+The study answers its five research questions with two methods applied to the same four designs: symbolic verification in Tamarin for the security questions (RQ1--RQ3) and a controlled benchmark for cost and key starvation (RQ4, RQ5), as Table~\ref{tab:method-summary} shows. Both tracks share the system model, the four oracle settings and the binding switch of each design, so every verdict can be read next to a measured cost.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Summary of the methodology}
+\label{tab:method-summary}
+\begin{tabular}{@{}L{1.1cm}L{5.9cm}L{4.6cm}L{3.6cm}@{}}
+\toprule
+RQ & Method & Output & Hypothesis and test \\
+\midrule
+RQ1 & Tamarin models of the four designs on the shared GS QKD~014 model, in four oracle settings & Verdicts on P1--P5, with attack traces & H1, decided on the verdicts \\
+RQ2 & Lemma P5 for the XOR combiner of \hpsv, with and without the key ID in the MACs & Verdicts on P4 and P5, with traces & H2, decided on the verdicts \\
+RQ3 & Generic two-message model; deletion search over the bindable fields, with and without key confirmation & Minimal binding rule, re-verified on the four designs & H3, decided on the verdicts \\
+RQ4 & E1: nine cells at 0, 10 and 50~ms KME latency, in three sessions & Latency, bytes, messages and QKD bits per handshake & H4, TOST per cell \\
+RQ5 & E2: key pool refilled at 10 and 1~kbit/s, 30 replicates per design and rate, and a fault cell & Success rate, recovery time and wasted key & H5, Kruskal--Wallis and Holm-corrected Mann--Whitney U \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Several safeguards protect the results. Before any result was read, the key-server model had to give its expected sanity verdicts and break under nine mutations, Tamarin had to rediscover the known dependent-key attack, and four generic variants had to match an attack demonstration in code (Section~\ref{sec:models}). The hypotheses were fixed before the design models existed, the statistical analysis was pre-registered before E1, and a pilot of 200 runs per cell fixed the run count. The implementations were tested for equal keys on both sides, abort on any changed field and single use of each QKD key, and eight planted bugs each made a test fail. In the benchmark, the cells ran in random order on mains power with other applications closed, and designs were compared only within the same session and KME latency. Two deviations from the plan were recorded: the second E1 session was rerun in full on another day after a first attempt ran on battery power, and the E2 fault cell ran on battery power; the analysis uses only the three valid E1 sessions.
+
+The method also has limits, discussed in Section~\ref{sec:limitations}. The Tamarin verdicts assume perfect cryptography and a lemma can end without a verdict; the \mk{} model follows this project's reading of its paper, and the \mpp{} design is an adaptation; and the benchmark measures Python implementations on one laptop against an emulated key server. All models, implementations, raw data and analysis scripts are kept in the project repository for the public release that objective O5 requires. Multicast, a downgrade property, mutual TLS, two-pair E2 runs and a cross-check against the authors' code were planned but not run.
+% AI-END A-055
 % AI-END A-048
