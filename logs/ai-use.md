@@ -545,3 +545,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review
 - Where: the Slides artifact only (not in git) · this entry
 - Counted: yes, as presentation text (about 250 new words)
+
+### A-059 · 2026-12-01 · Presentation cover laid out as a university title page · Claude Opus 5.5 (claude.ai)
+- Type: design (the cover centred: University seal, name and department at the top, the title in the middle, presenter, supervisors and date in three columns at the bottom; date set to 2 December 2026)
+- Prompt: "date 2 december 2026 and organsie these page professionally" (on the cover slide)
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: the new cover in my Slides artifact
+- Kept: all
+- Where: the Slides artifact only (not in git) · this entry
+- Counted: no (layout and the date)

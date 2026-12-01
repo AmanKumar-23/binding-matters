@@ -405,3 +405,6 @@ Never edit an old entry; add a dated correction instead.
 ## 2026-12-01 (Tue) · Claude session (~22:47 IST) · Presentation: University template and figures
 - Done: the deck now uses the University of Delhi's purple and gold with its seal, and shows the graphical abstract, the system-model and methodology figure and the H1, H4 and H5 figures; 12 slides (A-058)
 - Open: the presentation date; whether fig1–fig4 (prototype plots) go in as backup slides <!-- A-058 -->
+
+## 2026-12-01 (Tue) · Claude session (~23:08 IST) · Presentation cover
+- Done: the cover now reads like a university title page; presentation date 2 December 2026 (A-059) <!-- A-059 -->
