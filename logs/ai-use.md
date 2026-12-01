@@ -536,3 +536,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review
 - Where: the Slides artifact only (not in git) · this entry
 - Counted: yes, as presentation text (about 880 words)
+
+### A-058 · 2026-12-01 · Presentation in the University of Delhi template, with the project's figures · Claude Opus 5.5 (claude.ai)
+- Type: design and text (the deck re-themed in the University's purple and gold, with the University seal on the cover and in every footer; the graphical abstract on the executive summary; four new slides: the two-panel system-model and methodology figure, and the H1 verdict, H4 cost and H5 key-starvation figures with short takeaways; the footers of the two figures made with an AI image tool say so); fig1–fig4 (Semester VII prototype plots) left out, as fig5–fig7 supersede them
+- Prompt: "use delhi university logo template for presentation and add these figure which are useful for these project and presentation" + the University logo and nine figures
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: a 12-slide deck in my Slides artifact; the logo (cut to a round badge) and five figures (flattened on white and trimmed) uploaded to the artifact as images
+- Kept: all, pending my review
+- Where: the Slides artifact only (not in git) · this entry
+- Counted: yes, as presentation text (about 250 new words)

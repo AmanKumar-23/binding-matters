@@ -401,3 +401,7 @@ Never edit an old entry; add a dated correction instead.
 ## 2026-12-01 (Tue) · Claude session (~21:47 IST) · Project presentation (8 slides)
 - Done: Claude built an eight-slide presentation in my Slides artifact: title, executive summary, problem, solution, how it works, proof and metrics, advantage, next steps (A-057)
 - Open: the presentation date on the title slide; my additions to the deck <!-- A-057 --> 
+
+## 2026-12-01 (Tue) · Claude session (~22:47 IST) · Presentation: University template and figures
+- Done: the deck now uses the University of Delhi's purple and gold with its seal, and shows the graphical abstract, the system-model and methodology figure and the H1, H4 and H5 figures; 12 slides (A-058)
+- Open: the presentation date; whether fig1–fig4 (prototype plots) go in as backup slides <!-- A-058 -->
