@@ -408,3 +408,6 @@ Never edit an old entry; add a dated correction instead.
 
 ## 2026-12-01 (Tue) · Claude session (~23:08 IST) · Presentation cover
 - Done: the cover now reads like a university title page; presentation date 2 December 2026 (A-059) <!-- A-059 -->
+
+## 2026-12-01 (Tue) · Claude session (~23:20 IST) · Presentation cover, second version
+- Done: white cover after my reference image, with "Session 2026–2027" (A-060) <!-- A-060 -->

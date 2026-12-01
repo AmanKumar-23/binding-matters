@@ -554,3 +554,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all
 - Where: the Slides artifact only (not in git) · this entry
 - Counted: no (layout and the date)
+
+### A-060 · 2026-12-01 · Presentation cover redone after my reference image · Claude Opus 5.5 (claude.ai)
+- Type: design (a white cover after my reference image: text on the left with a serif title (Source Serif 4), the University seal on the right; "Session 2026–2027" added beside the date)
+- Prompt: "add session 2026-2027 and front page background template should be like these" + my reference image of a cover
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: the new cover in my Slides artifact
+- Kept: all
+- Where: the Slides artifact only (not in git) · this entry
+- Counted: no (layout and two facts I gave)
