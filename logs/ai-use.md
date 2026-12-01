@@ -581,3 +581,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all
 - Where: the Slides artifact only (not in git) · this entry
 - Counted: no (layout and removals)
+
+### A-063 · 2026-12-01 · Presentation: every slide in the cover's style · Claude Opus 5.5 (claude.ai)
+- Type: design (all eleven slides after the cover on white between a plum header band and a plum footer band edged in gold; the University seal and name in the header, the Faculty and Department and the page number in the footer; titles, card headings and numbers in Source Serif 4; the executive summary and next-steps slides on white like the rest, the closing line in a plum panel)
+- Prompt: "the way you enhanced the Front page and in the same way enhanced the design of remaining pages as well"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: the restyled 12-slide deck in my Slides artifact; no text changed except the footer lines
+- Kept: all
+- Where: the Slides artifact only (not in git) · this entry
+- Counted: no (layout)

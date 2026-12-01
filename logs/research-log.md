@@ -417,3 +417,6 @@ Never edit an old entry; add a dated correction instead.
 
 ## 2026-12-01 (Tue) · Claude session (~23:32 IST) · Presentation: cover, removals
 - Done: banded cover with the seal as a medallion; backup slides and the thank-you line removed; 12 slides (A-062) <!-- A-062 -->
+
+## 2026-12-01 (Tue) · Claude session (~23:37 IST) · Presentation: one template for all slides
+- Done: all slides now follow the cover's look (plum and gold bands, the seal in the header, serif titles) (A-063) <!-- A-063 -->
