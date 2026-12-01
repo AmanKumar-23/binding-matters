@@ -411,3 +411,6 @@ Never edit an old entry; add a dated correction instead.
 
 ## 2026-12-01 (Tue) · Claude session (~23:20 IST) · Presentation cover, second version
 - Done: white cover after my reference image, with "Session 2026–2027" (A-060) <!-- A-060 -->
+
+## 2026-12-01 (Tue) · Claude session (~23:24 IST) · Presentation: centred cover, backup slides
+- Done: cover details centred; the Semester VII prototype figures (fig1–fig4) added as four backup slides after the closing slide (A-061) <!-- A-061 -->

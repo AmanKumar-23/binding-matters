@@ -563,3 +563,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all
 - Where: the Slides artifact only (not in git) · this entry
 - Counted: no (layout and two facts I gave)
+
+### A-061 · 2026-12-01 · Presentation: cover centred, prototype figures as backup slides · Claude Opus 5.5 (claude.ai)
+- Type: design and text (the cover's details centred under the University seal; four backup slides at the end with the Semester VII prototype figures fig1–fig4, each with a one-line title and a note that reads its numbers off the figure)
+- Prompt: "add graphic image also where you can add and front page details should be in the centered way"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: a 16-slide deck in my Slides artifact (12 main slides, 4 backup slides); fig1–fig4 flattened on white, trimmed and uploaded to the artifact
+- Kept: all, pending my review
+- Where: the Slides artifact only (not in git) · this entry
+- Counted: yes, as presentation text (about 150 new words)
