@@ -590,3 +590,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all
 - Where: the Slides artifact only (not in git) · this entry
 - Counted: no (layout)
+
+### A-064 · 2026-12-02 · Presentation: 10 slides, references, gold frame · Claude Opus 5.5 (claude.ai)
+- Type: design and text (the University seal and name removed from every slide except the cover: the header now reads "BINDING MATTERS" and "B.Tech Project · Semester VII · 2026–27", the footer "Aman Kumar · Department of Computer Science & Engineering"; 12 slides cut to 10 by merging the system-model and methodology figure into How It Works and the H1 verdict matrix into Proof and Metrics (the old results table dropped, as the matrix shows the same verdicts); seven key references on the last slide, beside the next steps, taken from references.bib; a thin gold frame on every slide, the cover included; soft shadows on cards; a plum header row on the comparison table; icon chips on the Problem, Solution, Advantage and Next Steps slides; a drawn diagram of binding by key derivation on the Solution slide; three "why it wins" cards in place of the verdict line; the H1, H4 and H5 figures' own titles cropped off, the slide titles carrying them)
+- Prompt: "remove delhi university logo and name from all the pages except front page add reference(5-7 important only) also in the last slide and total presentation should be only 10 page so merge the slide or delete the unnecessary slide add graphic image also where you can and make more attactive by add border or any thing else"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: the 10-slide deck in my Slides artifact (version 26); three cropped figures uploaded to it
+- Kept: all, pending my review
+- Where: the Slides artifact only (not in git) · this entry
+- Counted: yes, as presentation text (about 120 new words, plus the seven reference entries)

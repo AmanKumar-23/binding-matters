@@ -420,3 +420,7 @@ Never edit an old entry; add a dated correction instead.
 
 ## 2026-12-01 (Tue) · Claude session (~23:37 IST) · Presentation: one template for all slides
 - Done: all slides now follow the cover's look (plum and gold bands, the seal in the header, serif titles) (A-063) <!-- A-063 -->
+
+## 2026-12-02 (Wed) · Claude session (~00:14 IST) · Presentation: 10 slides with references
+- Done: the University seal and name now appear on the cover only; 10 slides (system-model figure merged into How It Works, verdict matrix into Proof and Metrics); seven key references on the last slide; gold frame on every slide (A-064)
+- Open: check the seven references and the new step and card wording before presenting <!-- A-064 -->
