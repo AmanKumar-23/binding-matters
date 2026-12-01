@@ -1,7 +1,8 @@
 % AI-BEGIN A-047
 % Packages, page style and macros of the final report (sprint W4). Loaded by main.ai-draft.tex.
-% The look follows the university's report template (A4, 12 pt Computer Modern, page number at the
-% top right, numbered IEEE-style references), with chapter titles on the left (A-049: comment updated).
+% The look follows the university's report template (A4, 12 pt Computer Modern, numbered IEEE-style
+% references), with chapter titles on the left (A-049: comment updated) and the page number at the
+% bottom right instead of the template's top right (A-056).
 \usepackage[a4paper,left=2.2cm,right=2.2cm,top=2.4cm,bottom=2.4cm,headheight=15pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -76,12 +77,13 @@
 \titlespacing*{\section}{0pt}{18pt}{8pt}
 \titlespacing*{\subsection}{0pt}{14pt}{6pt}
 
-% Page number at the top right on every page, as in the template
+% Page number at the bottom right on every page (moved from the template's top right at Aman's request, A-056)
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[R]{\thepage}
+\fancyfoot[R]{\thepage}
 \renewcommand{\headrulewidth}{0pt}
-\fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\thepage}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}}
 
 
 % Notation (Table 3.1)

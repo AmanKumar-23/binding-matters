@@ -394,3 +394,6 @@ Never edit an old entry; add a dated correction instead.
 
 ## 2026-12-01 (Tue) · Claude session (~19:19 IST) · Methodology summary expanded
 - Done: Section 3.1.8 now summarises the method per research question (new Table 3.2), its safeguards and its limits; the report has 23 pages (A-055) <!-- A-055 -->
+
+## 2026-12-01 (Tue) · Claude session (~19:26 IST) · Page number at the bottom right
+- Done: the report's page numbers moved from the top right to the bottom right, in my Overleaf copy and in `report/` (A-056) <!-- A-056 -->

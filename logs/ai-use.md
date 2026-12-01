@@ -518,3 +518,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review
 - Where: `report/chapters/03-methodology.ai-draft.tex` (marked AI-BEGIN/END A-055) · `report/README.md` · this entry
 - Counted: yes, as report text (about 500 words)
+
+### A-056 · 2026-12-01 · Page number at the bottom right of the report · Claude Opus 5.5 (claude.ai)
+- Type: code (LaTeX layout only: fancyhdr puts the page number in the footer on the right, on ordinary and chapter-opening pages, instead of the template's header)
+- Prompt: "i want page number to be on the bottom right side of the page, tell me what changes i have to make"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: the replacement for the page-style block of my Overleaf `main.tex`, in chat; the same change in `report/preamble.tex`; still 23 pages
+- Kept: all
+- Where: `report/preamble.tex` (comments marked A-056) · this entry
+- Counted: as code (4 changed lines); no text
