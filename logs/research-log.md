@@ -388,3 +388,6 @@ Never edit an old entry; add a dated correction instead.
 ## 2026-11-30 (Mon) · Claude session (~19:55 IST) · What the paper still needs for submission
 - Done: Claude found that Computers & Security does not review cryptology papers and moved the elsarticle draft to the Journal of Information Security and Applications; added a CRediT statement and the AI declaration under Elsevier's June 2026 heading, cut the abstract to 247 words and the keywords to six; drafted a cover letter and a Highlights file; checked the last four references that Claude had added (A-053)
 - Open: the journal, with my supervisors (JISA proposed, IACR Communications in Cryptology as the alternative); my own review and rewrite, then the extent-of-oversight sentence; the Fig. 1 tool name; the supervisors' approval and CRediT roles; the Scopus, Web of Science, IEEE Xplore and ACM DL searches; three to five suggested reviewers; the split-key override and P2 decisions <!-- A-053 -->
+
+## 2026-12-01 (Tue) · Claude session (~18:57 IST) · Table captions above the tables
+- Done: table captions moved above the tables in my Overleaf copy of the report and in `report/`; still 22 pages (A-054) <!-- A-054 -->

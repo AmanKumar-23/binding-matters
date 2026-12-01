@@ -12,6 +12,8 @@ The Tamarin results hold under the symbolic assumptions A1--A5: ``verified'' mea
 \begin{table}[htbp]
 \centering
 \small
+\caption{Decisions on the hypotheses}
+\label{tab:decisions}
 \begin{tabular}{@{}L{1.0cm}L{14.2cm}@{}}
 \toprule
 & Decision \\
@@ -23,8 +25,6 @@ H4 & Supported: binding changed median latency by less than 2\% in 36 of 36 cell
 H5 & Supported at both refill rates; the differences follow from key size and speed \\
 \bottomrule
 \end{tabular}
-\caption{Decisions on the hypotheses}
-\label{tab:decisions}
 \end{table}
 
 \subsection{Experimental Results}
@@ -36,6 +36,8 @@ H5 & Supported at both refill rates; the differences follow from key size and sp
 \begin{table}[htbp]
 \centering
 \small
+\caption{Verdicts for the published key handling of each design}
+\label{tab:verdicts}
 \begin{tabular}{@{}L{3.15cm}L{5.25cm}C{1.5cm}C{1.5cm}C{1.5cm}C{1.5cm}@{}}
 \toprule
 Design (key handling) & Property & Honest & Leak & Override & Reuse \\
@@ -72,8 +74,6 @@ Design (key handling) & Property & Honest & Leak & Override & Reuse \\
 
 \smallskip
 \parbox{\textwidth}{\footnotesize V verified; F falsified with a trace; \Fs{} falsified by a trace found in a guided run; -- no verdict. Alice / Bob where a lemma has two roles; P2 asks for a partner that has already accepted.}
-\caption{Verdicts for the published key handling of each design}
-\label{tab:verdicts}
 \end{table}
 
 \begin{itemize}
@@ -104,6 +104,8 @@ E1 measured 81,000 handshakes with no run excluded (Table~\ref{tab:cost}). Bindi
 \begin{table}[htbp]
 \centering
 \small
+\caption[Cost per handshake]{Cost per handshake with binding on and off: median latency (ms) at each injected KME latency, as the range over the three E1 sessions}
+\label{tab:cost}
 \begin{tabular}{@{}L{3.3cm}R{1.4cm}R{1.65cm}R{1.2cm}C{2.1cm}C{2.1cm}C{2.1cm}@{}}
 \toprule
 Design & Bytes & Messages & QKD bits & 0~ms & 10~ms & 50~ms \\
@@ -115,8 +117,6 @@ Baseline & 2,344 & 2 & 0 & 0.194--0.196 & 0.87--1.30 & 0.94--1.35 \\
 \ch & 4,660 & 4 & 256 & 1.225--1.272 & 30.2--32.1 & 111.5--112.1 \\
 \bottomrule
 \end{tabular}
-\caption[Cost per handshake]{Cost per handshake with binding on and off: median latency (ms) at each injected KME latency, as the range over the three E1 sessions}
-\label{tab:cost}
 \end{table}
 
 \subsection{Statistical Analysis}
@@ -135,6 +135,8 @@ Baseline & 2,344 & 2 & 0 & 0.194--0.196 & 0.87--1.30 & 0.94--1.35 \\
 \begin{table}[htbp]
 \centering
 \small
+\caption{Key starvation (E2): medians across replicates}
+\label{tab:e2}
 \begin{tabular}{@{}L{3.6cm}C{1.8cm}C{1.8cm}C{1.8cm}C{1.8cm}C{2.6cm}@{}}
 \toprule
 & \multicolumn{2}{c}{QKD-mode share} & \multicolumn{2}{c}{Recovery time (ms)} & Wasted key, \\
@@ -147,8 +149,6 @@ Design & 10~kbit/s & 1~kbit/s & 10~kbit/s & 1~kbit/s & fault cell (bits) \\
 \ch & 3.22\% & 0.314\% & 1.21 & 1.22 & 31,744 \\
 \bottomrule
 \end{tabular}
-\caption{Key starvation (E2): medians across replicates}
-\label{tab:e2}
 \end{table}
 
 \begin{figure}[htbp]

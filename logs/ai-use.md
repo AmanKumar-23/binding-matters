@@ -500,3 +500,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review, my supervisors' approval of the manuscript and their written agreement on AI use; the choice of journal is mine and my supervisors'
 - Where: `paper/submission/` (marked AI-BEGIN/END A-053) · `report/make_refs.py`, `report/references.gen.bib`, `report/README.md` · the elsarticle package in chat only · this entry
 - Counted: yes, as paper text (about 600 words: cover letter, CRediT statement, AI declaration, highlights and one method sentence; the abstract cut adds none) and as code (5 lines)
+
+### A-054 · 2026-12-01 · Table captions above the tables in the report · Claude Opus 5.5 (claude.ai)
+- Type: code (LaTeX layout only: the `caption` package sets table captions on top with 6 pt before the table, and the caption and label of each table move above its tabular), in my Overleaf copy of the report and in `report/`
+- Prompt: "i want table caption should be above table tell me what changes i have to make in these latex code" + my edited Overleaf `main.tex`
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: my Overleaf `main.tex` with the change in four tables (I had moved two captions myself) and its 22-page PDF, sent in chat; the same change in `report/preamble.tex` and Chapters 2–4 (six tables), built to 22 pages
+- Kept: all
+- Where: `report/preamble.tex` (comment marked A-054) · `report/chapters/02`–`04` (caption and label lines moved, no new text) · the Overleaf copy in chat only · this entry
+- Counted: as code (3 lines added, 12 lines moved); no new text
