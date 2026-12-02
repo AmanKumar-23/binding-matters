@@ -428,3 +428,6 @@ Never edit an old entry; add a dated correction instead.
 ## 2026-12-02 (Wed) · Claude session (~11:41 IST) · 30-second explainer video
 - Done: a 30-second animated video of the whole project with the final numbers (A-065); the 2 November explainer still shows pilot numbers (12 checks, +0.02 ms, 20 tests)
 - Open: watch it once before showing it; replace the old video in the claude.ai Project <!-- A-065 -->
+
+## 2026-12-02 (Wed) · Claude session (~12:07 IST) · Explainer video, light theme
+- Done: the 30-second explainer redrawn on a light background in the deck's colours (A-066) <!-- A-066 -->

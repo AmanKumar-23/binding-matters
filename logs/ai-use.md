@@ -608,3 +608,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review
 - Where: the video file only (not in git) · this entry
 - Counted: yes, as presentation material (about 110 words of on-screen text, most of it restating the deck)
+
+### A-066 · 2026-12-02 · Explainer video in a light theme · Claude Opus 5.5 (claude.ai)
+- Type: design (the A-065 video redrawn on a white background with the deck's plum and gold, dark text, soft shadows on cards and boxes; same scenes, captions, numbers, timings and sound)
+- Prompt: "change the background from dark theme to light theme so that it look like natural and real as well"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: Binding-Matters-explainer-30s-light.mp4 (1920x1080, 30 fps, 30.0 s, 4.0 MB)
+- Kept: all, pending my review
+- Where: the video file only (not in git) · this entry
+- Counted: no (colours only; the text is A-065's)
