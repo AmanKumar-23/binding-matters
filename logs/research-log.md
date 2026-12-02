@@ -431,3 +431,6 @@ Never edit an old entry; add a dated correction instead.
 
 ## 2026-12-02 (Wed) · Claude session (~12:07 IST) · Explainer video, light theme
 - Done: the 30-second explainer redrawn on a light background in the deck's colours (A-066) <!-- A-066 -->
+
+## 2026-12-02 (Wed) · Claude session (~12:19 IST) · Explainer video, enhanced contrast
+- Done: the 30-second explainer redrawn with bold plum, gold, red/green and blue colour blocks on the light background (A-067) <!-- A-067 -->

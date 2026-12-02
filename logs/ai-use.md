@@ -617,3 +617,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review
 - Where: the video file only (not in git) · this entry
 - Counted: no (colours only; the text is A-065's)
+
+### A-067 · 2026-12-02 · Explainer video, enhanced contrast · Claude Opus 5.5 (claude.ai)
+- Type: design (the A-066 light video redrawn with stronger colours against the light background: plum header and footer bands with gold edges, a dot grid and soft colour glows behind; filled colour blocks for the key server (plum, red when it misbehaves), the key-ID chip (gold), the leak/override/reuse pills (red), the design cards (plum, then red or green), the verdict panels (red and green headers, solid cross and tick), the KDF inputs (blue, purple, gold) and the session key (green), the cost cards (plum, gold, green); captions on dark plum bars; a plum closing panel; same scenes, captions, numbers, timings and sound)
+- Prompt: "make it more enhanced and used contrast colour with reference to  backgroud so that it look attractive as well"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: Binding-Matters-explainer-30s-enhanced.mp4 (1920x1080, 30 fps, 30.0 s, 4.5 MB)
+- Kept: all, pending my review
+- Where: the video file only (not in git) · this entry
+- Counted: no (colours and layout only; the text is A-065's)
