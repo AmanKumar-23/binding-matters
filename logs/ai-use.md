@@ -599,3 +599,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review
 - Where: the Slides artifact only (not in git) · this entry
 - Counted: yes, as presentation text (about 120 new words, plus the seven reference entries)
+
+### A-065 · 2026-12-02 · 30-second animated explainer video of the whole project · Claude Opus 5.5 (claude.ai)
+- Type: animation and sound (a 30-second 1080p video in six scenes: title; the problem: Alice gets a QKD key and its key ID, the key ID goes to Bob inside the handshake, and the key server may leak, override or reuse keys; what we did: four published designs, Tamarin (1,117 proof runs) and the Python benchmark (81,000 handshakes); what we found: an unbound key ID fails under override or reuse, a bound key ID holds with one split-key exception; the binding rule (key ID into the KDF, key confirmed both ways) and its cost (under 2% in 36 of 36 test cells, no extra bytes, no failed handshake when QKD keys ran short); the closing line and credits. A caption on every scene; a quiet synthesized sound bed (pad chords, whooshes, chimes), no voice; dark plum and gold like the 2 November explainer; every number taken from the deck)
+- Prompt: "now, create a animated video of these  whole project of 30 seconds  so that i can explain  whole project to the presenter of what we have done in our project"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: Binding-Matters-explainer-final-30s.mp4 (1920x1080, 30 fps, 30.0 s, 3.2 MB)
+- Kept: all, pending my review
+- Where: the video file only (not in git) · this entry
+- Counted: yes, as presentation material (about 110 words of on-screen text, most of it restating the deck)
