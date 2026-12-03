@@ -434,3 +434,7 @@ Never edit an old entry; add a dated correction instead.
 
 ## 2026-12-02 (Wed) · Claude session (~12:19 IST) · Explainer video, enhanced contrast
 - Done: the 30-second explainer redrawn with bold plum, gold, red/green and blue colour blocks on the light background (A-067) <!-- A-067 -->
+
+## 2026-12-03 (Thu) · Claude session (~17:05 IST) · Presentation script, about 25 minutes
+- Done: a spoken script for recording the 10-slide deck: one page per slide with timings (25:05 in total at 118 words a minute), action cues and a pronunciation guide (A-068)
+- Open: rehearse once against a timer and check every number against the deck before recording <!-- A-068 -->

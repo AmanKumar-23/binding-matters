@@ -626,3 +626,12 @@ Append only. Every AI interaction about this project gets an entry, even if noth
 - Kept: all, pending my review
 - Where: the video file only (not in git) · this entry
 - Counted: no (colours and layout only; the text is A-065's)
+
+### A-068 · 2026-12-03 · Presentation script, about 25 minutes · Claude Opus 5.5 (claude.ai)
+- Type: text (a spoken script for recording the 10-slide deck on my MacBook: one page per slide with its start and end clock times, a thumbnail and the words to say in plain spoken English; purple action cues (next slide, point to …) that are not read aloud; bold stress words; a timing plan at 118 words a minute (25:05 in total, 2,647 words) and a pronunciation guide for the hard names (Muckle#, Hövelmanns, Clermont and Henrich, X25519, ML-KEM-768, ETSI GS QKD 014, TOST, Kruskal–Wallis); every number taken from the final deck and the paper)
+- Prompt: "create a presentation script of each slide such that total time taken should be around 25 minute because i have to record these presentation in my macbook while presenting the presentation"
+- Chat: https://claude.ai/code/session_01AbuLx2jBMJbpKEc84XtBua
+- Got: Binding-Matters-presentation-script.pdf (12 pages, A4, 1.6 MB: timing plan, pronunciation guide, then one page per slide)
+- Kept: all, pending my review
+- Where: the PDF only (not in git) · this entry
+- Counted: yes, as presentation material (about 2,650 words of spoken script; the content restates the deck and the report)
